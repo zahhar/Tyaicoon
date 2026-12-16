@@ -9,6 +9,7 @@ from shapely.geometry import Polygon, box, mapping
 from .building_activity import building_tags, standing_building
 from .buildings import _as_polygon, _estimated_height, projection
 from .buildings_osm import _facts, mapped_finish
+from .osm_attributes import ROOF_SHAPES
 from .geography_osm import (
     OSM_API,
     OSM_SOURCE,
@@ -140,6 +141,12 @@ def build_osm_footprints(context, surface=None, *, project=None, lidar_source=No
                 "top_height_m" in record
             ):  # the highest point (cross, finial) when height_m is the body's roof top
                 props["top_height_m"] = record["top_height_m"]
+            if "roof_shape" in record:
+                # A reviewed roof form, e.g. pitched versus flat from the spread of classified roof returns.
+                if record["roof_shape"] not in set(ROOF_SHAPES.values()) or not record.get("roof_method"):
+                    raise ValueError(f"{target}: roof_shape needs a normalised shape and a roof_method")
+                props.update(roof_shape=record["roof_shape"], roof_source=record["url"],
+                             roof_method=record["roof_method"])
         features.append(dict(type="Feature", id=target, geometry=mapping(polygon), properties=props))
     if overrides:
         raise ValueError(f"Unmatched building overrides: {', '.join(overrides)}")

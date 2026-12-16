@@ -64,7 +64,7 @@ export function transitControls(index, reference, clock, openStreet, stateAt=ind
     if (current) {
       const stop = index.data.stops[current.stop];
       const nextStop = current.stopped ? index.data.stops[current.nextStop]?.[0] : null;
-      const model = selectBody(reference.models,trip,index.data.date);
+      const model = selectBody(reference.models ?? [],trip,index.data.date);
       text = trip[1]+' → '+trip[3]+' · '+(current.stopped?'At ':'Next stop ')+stop[0]+' ('+current.stop+') · '
         +(index.coupled
           ? (current.serviceHeld ? 'Service held'

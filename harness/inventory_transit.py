@@ -138,9 +138,11 @@ def transit(path, service_date, boundary, peak_hours):
 
 
 def route_mode(row):
-    return {"3": "bus", "11": "trolleybus", "800": "trolleybus"}.get(
-        row["route_type"], f"gtfs-{row['route_type']}"
-    )
+    # Extended route types 700-716 are bus services (Google's extended GTFS types, used by national feeds).
+    kind = row["route_type"]
+    if kind.isdigit() and 700 <= int(kind) <= 716:
+        return "bus"
+    return {"3": "bus", "11": "trolleybus", "800": "trolleybus"}.get(kind, f"gtfs-{kind}")
 
 
 def group_platforms(stops):

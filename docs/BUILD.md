@@ -84,6 +84,8 @@ Use `tree_clearance` for reviewed conflicts, for example `{"street-id":["tree-id
 
 The harness retains a whole building polygon when it intersects the window. It uses a supported `height` tag first, then `building:levels` times 3.2 m, then a size-based fallback. To supply a documented local height, put a `building_overrides` object in your area and key it by an ID from the scene. Each height needs `height_m`, `height_status`, `height_method` and a reference `url`. Include the source terms in `sources`.
 
+A height measured to the ridge, for example from LiDAR, can push an ordinary house past the 21 m limit at which the fabric draws a flat block. When the evidence shows the roof form, add `roof_shape` (such as `gabled`, `hipped` or `flat`) and a `roof_method` to the same override. A spread of several metres between low and high roof returns inside the footprint indicates a pitched roof. The ridge still follows the longer side of the footprint.
+
 For a procedural landmark, start with the [harbor tower](../examples/harbor/architecture.json). The target identifies a mapped feature. The recipe receives its footprint in metres, with the origin at its centroid. Dimensions, colours and anchors stay in the catalogue. The available recipes include tiered towers, domes, heritage blocks, measured volumes, construction sites, street hotels, retail stores and ribbon blocks.
 
 A round fort or drum with a raised rim around a lower platform uses `tiered_tower`: the mapped footprint as a flat `body` at platform height, and a `round` tier with `inner_width_m` and a `flat` cap for the rim. A further tower can stand on the rim at an anchor.
@@ -134,7 +136,9 @@ For scheduled service, add this object to the area. Use a GTFS ZIP with the text
 }
 ```
 
-Use feeds with routes, trips, stops, explicit arrival and departure times, and calendar or calendar exceptions. Shapes are optional. Without a usable shape, the exported call stays unmatched. The schedule covers the supplied feed for the service date. Use a local subset when the feed is large.
+Use feeds with routes, trips, stops, explicit arrival and departure times, and calendar or calendar exceptions. Shapes are optional. Without a usable shape, the exported call stays unmatched. The schedule covers the supplied feed for the service date. Use a local subset when the feed is large. Extended route types 700 to 716 count as buses.
+
+Some national feeds publish no `shapes.txt`, so no bus appears. Set `"derive_shapes": true` in the `transit` object to [route each stop sequence](../harness/stop_shapes.py) over the public-service roads of `osm_file`. Each stop is snapped to a mapped edge within 40 m, and the shortest turn-aware route connects consecutive calls. The transit file records the routed shapes as `Derived` under `derivedShapes`, with a count of `straightLegs` that no mapped route explains. Keep each trip in your subset to calls inside the extract. A leg that leaves the extract is drawn straight. These shapes approximate the routing. They are not the operator's line.
 
 ## Check open water
 

@@ -155,6 +155,9 @@ def _write(ctx, config, out, grid, overrides, report):
             result[key] = str(ctx.reference(value).resolve())
     if feed := result.get("transit"):
         result["transit"] = dict(feed, file=str(ctx.reference(feed["file"]).resolve()))
+    if rail := result.get("rail_service"):
+        result["rail_service"] = dict(rail, **{k: str(ctx.reference(rail[k]).resolve())
+                                                for k in ("file", "network_file") if rail.get(k)})
     result.update(
         terrain_file="terrain.json",
         building_overrides=overrides,

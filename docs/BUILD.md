@@ -140,6 +140,31 @@ Use feeds with routes, trips, stops, explicit arrival and departure times, and c
 
 Some national feeds publish no `shapes.txt`, so no bus appears. Set `"derive_shapes": true` in the `transit` object to [route each stop sequence](../harness/stop_shapes.py) over the public-service roads of `osm_file`. Each stop is snapped to a mapped edge within 40 m, and the shortest turn-aware route connects consecutive calls. The transit file records the routed shapes as `Derived` under `derivedShapes`, with a count of `straightLegs` that no mapped route explains. Keep each trip in your subset to calls inside the extract. A leg that leaves the extract is drawn straight. These shapes approximate the routing. They are not the operator's line.
 
+### Trains at one station
+
+For a station with mapped tracks, add `"station_rail": true` and a `rail_service` object. The [rail service](../harness/rail_service.py) routes each call of a dated GTFS subset to the platform track it uses, and the game draws the trains arriving, standing and leaving.
+
+```json
+{
+  "rail_service": {
+    "file": "rail.zip", "date": "2026-12-16", "station": "Parentch:1:sloid:3424", "name": "Schaffhausen",
+    "network_file": "network.osm",
+    "url": "https://example.org/gtfs", "terms": "Replace with the publisher's terms",
+    "consists": [{"match": {"line": "S1"}, "name": "Regional unit", "length_m": 55, "cars": 3, "body": "#f4f4f4", "accent": "#c60018", "roof": "#9aa0a3", "evidence": "Source of the vehicle"}],
+    "boards": [{"kind": "departure", "at": [8.633, 47.699], "facing_deg": 213, "height_m": 2.4, "width_m": 4.8, "rows": 9}],
+    "live": {"url": "live/rail-delays.json"}
+  }
+}
+```
+
+- `station` is the parent `stop_id` of the platforms. The GTFS `platform_code` of a call names its track (`4`, `4AB` and `4CD` are track 4). OpenStreetMap supplies one `public_transport=stop_position` with `local_ref` for each track, on the `railway=rail` ways. A call with no published platform appears on the boards and is listed under `coverage.unplaced`. It is not drawn.
+- A train enters and leaves through the edge of the district on the side of its previous and next station. `network_file` (OSM XML of the surrounding main lines, any tags) decides which edge when a station has several. A path never turns sharper than a switch allows. A train that ends here and the train that starts from the same track are linked: the same GTFS block, otherwise the next start on that track within an hour. These times are timetable estimates. Braking and acceleration are estimates, not observed running.
+- `consists` take the first matching rule (`line`, `category`, `operator`). Record the evidence for each. Unmatched calls use a generic body.
+- `boards` stand at a point and face a compass bearing. Choose open platform ground. A canopy hides a board under it from above. Each board lists the next departures (`departure`) or arrivals (`arrival`). A click on a train shows the line, number, Gleis, destination and operator.
+- `live` makes `./city play` serve `/live/rail-delays.json`. The game polls it only while its clock shows the present. [rail_live.py](../harness/rail_live.py) fetches the [GTFS Realtime](https://opentransportdata.swiss/en/cookbook/gtfs-rt/) feed of the Swiss open transport data platform at most every 35 seconds. The platform allows two requests a minute per key. It reads the key from `OPENTRANSPORTDATA_API_KEY` or `~/.config/tyaicoon/opentransportdata.key` and never sends it to the browser. Without a key the boards show the timetable and say so. Check that the feed's version matches the GTFS you built from. A feed keeps a delay only for the trips it lists. A trip it omits has no report.
+
+Run `.venv/bin/python -m unittest tests.test_rail_service tests.test_rail_live` and `npm --prefix game test` to check the routing, linking, decoding and boards on fictional inputs.
+
 ## Check open water
 
 The `water` stage follows terrain corrections. It uses mapped surfaces and channels. Add [water checks and a seasonal service](WATER.md) for a waterfront. Use `./city water harbor-tiles --expect-surface harbour` to check the packaged geometry. Ornamental fountains have their own builder.

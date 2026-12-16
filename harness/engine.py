@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build a scene-bound browser application without exposing the checkout to HTTP."""
 
+import json
 import os
 import subprocess
 import sys
@@ -9,6 +10,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import copyfile
+from urllib.parse import urlsplit
 
 from .context import ROOT, area
 
@@ -37,6 +39,41 @@ def compile_engine(site, folder):
                 copyfile(path, dest)
 
 
+LIVE_PATH = "/live/rail-delays.json"
+
+
+def live_handler(directory, poller):
+    """Static files of the packaged site and, with a poller, the station's delays at LIVE_PATH (never cached)."""
+
+    class Handler(SimpleHTTPRequestHandler):
+        def do_GET(self):
+            if poller is None or urlsplit(self.path).path != LIVE_PATH:
+                return super().do_GET()
+            body = poller.json()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+    return partial(Handler, directory=directory)
+
+
+def station_poller(bundle, environ=os.environ):
+    """A delay poller for the station of a tiled bundle, or None when it has no live setting."""
+    from .rail_live import KEY_ENVIRONMENT, Poller, URL, read_key
+
+    manifest = json.loads((bundle / "scene.json").read_text())
+    reference = manifest.get("railService")
+    if not reference:
+        return None
+    service = json.loads((bundle / reference["file"]).read_text())
+    if not service.get("live"):
+        return None
+    return Poller(service["calls"], read_key(environ), url=environ.get("OPENTRANSPORTDATA_GTFSRT_URL", URL))
+
+
 def play(config, port):
     from .package import package
 
@@ -49,7 +86,13 @@ def play(config, port):
     with tempfile.TemporaryDirectory() as work:
         site = Path(work) / "site"
         package(ROOT / "generated" / (identifier + "-tiles") / "scene.json", site, engine=True)
-        handler = partial(SimpleHTTPRequestHandler, directory=site)
+        poller = station_poller(ROOT / "generated" / (identifier + "-tiles"))
+        handler = live_handler(site, poller)
+        if poller:
+            from .rail_live import KEY_ENVIRONMENT
+
+            print("Live train delays: " + ("on (opentransportdata.swiss, key found)" if poller.key else
+                  f"off. Set {KEY_ENVIRONMENT} or ~/.config/tyaicoon/opentransportdata.key"), flush=True)
         with ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
             print(
                 f"Explore {identifier} at http://127.0.0.1:{server.server_port}/  (Ctrl+C to stop)",

@@ -105,6 +105,16 @@ def build(args):
             fleet = json.loads(context.reference(model_file).read_text())
             resolve_liveries(fleet)
             scene["liveTransit"]["models"] = service_models(fleet, schedule)
+    if rail := config.get("rail_service"):
+        from .rail_service import service as rail_service
+
+        spec = dict(rail)
+        if spec.get("network_file"):
+            spec["network_file"] = context.reference(spec["network_file"])
+        archive = context.reference(rail["file"])
+        trains = rail_service(context.reference(config["osm_file"]), config["bbox"], spec, archive)
+        scene["railService"] = dict(**store(directory, "rail", trains), version=1, date=trains["date"])
+        scene["sources"].append(dict(name="Rail timetable", url=rail["url"], license=rail["terms"], date=rail["date"]))
     path = directory / "scene.json"
     inputs = {
         "area": digest(
@@ -127,6 +137,10 @@ def build(args):
         inputs["transit"] = schedule["source"]["sha256"]
         if config.get("live_transit_fleet"):
             inputs["transit_fleet"] = digest(context.reference(config["live_transit_fleet"]))
+    if rail:
+        inputs["rail_service"] = trains["source"]["sha256"]
+        if rail.get("network_file"):
+            inputs["rail_network"] = digest(context.reference(rail["network_file"]))
     for label, name in config.items():
         if label.endswith("_file") and isinstance(name, str):
             inputs[label] = digest(context.reference(name))

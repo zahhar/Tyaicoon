@@ -56,7 +56,7 @@ def verify(directory, original=None):
 
 
 def verify_manifest(directory, data, original=None, *, check_facts=True):
-    for key in ("trafficNetwork", "liveTransit", "transitJunctions", "transitSetbacks"):
+    for key in ("trafficNetwork", "liveTransit", "railService", "transitJunctions", "transitSetbacks"):
         if ref := data.get(key):
             checked_file(directory, ref["file"], ref.get("sha256"))
     if data["version"] == 1:

@@ -21,10 +21,10 @@ def runtime_files(manifest):
         names.add(ref["file"])
     if any(not TILE_NAME.fullmatch(name) for name in names):
         raise ValueError("Unexpected tile filename")
-    for key in ("trafficNetwork", "liveTransit", "transitJunctions", "transitSetbacks"):
+    for key in ("trafficNetwork", "liveTransit", "railService", "transitJunctions", "transitSetbacks"):
         if ref := manifest.get(key):
             name = ref["file"]
-            if not re.fullmatch(r"(traffic-network|transit|transit-lanes|transit-setbacks)-[0-9a-f]{16}\.json", name):
+            if not re.fullmatch(r"(traffic-network|transit|rail|transit-lanes|transit-setbacks)-[0-9a-f]{16}\.json", name):
                 raise ValueError(f"Unexpected companion filename: {name}")
             names.add(name)
     return names

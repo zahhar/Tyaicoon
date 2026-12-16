@@ -12,7 +12,7 @@
 
 const readable = value => String(value ?? '').replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
 
-const TRANSIT = new Set(['bus', 'trolleybus', 'tram', 'train', 'ferry', 'vehicle']);
+const TRANSIT = new Set(['bus', 'trolleybus', 'tram', 'train', 'ferry', 'vehicle', 'departure board', 'arrival board']);
 const EDUCATION = {school: 'School', kindergarten: 'Kindergarten', university: 'University', college: 'College'};
 const BUILDING_KINDS = {
   apartments: 'Apartment building', house: 'House', detached: 'House', semidetached_house: 'House', terrace: 'Terraced houses',
@@ -91,7 +91,7 @@ export function describe(type, feature, architecture = null, moving = null) {
     case 'stop': return text(props.name) ? named(text(props.name), STOPS[props.mode] ?? 'Stop') : named(STOPS[props.mode] ?? 'Stop', '');
     case 'vehicle': {
       const name = text(props.name);
-      const kind = props.kind === 'vehicle' ? 'Vehicle' : STOPS[props.kind]?.replace(/ stop$| pier$/, '') ?? readable(props.kind);
+      const kind = props.kind === 'vehicle' ? 'Vehicle' : props.kind === 'train' ? 'Train' : STOPS[props.kind]?.replace(/ stop$| pier$/, '') ?? readable(props.kind);
       return name ? named(name, kind) : named(kind, '');
     }
     case 'monument': return text(props.name) ? named(text(props.name), readable(props.memorial ?? props.kind)) : named(readable(props.memorial ?? props.kind), text(props.inscription));

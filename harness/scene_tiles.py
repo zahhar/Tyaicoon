@@ -1721,6 +1721,7 @@ GLOBAL_REASONS = {
     "vehicleFleet": "vehicle catalogue, palette and demo stop; not spatial",
     "roadTraffic": "traffic parameters; not spatial",
     "liveTransit": "reference to a separate file copied next to the manifest",
+    "railService": "reference to the dated station train calls, copied next to the manifest",
     "trafficNetwork": "reference to an offline lane network copied next to the manifest",
     "transitSetbacks": "reference to derived transit hold setbacks copied next to the manifest",
     "sources": "attribution and terms",
@@ -1957,7 +1958,7 @@ def export_path(scene_path, out, city=DEFAULT_CITY, origin_kind=None, cache=None
     elif origin_kind != "city":
         raise ValueError(f"Unknown origin: {origin_kind}")
     primary = json.loads(Path(scene_path).read_text())
-    for key in ("liveTransit", "trafficNetwork", "transitSetbacks"):
+    for key in ("liveTransit", "railService", "trafficNetwork", "transitSetbacks"):
         if reference := primary.get(key):
             from shutil import copyfile
 

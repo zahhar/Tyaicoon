@@ -227,6 +227,10 @@ def service(osm_path, bbox, spec, archive):
                 call["original"] = trip["original_trip_id"]
             if consist := _consist(spec.get("consists", []), call):
                 call["consist"] = consist
+            if not code and (rule := _consist(spec.get("platform_rules", []), call)):
+                # A platform the timetable does not publish, set by the host with its evidence: shown as an estimate.
+                code = call["platform"] = rule["platform"]
+                call["platform_estimate"] = rule["evidence"]
             calls.append(call)
             node = _platform(code, stops, track_refs)
             if node is None:

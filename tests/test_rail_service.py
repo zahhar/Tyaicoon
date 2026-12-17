@@ -38,7 +38,7 @@ ROWS = [  # trip, stop, sequence, arrival, departure
 
 @unittest.skipUnless(find_spec("osmium"), "requires requirements-city.txt")
 class RailService(unittest.TestCase):
-    def run_service(self):
+    def run_service(self, rules=()):
         from harness.rail_service import service
 
         with tempfile.TemporaryDirectory() as folder:
@@ -62,7 +62,7 @@ class RailService(unittest.TestCase):
                     z.writestr(f"{name}.txt", text)
             spec = dict(date="2026-12-16", station="S", name="Mitte", url="u", terms="t", live={"url": "x"},
                         boards=[dict(kind="arrival", at=[0, 0])],
-                        consists=[dict(match=dict(line="S7"), name="Fictional unit", length_m=60)])
+                        consists=[dict(match=dict(line="S7"), name="Fictional unit", length_m=60)], platform_rules=list(rules))
             return service(osm, BBOX, spec, feed)
 
     def test_calls_are_routed_over_the_mapped_tracks_to_their_platform(self):
@@ -104,6 +104,15 @@ class RailService(unittest.TestCase):
         self.assertEqual(gap["platform"], "")
         self.assertEqual(d["coverage"]["unplaced"], {"platform not published": 1})
         self.assertEqual(d["coverage"]["drawn"], 3)
+
+    def test_a_host_rule_places_an_unpublished_platform_and_marks_it_as_estimated(self):
+        d = self.run_service(rules=[dict(match=dict(trip="nogleis"), platform="2", evidence="Fictional note")])
+        gap = next(c for c in d["calls"] if c["trip"] == "nogleis")
+        self.assertEqual((gap["platform"], gap["platform_estimate"]), ("2", "Fictional note"))
+        self.assertIn("path", gap)
+        self.assertEqual(d["coverage"]["unplaced"], {})
+        published = next(c for c in d["calls"] if c["trip"] == "through")
+        self.assertNotIn("platform_estimate", published, "a published platform is never overridden")
 
     def test_consists_boards_and_live_settings_are_carried_to_the_sidecar(self):
         d = self.run_service()

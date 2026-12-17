@@ -90,7 +90,7 @@ export function boardRows(calls, time, kind = 'departure', limit = 9, delays = n
     .sort((a, b) => a[kind] - b[kind] || (a.trip < b.trip ? -1 : 1))
     .slice(0, limit)
     .map(c => ({call: c, time: c[kind], delay: delayOf(delays.get(c.trip), kind), canceled: Boolean(delays.get(c.trip)?.canceled),
-      place: kind === 'departure' ? c.destination : c.origin, track: c.platform || '–'}));
+      place: kind === 'departure' ? c.destination : c.origin, track: c.platform ? c.platform + (c.platform_estimate ? '*' : '') : '–'}));
 }
 
 function carMeshes(consist, materials) {
@@ -155,7 +155,7 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
         + (call.platform ? ' · Gleis ' + call.platform : ''),
       inspectionRows: {
         Train: [call.category, call.number].filter(Boolean).join(' '), Line: call.line, From: call.origin,
-        To: call.destination, Gleis: call.platform || 'Not published',
+        To: call.destination, Gleis: call.platform ? call.platform + (call.platform_estimate ? ' (estimated: ' + call.platform_estimate + ')' : '') : 'Not published',
         Arrival: call.arrival != null ? formatClock(call.arrival) + late(arrive) : null,
         Departure: call.departure != null ? formatClock(call.departure) + late(leave) : null,
         Status: report?.canceled ? 'Cancelled' : null,

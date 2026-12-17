@@ -163,6 +163,8 @@ For a station with mapped tracks, add `"station_rail": true` and a `rail_service
 - `boards` stand at a point and face a compass bearing. Choose open platform ground. A canopy hides a board under it from above. Each board lists the next departures (`departure`) or arrivals (`arrival`). A click on a train shows the line, number, Gleis, destination and operator.
 - `live` makes `./city play` serve `/live/rail-delays.json`. The game polls it only while its clock shows the present. [rail_live.py](../harness/rail_live.py) fetches the [GTFS Realtime](https://opentransportdata.swiss/en/cookbook/gtfs-rt/) feed of the Swiss open transport data platform at most every 35 seconds. The platform allows two requests a minute per key. It reads the key from `OPENTRANSPORTDATA_API_KEY` or `~/.config/tyaicoon/opentransportdata.key` and never sends it to the browser. Without a key the boards show the timetable and say so. Check that the feed's version matches the GTFS you built from. A feed keeps a delay only for the trips it lists. A trip it omits has no report.
 
+The station is a replay of one service date, like the bus timetable: the game loads it only while its clock shows `rail_service.date`. For a board that follows the present, rebuild each day from the newest static GTFS. The live feed follows the newest static version, and trip IDs may differ between versions, so build from the version whose number the feed reports.
+
 Run `.venv/bin/python -m unittest tests.test_rail_service tests.test_rail_live` and `npm --prefix game test` to check the routing, linking, decoding and boards on fictional inputs.
 
 ## Check open water

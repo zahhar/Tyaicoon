@@ -307,7 +307,8 @@ export function stationBoard(service, spec, calls, model, scene, live) {
 
   function draw(time) {
     drawBoardFace(canvas, {title, kind, rows, time,
-      footer: live?.active() ? 'Echtzeit · ' + live.source : 'Fahrplan ' + service.date + ' · keine Echtzeitdaten'});
+      footer: live?.active() ? 'Echtzeit · ' + live.source + (live.feedTime() ? ' · Stand ' + new Date(live.feedTime()).toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit', timeZone: service.timeZone ?? 'Europe/Zurich'}) : '')
+        : 'Fahrplan ' + service.date + ' · keine Echtzeitdaten'});
     texture.needsUpdate = true;
   }
 

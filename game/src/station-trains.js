@@ -235,6 +235,46 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
 // An SBB-style board: white type on dark blue, time, line, destination, Gleis and the reported delay.
 const BOARD_BLUE = '#2d327d', BOARD_TEXT = '#ffffff', BOARD_LATE = '#ffde15';
 
+// Draws one board face (an SBB-style table) on a canvas: the same code for every board and for checks.
+export function drawBoardFace(canvas, {title, kind, rows, time, footer}) {
+  const g = canvas.getContext('2d');
+  g.fillStyle = BOARD_BLUE; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = BOARD_TEXT; g.textBaseline = 'middle';
+  g.font = 'bold 44px system-ui, sans-serif';
+  g.fillText(title, 28, 40);
+  g.textAlign = 'right'; g.fillText(formatClock(time), canvas.width - 28, 40); g.textAlign = 'left';
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(28, 72, canvas.width - 56, 2);
+  g.font = '24px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)';
+  g.fillText('Zeit', 28, 96); g.fillText('Linie', 140, 96); g.fillText(kind === 'arrival' ? 'Von' : 'Nach', 300, 96);
+  g.textAlign = 'right'; g.fillText('Gleis', canvas.width - 28, 96); g.textAlign = 'left';
+  rows.forEach((r, i) => {
+    const y = 140 + i * 48;
+    g.font = 'bold 34px system-ui, sans-serif'; g.fillStyle = BOARD_TEXT;
+    g.fillText(formatClock(r.time), 28, y);
+    const label = r.call.line || r.call.category;
+    g.font = 'bold 26px system-ui, sans-serif';
+    const w = g.measureText(label).width + 20;
+    g.fillStyle = BOARD_TEXT; g.fillRect(140, y - 18, w, 36);
+    g.fillStyle = BOARD_BLUE; g.fillText(label, 150, y + 1);
+    g.font = '32px system-ui, sans-serif'; g.fillStyle = BOARD_TEXT;
+    let place = r.place;
+    while (g.measureText(place).width > 520 && place.length > 4) place = place.slice(0, -2) + '…';
+    g.fillText(place, 300, y);
+    if (r.canceled) {
+      g.fillStyle = BOARD_LATE; g.font = 'bold 26px system-ui, sans-serif';
+      g.fillText('Ausfall', 800, y);
+    } else if (r.delay >= 60) {
+      g.fillStyle = BOARD_LATE; g.font = 'bold 28px system-ui, sans-serif';
+      g.fillText('+' + Math.round(r.delay / 60) + "'", 840, y);
+    }
+    g.fillStyle = BOARD_TEXT; g.font = 'bold 34px system-ui, sans-serif'; g.textAlign = 'right';
+    g.fillText(r.track, canvas.width - 28, y); g.textAlign = 'left';
+  });
+  g.font = '20px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.6)'; g.textBaseline = 'alphabetic';
+  g.fillText(footer, 28, canvas.height - 18);
+  g.textBaseline = 'middle';
+}
+
 export function stationBoard(service, spec, calls, model, scene, live) {
   const kind = spec.kind === 'arrival' ? 'arrival' : 'departure';
   const title = kind === 'arrival' ? 'Ankunft' : 'Abfahrt';
@@ -266,42 +306,8 @@ export function stationBoard(service, spec, calls, model, scene, live) {
   scene.add(root);
 
   function draw(time) {
-    const g = canvas.getContext('2d');
-    g.fillStyle = BOARD_BLUE; g.fillRect(0, 0, canvas.width, canvas.height);
-    g.fillStyle = BOARD_TEXT; g.textBaseline = 'middle';
-    g.font = 'bold 44px system-ui, sans-serif';
-    g.fillText(title, 28, 40);
-    g.textAlign = 'right'; g.fillText(formatClock(time), canvas.width - 28, 40); g.textAlign = 'left';
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(28, 72, canvas.width - 56, 2);
-    g.font = '24px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)';
-    g.fillText('Zeit', 28, 96); g.fillText('Linie', 140, 96); g.fillText(kind === 'arrival' ? 'Von' : 'Nach', 300, 96);
-    g.textAlign = 'right'; g.fillText('Gleis', canvas.width - 28, 96); g.textAlign = 'left';
-    rows.forEach((r, i) => {
-      const y = 140 + i * 48;
-      g.font = 'bold 34px system-ui, sans-serif'; g.fillStyle = BOARD_TEXT;
-      g.fillText(formatClock(r.time), 28, y);
-      const label = r.call.line || r.call.category;
-      g.font = 'bold 26px system-ui, sans-serif';
-      const w = g.measureText(label).width + 20;
-      g.fillStyle = BOARD_TEXT; g.fillRect(140, y - 18, w, 36);
-      g.fillStyle = BOARD_BLUE; g.fillText(label, 150, y + 1);
-      g.font = '32px system-ui, sans-serif'; g.fillStyle = BOARD_TEXT;
-      let place = r.place;
-      while (g.measureText(place).width > 520 && place.length > 4) place = place.slice(0, -2) + '…';
-      g.fillText(place, 300, y);
-      if (r.canceled) {
-        g.fillStyle = BOARD_LATE; g.font = 'bold 26px system-ui, sans-serif';
-        g.fillText('Ausfall', 800, y);
-      } else if (r.delay >= 60) {
-        g.fillStyle = BOARD_LATE; g.font = 'bold 28px system-ui, sans-serif';
-        g.fillText('+' + Math.round(r.delay / 60) + "'", 840, y);
-      }
-      g.fillStyle = BOARD_TEXT; g.font = 'bold 34px system-ui, sans-serif'; g.textAlign = 'right';
-      g.fillText(r.track, canvas.width - 28, y); g.textAlign = 'left';
-    });
-    g.font = '20px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.6)'; g.textBaseline = 'alphabetic';
-    g.fillText(live?.active() ? 'Echtzeit · ' + live.source : 'Fahrplan ' + service.date + ' · keine Echtzeitdaten', 28, canvas.height - 18);
-    g.textBaseline = 'middle';
+    drawBoardFace(canvas, {title, kind, rows, time,
+      footer: live?.active() ? 'Echtzeit · ' + live.source : 'Fahrplan ' + service.date + ' · keine Echtzeitdaten'});
     texture.needsUpdate = true;
   }
 

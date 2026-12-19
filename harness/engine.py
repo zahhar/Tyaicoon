@@ -46,6 +46,12 @@ def live_handler(directory, poller):
     """Static files of the packaged site and, with a poller, the station's delays at LIVE_PATH (never cached)."""
 
     class Handler(SimpleHTTPRequestHandler):
+        def end_headers(self):
+            # A file served without a cache rule is reused by the browser on its own guess, so a rebuilt scene could stay
+            # hidden behind an old copy. Ask the browser to check every time; an unchanged file costs a 304.
+            self.send_header("Cache-Control", "no-cache")
+            super().end_headers()
+
         def do_GET(self):
             if poller is None or urlsplit(self.path).path != LIVE_PATH:
                 return super().do_GET()
@@ -53,7 +59,6 @@ def live_handler(directory, poller):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
 

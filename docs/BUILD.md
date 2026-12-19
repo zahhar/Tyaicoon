@@ -115,9 +115,12 @@ The agent can select modules by adding files to the area profile. The filenames 
 | A distinctive row of shops | [Streetscape](../harness/streetscape.py) · `streetscapes_file` | Identify the street-facing wall, frontage rhythm, entrances and upper floors. |
 | Schools and campuses | [Education](../harness/education.py) · `education_file` | Match representative exteriors to footprints and retain wings and courtyards. |
 | A fuel station | [Fuel stations](../harness/fuel_stations.py) · `fuel_stations_file` | Supply a network profile and its inventory with orientation, canopy dimensions and brand cues. |
+| A long building of parts: pavilions, an arcaded hall, a later wing | [Sectioned hall](../harness/landmark_sections.py) · `architecture_file`, recipe `sectioned_hall` | Measure each part's eave and ridge height and its length along the building (point cloud or survey). Photograph the facade for the arcade, the window rows and the clock. |
 | A fountain | [Fountains](../harness/fountains.py) · `fountains_file` | Supply mapped geometry, dated references and a review view. Inspect the `fountains` layer in the version 1 scene. |
 
 These are advanced inputs. Follow the linked loaders for their structures. Keep one architectural treatment per target. Check the version 1 output, then confirm that the selected viewer and transport format support the detail you added. Tile verification covers the collections listed in [the format guide](SCENES.md).
+
+A `sectioned_hall` entry splits one long footprint into sections along its axis. Each section has its own walls, roof (`gable`, `hip` or `flat` with an overhang), cornice, plinth and corner blocks, and the street wall and the rail wall carry arch rows, window rows and bands. A band can carry block lettering, and a clock cube can stand on the wall with its dial facing the street or back along it. The recipe takes the street's compass bearing, so the right wall gets the arcade. See the parameters in the module's docstring.
 
 ### Time and transport
 

@@ -784,6 +784,7 @@ from .landmark_heritage import heritage_block  # noqa: E402  (generic, declares 
 from .landmark_hotel import street_hotel  # noqa: E402
 from .landmark_measured import measured_massing  # noqa: E402  (generic, declares its parts)
 from .landmark_retail import retail_store  # noqa: E402  (generic, declares its own massing)
+from .landmark_sections import sectioned_hall  # noqa: E402
 
 GENERIC = {
     "gabled_hall": hall_recipe,
@@ -794,6 +795,7 @@ GENERIC = {
     "construction_site": construction_site,
     "street_hotel": street_hotel,
     "retail_store": retail_store,
+    "sectioned_hall": sectioned_hall,
 }
 
 

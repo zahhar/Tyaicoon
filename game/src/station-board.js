@@ -34,7 +34,10 @@ export function createStationBoard({station, clock, onClose = () => {}, doc = do
   const labels = el('div', 'sbb-cols');
   const table = el('ol', 'sbb-rows'), foot = el('p', 'sbb-foot');
   table.setAttribute('aria-live', 'polite');
-  panel.append(head, tabs, labels, table, foot);
+  // The column titles and the rows scroll together in one box, so the scroll bar narrows both alike and they stay in line.
+  const scroll = el('div', 'sbb-scroll');
+  scroll.append(labels, table);
+  panel.append(head, tabs, scroll, foot);
   doc.body.append(panel);
 
   let kind = 'departure', shown = null, key = '';

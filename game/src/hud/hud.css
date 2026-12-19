@@ -425,10 +425,13 @@
 .sbb-tabs { display: flex; gap: 6px; margin: 8px 0 6px; }
 .sbb-tab { padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
 .sbb-tab[data-on="true"] { background: #fff; color: #2d327d; border-color: #fff; font-weight: 700; }
-.sbb-cols, .sbb-row { display: grid; grid-template-columns: 3em 3.8em 1fr 2.4em 3.4em; align-items: center; column-gap: 8px; }
-.sbb-cols { padding: 4px 0; border-top: 1px solid rgba(255, 255, 255, .35); font-size: 14px; color: rgba(255, 255, 255, .75); }
+/* Both grids use the same fixed column widths (not em: the titles and the rows have different type sizes). */
+.sbb-board { --sbb-columns: 56px 64px minmax(0, 1fr) 46px 58px; }
+.sbb-cols, .sbb-row { display: grid; grid-template-columns: var(--sbb-columns); align-items: center; column-gap: 8px; }
+.sbb-scroll { min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+.sbb-cols { position: sticky; top: 0; z-index: 1; padding: 4px 0; border-top: 1px solid rgba(255, 255, 255, .35); background: #2d327d; font-size: 14px; color: rgba(255, 255, 255, .75); }
 .sbb-cols span:last-child { text-align: right; }
-.sbb-rows { margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.sbb-rows { margin: 0; padding: 0; list-style: none; }
 .sbb-row { padding: 3px 0; font-size: 19px; }
 .sbb-time { font-weight: 700; font-variant-numeric: tabular-nums; }
 .sbb-line { justify-self: start; min-width: 2.6em; padding: 0 6px; border-radius: 3px; background: #fff; color: #2d327d; font-size: 16px; font-weight: 700; text-align: center; }
@@ -442,5 +445,6 @@
   .sbb-board { left: 8px; right: 8px; top: 56px; width: auto; max-height: 52vh; padding: 10px 12px 8px; font-size: 15px; }
   .sbb-name, .sbb-clock { font-size: 20px; }
   .sbb-row { font-size: 16px; }
-  .sbb-cols, .sbb-row { grid-template-columns: 2.8em 3.4em 1fr 2.9em 3.2em; column-gap: 6px; }
+  .sbb-board { --sbb-columns: 46px 56px minmax(0, 1fr) 44px 52px; }
+  .sbb-cols, .sbb-row { column-gap: 6px; }
 }

@@ -6,6 +6,8 @@ import {buildingTime, civilInstant, civilParts, clockStorageKey, lightAt, startI
 export {civilInstant, civilParts};
 
 import {radiationAt, solarEvents} from './daylight.js';
+import {applyMood} from './christmas/mood.js';
+import './christmas/snow-cover.js';
 
 const profiles = import.meta.env ? Object.values(import.meta.glob('../../configs/*-daylight.json', {eager:true, import:'default'})) : [];
 const rad = Math.PI / 180;
@@ -63,7 +65,7 @@ export function startLight(data, {search = globalThis.location?.search ?? '', st
   try { saved = JSON.parse(storage?.getItem(clockStorageKey(spec.timeZone, spec.date))); } catch {}
   const start = startInstant({spec, search, saved, openAt: data.openAt, transit: Boolean(data.liveTransit), now});
   const radiation = radiationAt(bundled?.rows, start.instant) ?? radiationAt(profile?.rows, start.instant);
-  return {...lightAt(start.instant, latitude, longitude, radiation), instant: start.instant, source: start.source,
+  return {...applyMood(lightAt(start.instant, latitude, longitude, radiation)), instant: start.instant, source: start.source,
     time: buildingTime(start.instant, start.formatter)};
 }
 
@@ -107,7 +109,7 @@ export function startClock(data, scene, renderer, cascades, sky, lighting, model
       scene.add(moon, moon.target);
     }
     return function(instant,local,radiation){
-      const light = lightAt(instant, latitude, longitude, radiation);
+      const light = applyMood(lightAt(instant, latitude, longitude, radiation));
       const {sun, state} = light, power = light.night;
       scene.background.setHex(light.background);
       scene.fog?.color.copy(scene.background);
@@ -208,6 +210,7 @@ export function startClock(data, scene, renderer, cascades, sky, lighting, model
   return {
     seek,
     goLive,
+    refresh: paint,
     get live() { return live; },
     // For the time control (hud/time-of-day.js): the local time, and the sun of the shown day by local minute.
     time: () => civilParts(instant, formatter).time,

@@ -120,3 +120,18 @@ test('streamed terrain reshapes a sloping basin and replaces its pick targets', 
   assert.equal(first.parent.parent, null);
   assert.ok(result.pickable[0].geometry.attributes.position.getY(0) > height);
 });
+
+test('Christmas mode freezes a dry basin into a sheet of ice and thaws it again', () => {
+  const scene = new THREE.Scene();
+  const result = installFountains(layer, model, scene);
+  const water = result.pickable[1];
+  const open = water.material;
+  assert.equal(water.visible, false);
+  result.setFrozen(true);
+  assert.equal(water.visible, true, 'the dry basin shows its ice');
+  assert.notEqual(water.material, open);
+  assert.equal(water.material.userData.snow, 0, 'ice takes no snow cover');
+  result.setFrozen(false);
+  assert.equal(water.visible, false);
+  assert.equal(water.material, open);
+});

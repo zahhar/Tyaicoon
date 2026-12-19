@@ -79,6 +79,10 @@ def build(args):
         if not re.fullmatch(r"[a-z]{2}", str(language)):
             raise ValueError("ui_language must be a two-letter language code such as de")
         scene["ui"] = dict(language=language)  # the interface language of the city (game/src/i18n.js)
+    if spec := config.get("christmas"):
+        from .christmas import compile_christmas
+
+        scene["christmas"] = compile_christmas(spec, config.get("bbox"))
     scene["experience"] = experience.derive(scene, config.get("experience"))
     experience.validate(scene["experience"], scene)
     if config.get("intro_file") or config.get("credits_file"):

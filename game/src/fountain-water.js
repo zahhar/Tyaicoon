@@ -7,6 +7,7 @@ export function fountainWater(clock, spray = false) {
     color: spray ? '#e5f6f5' : '#658789', roughness: spray ? .29 : .32, metalness: .035,
     transparent: true, opacity: spray ? .85 : .89, depthWrite: false, side: THREE.DoubleSide,
   });
+  material.userData.snow = 0;
   material.customProgramCacheKey = () => spray ? 'fountain-spray' : 'fountain-pool';
   material.onBeforeCompile = shader => {
     shader.uniforms.fountainSeconds = clock;

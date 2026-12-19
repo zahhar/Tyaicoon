@@ -10,6 +10,7 @@
 // the profile's time zone): the same instant the clock starts at, since the game opens at the city's time now.
 import {setSkyLook} from './sun.js';
 import {clockStorageKey, hexColor, lightAt, startInstant} from './start-time.js';
+import {applyMood} from './christmas/mood.js';
 
 // Survey mode: asked for, or implied by a capture, study or benchmark flag (main.js).
 export function surveyRequested(params) {
@@ -28,7 +29,7 @@ export function startPage({search = '', storage = null, now = Date.now(), profil
   try { saved = JSON.parse(storage?.getItem(clockStorageKey(profile.timeZone, profile.date)) ?? 'null'); } catch {}
   setSkyLook(params.get('night') === '1' ? 1 : 2);  // the readable night is the default; ?night=1 the earlier one
   const start = startInstant({spec: profile, search, saved, now});
-  const light = lightAt(start.instant, profile.latitude, profile.longitude);
+  const light = applyMood(lightAt(start.instant, profile.latitude, profile.longitude));
   setSkyLook(1);
   return {game, color: hexColor(light.background), source: start.source, instant: start.instant};
 }

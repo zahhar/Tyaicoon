@@ -149,6 +149,24 @@ Set `"ui_language": "de"` in the area profile to give the whole interface that l
 
 Every text the player reads goes through `t('English text {name}', {name})` ([i18n.js](../game/src/i18n.js)). The English source text is the key, and the catalog of the language ([German](../game/src/i18n/de.js), one file per area) holds the translation. A text with no entry stays English and is noted in `globalThis.__i18nMissing`, or logged with `?i18n=warn`. `game/index.html` is translated when the page is built, and the build log lists any text without an entry. A catalog entry can be a function of the placeholders for plurals. Numbers and dates use `formatNumber()` and `locale()`, so they follow the language. To add a language, add a catalog next to `de.js`, register it in `i18n.js` and set the key. The texts of your own profile (vehicle names, notes on the evidence) belong in the interface language too, because the player reads them in the details.
 
+### Christmas mode
+
+Every city in the game view has a Christmas switch: the tree icon under the names icon, key `C`, or `?christmas=1` (`?christmas=0` switches it off; a choice is kept for the browser tab). It brings snow on roofs and ground (up-facing surfaces of every lit material turn white, swept streets keep little), falling snow, floes on the river, ice on the still water and the fountain basins, a colder winter light, strings of lights across the streets from house wall to house wall with a star hanging from some, lit trees, a small market of wooden stalls, snowmen and an ice rink. The decorations are fictional. They are built from the loaded tiles ([spans.js](../game/src/christmas/spans.js) finds the streets that have a wall on both sides), so they need no data, and a district without a `christmas` key still gets them.
+
+Add the key to choose the squares and the music ([christmas.py](../harness/christmas.py) validates it):
+
+```json
+"christmas": {
+  "stations": [{"name": "1000 Weihnachten", "url": "https://stream.laut.fm/1000weihnachten", "homepage": "https://laut.fm/1000weihnachten"}],
+  "places": [{"kind": "tree", "lon": 8.6334, "lat": 47.6969, "height_m": 8},
+             {"kind": "market", "lon": 8.6334, "lat": 47.6955, "radius_m": 12, "count": 9},
+             {"kind": "rink", "lon": 8.6359, "lat": 47.6974, "radius_m": 9, "depth_m": 5.5}]}
+```
+
+`places` are longitude and latitude inside the district. The game moves each one to the nearest spot clear of buildings, carriageways and trees, and leaves it out when there is none; a rink also needs level ground. Pick squares from the map, not from a name: a mapped "pedestrian area" can be a road junction.
+
+The music is a live internet radio. `stations` lists broadcasters' own streams in order of preference, and the page plays the stream straight from the broadcaster in an `<audio>` element: **the game serves no music file and the profile names none.** Use https streams of stations that stream Christmas music all day, check that each answers with `audio/mpeg` (`curl -sIL URL`), and keep a few in the list: when one fails to connect in 12 s or stalls for 15 s the next is tried, and when all fail the decorations stay and the HUD says the radio is not reachable. A browser lets sound start only after a click, so switching the mode on starts the radio, and a mode restored on load waits for the first click or key press. The HUD names the station playing (the credit for the music) and has a mute button. Respect the broadcasters' terms; the game links no ads and keeps no copy.
+
 ### Trains at one station
 
 For a station with mapped tracks, add `"station_rail": true` and a `rail_service` object. The [rail service](../harness/rail_service.py) routes each call of a dated GTFS subset to the platform track it uses, and the game draws the trains arriving, standing and leaving.

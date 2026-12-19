@@ -270,6 +270,17 @@ export function installFountains(layer, model, scene, {summer = false, fixedFram
   const clock = {value: 0};
   const materials = {pool: fountainWater(clock), spray: fountainWater(clock,true)};
   const jets = [];
+  // Christmas mode (christmas/christmas.js) freezes the basins: the water level becomes a sheet of ice.
+  const ice = new THREE.MeshStandardMaterial({color: '#c6e1ee', roughness: 0.12, metalness: 0.1, emissive: '#101a22'});
+  ice.userData.snow = 0;
+  let frozen = false;
+  function applyIce(record) {
+    for (const basin of record?.basins ?? []) {
+      if (!basin.water) continue;
+      basin.water.material = frozen ? ice : materials.pool;
+      basin.water.visible = frozen || summer;
+    }
+  }
   const jetMaterial = materials.spray;
   const nozzleMaterial = new THREE.MeshStandardMaterial({color: '#4d5555', roughness: .56, metalness: .62});
   // Infer a grid inside the mapped basin. Point-only sites use their reviewed render footprint when present.
@@ -323,6 +334,7 @@ export function installFountains(layer, model, scene, {summer = false, fixedFram
     }
     pickable.push(...meshes);
     jets.push(...fields);
+    applyIce(record);
     record.meshes = meshes;
     record.fields = fields;
     record.terrain = terrainSignature(record);
@@ -396,5 +408,5 @@ export function installFountains(layer, model, scene, {summer = false, fixedFram
     }
     return updated;
   }
-  return {group, pickable, tick};
+  return {group, pickable, tick, setFrozen(on) { frozen = Boolean(on); records.forEach(applyIce); }};
 }

@@ -124,6 +124,8 @@ export function createStreetMaterials() {
           map: kind.startsWith('face:') ? signTexture(kind.slice(5)) : ['stone', 'lightSetts', 'pavement', 'cyclePavers', 'platform', 'asphalt', 'concrete', 'transit', 'cycle', 'gravel'].includes(kind) ? streetTexture(kind) : null,
         }),
       );
+    const kept = SNOW_KEPT[kind];
+    if (kept !== undefined) materials.get(kind).userData.snow = kept;
     const layer = surfaceLayers[kind];
     if (layer && !materials.get(kind).polygonOffset) {
       const surface = materials.get(kind);
@@ -141,6 +143,10 @@ export function createStreetMaterials() {
 // depth buffer's resolution at every distance (eye level and the 2 km overview alike) and move nothing in
 // space; a real height difference of a few millimetres still decides as before. Documented layers keep
 // their order (markings, kerbs and lanes above paving).
+// How much of the Christmas snow cover (christmas/snow-cover.js) each street surface keeps: carriageways are ploughed,
+// footways and squares are only swept.
+const SNOW_KEPT = {asphalt: 0.22, transit: 0.2, marking: 0.2, cycle: 0.3, concrete: 0.4, kerb: 0.55, pavement: 0.55, stone: 0.6,
+  lightSetts: 0.6, cyclePavers: 0.45, platform: 0.45, gravel: 0.75, plazaWalk: 0.7};
 // Strips that only ever appear as thin lines (markings, kerbs, trolley wires).
 const thinKinds = new Set(['marking', 'kerb', 'wire']);
 const surfaceLayers = {

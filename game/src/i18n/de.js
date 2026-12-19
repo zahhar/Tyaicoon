@@ -5,5 +5,6 @@ import html from './de-html.js';
 import hud from './de-hud.js';
 import details from './de-details.js';
 import main from './de-main.js';
+import christmas from './de-christmas.js';
 
-export default {...station, ...html, ...hud, ...details, ...main};
+export default {...station, ...html, ...hud, ...details, ...main, ...christmas};

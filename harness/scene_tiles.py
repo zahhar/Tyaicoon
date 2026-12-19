@@ -1721,6 +1721,7 @@ GLOBAL_REASONS = {
     "vehicleFleet": "vehicle catalogue, palette and demo stop; not spatial",
     "roadTraffic": "traffic parameters; not spatial",
     "ui": "interface language of the city (game/src/i18n.js); not spatial",
+    "christmas": "Christmas mode: radio stations and decoration places (harness/christmas.py); a few places, not tiled",
     "liveTransit": "reference to a separate file copied next to the manifest",
     "railService": "reference to the dated station train calls, copied next to the manifest",
     "trafficNetwork": "reference to an offline lane network copied next to the manifest",

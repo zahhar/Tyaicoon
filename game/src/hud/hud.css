@@ -58,8 +58,8 @@
 
 /* While the arc is open on a phone, the top-right corner is the arc's: the share and names icons step aside and come back with the next view. */
 @media (max-width: 620px) {
-  .game-view .hud-share, .game-view .hud-names { transition: opacity var(--ui-motion) var(--ui-ease); }
-  .game-view .hud:has(.time[data-open="true"]) :is(.hud-share, .hud-names) { opacity: 0; pointer-events: none; }
+  .game-view .hud-share, .game-view .hud-names, .game-view .hud-christmas, .game-view .hud-christmas-music, .game-view .christmas-note { transition: opacity var(--ui-motion) var(--ui-ease); }
+  .game-view .hud:has(.time[data-open="true"]) :is(.hud-share, .hud-names, .hud-christmas, .hud-christmas-music, .christmas-note) { opacity: 0; pointer-events: none; }
 }
 
 /* Share, toast, entry hint ---------------------------------------------------------------------------------------- */
@@ -237,6 +237,16 @@
 .game-view .hud-names[aria-pressed="true"] { color: var(--ui-accent); }
 .game-view .hud-names[aria-pressed="true"] .icon { filter: var(--ui-icon-shadow) drop-shadow(0 0 5px var(--ui-accent-halo)); }
 
+/* Christmas mode: the tree icon under the names icon, lit green when on; with it a speaker icon for the radio and one line that
+   names the station (the credit for the music). */
+.game-view .hud-christmas { position: absolute; right: 12px; top: 112px; z-index: 7; }
+.game-view .hud-christmas[aria-pressed="true"] { color: #8fd6a0; }
+.game-view .hud-christmas[aria-pressed="true"] .icon { filter: var(--ui-icon-shadow) drop-shadow(0 0 5px rgba(143, 214, 160, .55)); }
+.game-view .hud-christmas-music { position: absolute; right: 12px; top: 162px; z-index: 7; }
+.game-view .hud-christmas-music[hidden], .game-view .christmas-note[hidden] { display: none; }
+.game-view .hud-christmas-music[aria-pressed="false"] { color: var(--ui-ink-soft); }
+.game-view .christmas-note { position: absolute; right: 62px; top: 174px; z-index: 7; max-width: min(300px, calc(100% - 140px)); margin: 0; text-align: right; font-size: 14px; font-weight: 500; line-height: 1.25; color: var(--ui-ink-soft); pointer-events: none; }
+
 /* Details: a short block AT the selected thing; "More" unfolds it in place (the phone: the bottom sheet) ------------------------ */
 /* No panel, no box, no border, no patch: type in the interface's own face with its glyph shadow. One reused block, placed per frame by
    a transform only (details.js, details-place.js): above the thing on the name's leader, else beside it on its own leader, below last.
@@ -344,6 +354,9 @@
   .game-view .place-field input { font-size: 20px; }
   .game-view .hud-share { right: 8px; top: 8px; }
   .game-view .hud-names { right: 8px; top: 58px; }
+  .game-view .hud-christmas { right: 8px; top: 108px; }
+  .game-view .hud-christmas-music { right: 8px; top: 158px; }
+  .game-view .christmas-note { right: 58px; top: 170px; max-width: calc(100% - 126px); }
   .game-view .sel-title { font-size: 21px; }
   .game-view .sel[data-mode="along"] .sel-title { font-size: 18px; }
   .game-view .hud-toast { top: 56px; max-width: calc(100% - 108px); font-size: 18px; }

@@ -1720,6 +1720,7 @@ export function createStreaming({manifest, baseUrl, scene, budgetBytes, ceilingB
   // The clock dims every scene child with userData.waterColor once per paint, and lists them once at start.
   // Tile water shares one material (tile-build.js 'geo:water'), so one stand-in child carrying that
   // material dims the water of every tile, including tiles loaded later.
+  let waterProxy = null, iced = false;
   function addWaterProxy() {
     const material = shared.material('geo:water');
     if (!material?.color) return;
@@ -1727,10 +1728,19 @@ export function createStreaming({manifest, baseUrl, scene, budgetBytes, ceilingB
     proxy.name = 'Tile water (clock stand-in)';
     proxy.material = material;
     proxy.userData.waterColor = material.color.clone();
+    proxy.userData.openWater = material.color.clone();
+    if (iced) proxy.userData.waterColor.set(ICE_WATER);
+    waterProxy = proxy;
     scene.add(proxy);
   }
+  // Christmas mode: the still water of the tiles (ponds, basins) turns the colour of ice; the clock applies it on its next paint.
+  const ICE_WATER = '#b9d2de';
+  function freezeWater(on) {
+    iced = Boolean(on);
+    if (waterProxy) waterProxy.userData.waterColor.copy(iced ? new THREE.Color(ICE_WATER) : waterProxy.userData.openWater);
+  }
   return {
-    manager, model, root, sceneFrame: frame, lighting, advertising, signs,
+    manager, model, root, sceneFrame: frame, lighting, advertising, signs, freezeWater,
     v1Scene: manifest.wrapped ? manifest.tiles[0].scene : null,
     builder,
     onChange: listener => listeners.push(listener),

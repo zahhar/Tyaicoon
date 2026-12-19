@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {subdivideTriangle} from './roofs.js';
 import {t} from './i18n.js';
+import {snowCover} from './christmas/snow-cover.js';
 
 export function pointInRings(x, y, rings) {
   let inside = false;
@@ -37,13 +38,15 @@ function nearest(x, z, edges) {
 function waterMaterial(style, clock) {
   const material = new THREE.MeshStandardMaterial({color: style?.base ?? '#48574a', side: THREE.DoubleSide,
     roughness: .47, metalness: .06});
+  material.userData.snow = 0;  // open water takes no Christmas snow (christmas/snow-cover.js)
   material.onBeforeCompile = shader => {
     shader.uniforms.waterTime = clock;
     shader.uniforms.skyTint = {value: new THREE.Color(style?.sky ?? '#82969a')};
     shader.uniforms.glint = {value: style?.glint ?? .12};
+    shader.uniforms.uSnowCover = snowCover;
     shader.vertexShader = 'attribute vec2 current; varying vec2 waterPoint; varying vec2 drift;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nwaterPoint=position.xz; drift=current;');
-    shader.fragmentShader = `uniform float waterTime, glint;
+    shader.fragmentShader = `uniform float waterTime, glint, uSnowCover;
       uniform vec3 skyTint;
       varying vec2 waterPoint, drift;
       float hashPoint(vec2 v) { return fract(sin(dot(mod(v,193.),vec2(57.17,113.51)))*4375.13); }
@@ -64,9 +67,12 @@ function waterMaterial(style, clock) {
         float fresnel=pow(1.-abs(dot(normalize(vViewPosition),mat3(viewMatrix)*vec3(0.,1.,0.))),2.);
         float reflection=.12+fresnel*(.20+.32*noiseAt(waterPoint*.073));
         diffuseColor.rgb=mix(diffuseColor.rgb,skyTint,reflection);
-        diffuseColor.rgb*=1.+w*(.045+.095*(1.-stillness))*detail;
+        // Christmas mode: loose floes of ice drift on the water (christmas/snow-cover.js shares the amount)
+        float floe=smoothstep(.62,.70,.7*noiseAt(waterPoint*.045+7.)+.3*noiseAt(waterPoint*.19))*uSnowCover;
+        diffuseColor.rgb*=1.+w*(.045+.095*(1.-stillness))*detail*(1.-floe);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.87,.92),floe*.88);
       `).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        float strength=(1.-.72*stillness)*detail;
+        float strength=(1.-.72*stillness)*detail*(1.-floe);
         vec3 waveNormal=normalize(mat3(viewMatrix)*vec3(-.065*w*strength,1.,.05*sin(w*2.7)*strength));
         normal=waveNormal;
       `).replace('#include <opaque_fragment>', `outgoingLight+=glint*strength*pow(max(w,0.),5.)*reflectedLight.directDiffuse;

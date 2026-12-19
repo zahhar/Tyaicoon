@@ -8,6 +8,7 @@ import {prefetchService} from './transit-service.js';
 import {installFleet} from './fleet-demo.js';
 import {buildStreetLighting} from './street-lighting.js';
 import {installFountains} from './fountains.js';
+import {christmasOn, createChristmas} from './christmas/christmas.js';
 import {installWater, installWaterSliced, pointInRings, tileBankSkirt} from './hydrography.js';
 import {EDGE_SKIRT_COLOR, edgeSkirtMesh, tileEdgeSkirt} from './edge-skirt.js';
 import {startClock, startLight} from './city-clock.js';
@@ -1058,6 +1059,7 @@ async function loadViewer(data, baseUrl) {
   let water = null, fountains = null;
   function placeFountains() {
     fountains = installFountains(data.fountains, model, scene, {summer, fixedFrame: perfFlags.shots, waterElevation: water?.heightAt});
+    fountains?.setFrozen?.(christmasOn());
     if (fountains && summerDate) {
       seasonButton('fountain-season', t('Preview summer fountains'), data.fountain_views?.[0]?.id);
       element('fountain-panel').hidden = false;
@@ -1192,6 +1194,8 @@ async function loadViewer(data, baseUrl) {
   }
   streaming.onVisualChange(render);
   const clock = startClock(clockData,scene,renderer,cascades,hemisphere,lighting,model,render,streaming.advertising);
+  const christmas = surveyMode ? null : createChristmas({scene, camera, controls, renderer, model, streaming, data, clock, render,
+    hooks: {freeze: on => { streaming.freezeWater?.(on); fountains?.setFrozen?.(on); }}});
   let fleetPreview, scheduled, displayBodies=[];
   const ride = !surveyMode && params.get('hud') !== '0' ? createRide({
     controls, camera, reducedMotion, button:element('ride-button'),
@@ -1338,6 +1342,7 @@ async function loadViewer(data, baseUrl) {
     clock?.tick(time);
     if (water?.tick(time,camera)) render();
     if (fountains?.tick(time, camera)) render();
+    if (christmas?.tick(time)) render();
     const yard=fleetPreview?.tick(time);
     let moved=false;
     // Commit both fleets together; a newly available bus pose also invalidates
@@ -2684,6 +2689,7 @@ async function loadViewer(data, baseUrl) {
   }
   // Camera hooks for scripted input tests and camera-path captures (game/scripts/check-camera.mjs,
   // camera-path.mjs). Coordinates are CSS pixels of the page and scene metres.
+  window.__viewer.christmas = christmas;
   window.__viewer.camera = {
     mode: surveyMode ? 'survey' : 'game',
     hud,

@@ -277,6 +277,7 @@ class Recorder:
         self.config_keys = set()
         self.arg_names = set()
         self.files = set()
+        self.referenced = set()
         self.fetched = set()
         self.code = CodeRecorder()
 
@@ -305,7 +306,14 @@ class Recorder:
         context.fetch = tracked_fetch
         # A referenced file is recorded when it is opened; resolving its path is not a read of the directory.
         directory = Path(self.config["_directory"]) if "_directory" in self.config else None
-        context.reference = lambda name: directory / name
+        referenced = self.referenced
+
+        def reference(name):
+            path = directory / name
+            referenced.add(os.path.abspath(path))
+            return path
+
+        context.reference = reference
         self.code.__enter__()
         return self
 
@@ -358,7 +366,7 @@ def _file_label(path, cache_root, config_root=None):
 
 def _resolve_label(label, cache_root, config_root=None):
     kind, _, rest = label.partition(":")
-    return {"root": ROOT, "cache": Path(cache_root or "."), "config": Path(config_root or ".")}[kind] / rest
+    return {"root": ROOT, "cache": Path(cache_root or "."), "config": Path(config_root or "."), "abs": Path("/")}[kind] / rest
 
 
 def _arg_value(args, name):
@@ -378,7 +386,11 @@ def collect_dependencies(recorder, args):
     config_root = config.get("_directory")
     files = {}
     for path in sorted(recorder.files):
-        if (label := _file_label(path, cache_root, config_root)) is not None:
+        label = _file_label(path, cache_root, config_root)
+        if label is None and path in recorder.referenced:
+            # A study keeps its inputs beside the profile and names them by absolute path; an edit must still count.
+            label = "abs:" + str(path)
+        if label is not None:
             files[label] = _file_state(path, cache_root)
     receipts = {k: context.records[k].get("sha256") for k in sorted(recorder.fetched) if k in context.records}
     return dict(

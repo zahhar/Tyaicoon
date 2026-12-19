@@ -99,6 +99,26 @@ class StageRegistryTests(unittest.TestCase):
         _, hits, _ = self.run_once(args=argparse.Namespace(bonus=2))
         self.assertEqual(hits, dict(a=True, b=True, c=False, scene=False))
 
+    def test_a_referenced_file_outside_the_profile_folder_is_a_dependency_too(self):
+        # A study keeps its catalogue next to, not inside, the folder of the profile that names it by an absolute path.
+        outside = Path(self.temp.name) / "study" / "catalogue.json"
+        outside.parent.mkdir()
+        outside.write_text('{"colour": "red"}')
+        pipeline = Pipeline("outside")
+
+        @pipeline.stage("catalogue", version=1, writes=("colour",))
+        def catalogue(context, s, args):
+            s["colour"] = json.loads(context.reference(str(outside)).read_text())["colour"]
+
+        config = dict(self.config)
+        self.assertEqual(self.run_once(pipeline, config=config)[0]["colour"], "red")
+        self.assertTrue(self.run_once(pipeline, config=config)[1]["catalogue"])
+        outside.write_text('{"colour": "green"}')
+        state, hits, _ = self.run_once(pipeline, config=config)
+        self.assertFalse(hits["catalogue"], "an edit to the file must rerun the stage")
+        self.assertEqual(state["colour"], "green")
+        self.assertTrue(self.run_once(pipeline, config=config)[1]["catalogue"])
+
     def test_unchanged_output_keeps_downstream_hits(self):
         self.run_once()
         # Same product k * scale, different inputs: a reruns, its output hash is the same, b stays cached.

@@ -7,6 +7,7 @@ import {stationLive} from './station-live.js';
 import {t, locale} from './i18n.js';
 import {buildTrain} from './train-body.js';
 import {deckAt, railBridges} from './rail-bridge.js';
+import {railUnderpasses, underAt} from './rail-underpass.js';
 
 const BRAKE = 0.55, ACCEL = 0.45, CRUISE = 16;  // m/s², m/s: an estimated station approach, not measured running
 const ESTIMATED_END_S = 180, ESTIMATED_START_S = 300;  // standing time of a train the feed does not link
@@ -147,13 +148,18 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
   }
 
   // The group sits at the middle of its visible cars, so its click tag and picking anchor on the train itself.
-  // On a railway bridge the train rides the deck, not the cutting under it (rail-bridge.js); the bridges of the loaded tiles are
-  // listed again every few seconds.
-  let bridges = [], bridgesAt = -Infinity;
+  // On a railway bridge the train rides the deck, not the cutting under it (rail-bridge.js), and under a road bridge it keeps
+  // the track level, not the road deck's (rail-underpass.js); both are listed again from the loaded tiles every few seconds.
+  let bridges = [], unders = [], bridgesAt = -Infinity;
   const groundY = (x, z) => {
     const now = performance.now();
-    if (now - bridgesAt > 3000) { bridges = railBridges(model.features('geography'), model.project, model.elevation); bridgesAt = now; }
-    return deckAt(bridges, x, z) ?? model.elevation(x, z);
+    if (now - bridgesAt > 3000) {
+      const features = model.features('geography');
+      bridges = railBridges(features, model.project, model.elevation);
+      unders = railUnderpasses(features, model.project, model.elevation);
+      bridgesAt = now;
+    }
+    return deckAt(bridges, x, z) ?? underAt(unders, x, z, model.elevation) ?? model.elevation(x, z);
   };
   const spot = new THREE.Vector3();
   function place(call, group, centre) {

@@ -13,6 +13,7 @@ import { landmarkGeometry, createLandmarkBatches } from './architecture.js';
 import { geometryFor as buildV1 } from './tile-build.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {deckTriangles, railBridges} from './rail-bridge.js';
+import {railUnderpasses, underProfile} from './rail-underpass.js';
 
 // docs/MUNICIPAL.md. computeTile is the compute part of every generator: plain data in, geometry as
 // typed arrays out, no materials, canvases or document access, so it runs in tile-worker.js. The make part
@@ -685,6 +686,7 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
   });
   const railBridgeById = new Map(railBridges(geography, project, elevation).flatMap(bridge => bridge.ids.map(id => [id, bridge])));
   const railDecksDrawn = new Set();
+  const railUnderById = new Map(railUnderpasses(geography, project, elevation).map(way => [way.id, way]));
   function withClearance(points, profile) {
     if (points.length < 2) return profile;
     const lengths = [0];
@@ -1130,7 +1132,9 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
           positionsByKind.railDeck.push(...deck);
           positionsByKind.railGirder.push(...girder);
         }
-        const surfaceY = kind === 'bridge' ? roadDecks.get(feature.id) ?? bridgeElevation(projected) : railBridge ? () => railBridge.level : elevation;
+        const railUnder = kind === 'rail' && !railBridge ? railUnderById.get(feature.id) : null;
+        const surfaceY = kind === 'bridge' ? roadDecks.get(feature.id) ?? bridgeElevation(projected) : railBridge ? () => railBridge.level
+          : railUnder ? underProfile(railUnder, elevation) : elevation;
         const lengths = [0];
         for (let index = 1; index < projected.length; index++) {
           const previous = projected[index - 1];
@@ -1144,7 +1148,7 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
           if (!length) continue;
           const dx = (z1 - z0) / length * roadWidth / 2;
           const dz = (x0 - x1) / length * roadWidth / 2;
-          const segments = Math.ceil(length / 12);
+          const segments = Math.ceil(length / (railUnder ? 3 : 12));
           const edge = (fraction, side) => {
             const x = THREE.MathUtils.lerp(x0, x1, fraction) + dx * side;
             const z = THREE.MathUtils.lerp(z0, z1, fraction) + dz * side;

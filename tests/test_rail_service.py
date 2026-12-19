@@ -122,5 +122,54 @@ class RailService(unittest.TestCase):
         self.assertEqual(d["calls"][0]["sequence"], 2)
 
 
+class TurnaroundSectors(unittest.TestCase):
+    """A long track holds two short trains at once; the one that ends must still be linked to the one that starts."""
+
+    @staticmethod
+    def call(platform, arrival=None, departure=None, line="S1", block=None):
+        return dict(path=0, platform=platform, arrival=arrival, departure=departure, line=line, _block=block)
+
+    def test_a_train_on_another_sector_of_the_track_is_not_in_the_way(self):
+        from harness.rail_service import _turnarounds
+
+        calls = [self.call("1D", arrival=1000), self.call("1A-C", departure=1100, line="S24"), self.call("1D", departure=1400)]
+        turns = _turnarounds(calls, 3600)
+        self.assertEqual(turns["same track"], 1)
+        self.assertEqual(calls[0]["continues"], 2)
+        self.assertEqual((calls[0]["stands_until"], calls[2]["stands_from"]), (1400, 1000))
+        self.assertNotIn("continues", calls[1])
+
+    def test_a_train_on_the_same_sector_still_blocks_the_link(self):
+        from harness.rail_service import _turnarounds
+
+        calls = [self.call("1D", arrival=1000), self.call("1", arrival=1100, departure=1200, line="IC"), self.call("1D", departure=1400)]
+        self.assertEqual(_turnarounds(calls, 3600).get("same track", 0), 0)
+        self.assertNotIn("continues", calls[0])
+
+    def test_an_unlinked_end_and_start_on_one_track_follow_each_other_instead_of_overlapping(self):
+        from harness.rail_service import _separate
+
+        end = self.call("4AB", arrival=1000)
+        start = self.call("4AB", departure=1220)
+        other = self.call("2", departure=1100)
+        calls = [end, start, other]
+        self.assertEqual(_separate(calls, 40), 1)
+        self.assertEqual(end["stands_until"], start["stands_from"])
+        self.assertLessEqual(end["stands_until"], 1000 + 180)
+        self.assertGreaterEqual(end["stands_until"] - end["arrival"], 40)
+        self.assertGreaterEqual(start["departure"] - start["stands_from"], 40)
+        self.assertNotIn("stands_from", other)
+        far = [self.call("4AB", arrival=1000), self.call("4AB", departure=2000)]
+        self.assertEqual(_separate(far, 40), 0, "an hour apart they never meet")
+
+    def test_sector_codes(self):
+        from harness.rail_service import _sectors, _share
+
+        self.assertEqual(_sectors("1A-C"), {"A", "B", "C"})
+        self.assertEqual(_sectors("4D"), {"D"})
+        self.assertIsNone(_sectors("4"))
+        self.assertTrue(_share("4", "4D") and _share("1A-C", "1B") and not _share("1A-C", "1D"))
+
+
 if __name__ == "__main__":
     unittest.main()

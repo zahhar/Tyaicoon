@@ -5,12 +5,13 @@
 import * as THREE from 'three';
 import {stationLive} from './station-live.js';
 import {t, locale} from './i18n.js';
+import {buildTrain} from './train-body.js';
 
 const BRAKE = 0.55, ACCEL = 0.45, CRUISE = 16;  // m/s², m/s: an estimated station approach, not measured running
 const ESTIMATED_END_S = 180, ESTIMATED_START_S = 300;  // standing time of a train the feed does not link
-const CAR_GAP_M = 0.8, BODY_LIFT_M = 1.0;
+const BODY_LIFT_M = 1.0;
 const DEFAULT_CONSIST = {length_m: 75, cars: 4, height_m: 4.0, width_m: 2.9, body: '#d7dadb', accent: '#c60018',
-  roof: '#9aa0a3', name: 'Train (body estimated)'};
+  roof: '#9aa0a3', style: 'emu', name: 'Train (body estimated)'};
 
 // A reported delay: a number of seconds for both events, or {arrival, departure, canceled} with either missing.
 export function delayOf(entry, kind = 'departure') {
@@ -107,43 +108,6 @@ export function boardRows(calls, time, kind = 'departure', limit = 9, delays = n
       place: kind === 'departure' ? c.destination : c.origin, track: c.platform ? c.platform + (c.platform_estimate ? '*' : '') : '–'}));
 }
 
-function carMeshes(consist, materials) {
-  const group = new THREE.Group();
-  const cars = Math.max(1, consist.cars), length = (consist.length_m - CAR_GAP_M * (cars - 1)) / cars;
-  const body = new THREE.BoxGeometry(consist.width_m, consist.height_m, length);
-  const band = new THREE.BoxGeometry(consist.width_m + 0.04, consist.height_m * 0.22, length - 0.6);
-  const roof = new THREE.BoxGeometry(consist.width_m * 0.8, 0.25, length - 0.4);
-  const line = new THREE.BoxGeometry(consist.width_m + 0.05, 0.35, length - 0.2);
-  for (let i = 0; i < cars; i++) {
-    const car = new THREE.Group();
-    car.add(new THREE.Mesh(body, materials.body));
-    const windows = new THREE.Mesh(band, materials.windows);
-    windows.position.y = consist.height_m * 0.14;
-    const stripe = new THREE.Mesh(line, materials.accent);
-    stripe.position.y = -consist.height_m * 0.3;
-    const top = new THREE.Mesh(roof, materials.roof);
-    top.position.y = consist.height_m / 2 + 0.12;
-    car.add(windows, stripe, top);
-    car.userData.length = length;
-    group.add(car);
-  }
-  group.userData.carLength = length;
-  group.userData.dispose = () => [body, band, roof, line].forEach(g => g.dispose());
-  return group;
-}
-
-function materialsFor(consist, cache) {
-  const key = [consist.body, consist.accent, consist.roof].join();
-  if (!cache.has(key)) cache.set(key, {
-    body: new THREE.MeshStandardMaterial({color: consist.body, roughness: .55, metalness: .1}),
-    accent: new THREE.MeshStandardMaterial({color: consist.accent, roughness: .5}),
-    roof: new THREE.MeshStandardMaterial({color: consist.roof, roughness: .8}),
-    windows: new THREE.MeshStandardMaterial({color: '#20262b', roughness: .2, metalness: .3,
-      emissive: '#f4dca0', emissiveIntensity: 0}),
-  });
-  return cache.get(key);
-}
-
 export async function stationTrains({data, baseUrl, scene, model, clock, live: given = null}) {
   const reference = data.railService;
   const response = await fetch(new URL(reference.file, new URL(baseUrl, location.href)).href);
@@ -157,7 +121,7 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
   const calls = service.calls.map((call, index) => ({...call, index,
     consist: {...DEFAULT_CONSIST, ...(call.consist ?? {})}, times: timeline(call, service.dwell_s ?? 40)}));
   const drawn = calls.filter(c => c.path != null);
-  const materials = new Map(), trains = new Map();
+  const trains = new Map();
   const delays = () => live?.delays() ?? new Map();
 
   function record(call) {
@@ -186,12 +150,13 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
   function place(call, group, centre) {
     const sample = paths[call.path];
     const {height_m: height} = call.consist;
-    const carLength = group.userData.carLength;
+    const gap = group.userData.gap;
     let front = centre + call.consist.length_m / 2;
     const shown = [];
     for (const car of group.children) {
+      const carLength = car.userData.length;
       const middle = front - carLength / 2;
-      front -= carLength + CAR_GAP_M;
+      front -= carLength + gap;
       car.visible = !sample.hidden(middle);
       if (!car.visible) continue;
       const {x, z, yaw} = sample.at(middle);
@@ -219,8 +184,10 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
       if (centre == null) continue;
       let train = trains.get(call.trip);
       if (!train) {
-        train = carMeshes(call.consist, materialsFor(call.consist, materials));
+        train = buildTrain(call.consist);
         train.name = 'Train ' + call.trip;
+        train.userData.line = call.line;
+        train.userData.consist = call.consist.name;
         train.userData.inspectMoving = () => ({read: () => record(call)});
         scene.add(train);
         trains.set(call.trip, train);

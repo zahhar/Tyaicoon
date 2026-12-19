@@ -115,12 +115,84 @@ class SectionedHall(unittest.TestCase):
             self.assertTrue(all(abs(v[2] - 19.08) < 1e-3 for v in tri))
             self.assertTrue(all(abs(v[0] - 8) < 1.3 for v in tri), "centred on the cube, 1 m out from the wall plus half its depth")
 
+    def test_window_hoods_dentils_and_keystones_are_drawn_on_the_street_wall(self):
+        sections = params()["sections"]
+        sections[0]["cornice"] = {"height_m": 0.6, "overhang_m": 0.5, "color": "#b9b4a8",
+                                  "dentils": {"color": "#5a5a50", "every_m": 1.0, "size_m": 0.3}}
+        sections[0]["street"]["windows"][0]["hood"] = {"color": "#e0e0d0"}
+        sections[2]["street"]["arcade"]["keystone"] = True
+        model = build(params(sections=sections))
+        dentils = triangles(model, "#5a5a50")
+        self.assertGreaterEqual(len(dentils), 2 * 8, "a row of small blocks on each long wall")
+        self.assertTrue(all(abs(abs(v[0]) - 7) < 0.1 for t in dentils for v in t))
+        self.assertTrue(all(7.0 < v[1] <= 7.41 + 1e-6 for t in dentils for v in t), "just under the cornice")
+        hoods = triangles(model, "#e0e0d0")
+        self.assertTrue(hoods and all(v[0] > 0 for t in hoods for v in t), "hoods only on the street (east) wall")
+        self.assertTrue(any(abs(normal(t)[0]) > 0 and max(v[1] for v in t) > 4.5 + 2 for t in hoods), "a triangle rises above the lintel")
+        keystones = triangles(model, "#e2d9be")
+        self.assertGreater(len(keystones), 2 * 9, "the surround plus a keystone per arch")
+
+    def test_a_flat_roof_can_carry_a_balustrade(self):
+        sections = params()["sections"]
+        sections[0].update(roof={"kind": "flat", "color": "#777777"}, balustrade={"height_m": 1.0, "color": "#cccabb", "pitch_m": 0.5})
+        model = build(params(sections=sections))
+        railings = [p for p in model.parts if p["kind"] == "mesh" and p["color"] == "#cccabb"]
+        tops = max(v[1] for p in railings for v in p["vertices"])
+        self.assertAlmostEqual(tops, 8 + 1.0, delta=1e-6)
+        posts = triangles(model, "#cccabb")
+        self.assertGreater(len(posts), 100, "balusters along every edge")
+        long_only = dict(sections[0], balustrade={"height_m": 1.0, "color": "#cccabb", "edges": "long"})
+        fewer = triangles(build(params(sections=[long_only] + sections[1:])), "#cccabb")
+        self.assertLess(len(fewer), len(posts))
+
+    def test_an_extension_continues_past_the_footprint_and_its_end_wall_has_openings_and_lettering(self):
+        sections = params()["sections"] + [{
+            "from_m": 40, "to_m": 52, "extension": True, "height_m": 7, "wall": "#c0b8a0", "roof": {"kind": "flat", "color": "#777777"},
+            "street": {"windows": [{"sill_m": 1, "height_m": 2, "width_m": 1, "bay_m": 3.5, "color": GLASS}]},
+            "end_wall": {"windows": [{"sill_m": 1, "height_m": 2, "width_m": 1, "bay_m": 4, "color": "#112233"}],
+                         "bands": [{"from_y_m": 4, "to_y_m": 4.6, "color": "#aaaaaa", "text": {"value": "ENDE", "color": "#000000"}, "height_m": 0.4}]}}]
+        model = build(params(sections=sections))
+        zs = [v[2] for p in model.parts if p["kind"] == "mesh" and p["color"] == "#c0b8a0" for v in p["vertices"]]
+        self.assertAlmostEqual(min(zs), 20 - 52, delta=0.03, msg='the window frames stand 2 cm out')
+        self.assertAlmostEqual(max(zs), 20 - 40, delta=1e-6)
+        end = triangles(model, "#112233")
+        self.assertTrue(end)
+        for tri in end:
+            self.assertLess(normal(tri)[2], 0, "the far end of the axis faces north (-z)")
+            self.assertTrue(all(abs(v[2] - (20 - 52 - 0.06)) < 1e-3 for v in tri))
+        (letters,) = [p for p in model.parts if p["kind"] == "fascia-letters"]
+        self.assertEqual(letters["text"], "ENDE")
+        self.assertAlmostEqual(letters["center"][0], 0, delta=1e-6)
+        self.assertAlmostEqual(abs(letters["yaw"]), 3.14159, delta=1e-3, msg="facing north")
+        with self.assertRaisesRegex(ValueError, "extension starts"):
+            build(params(sections=params()["sections"] + [dict(sections[-1], from_m=30, to_m=45)]))
+        with self.assertRaisesRegex(ValueError, "inside the"):
+            build(params(sections=params()["sections"] + [dict(sections[-1], extension=False)]))
+
+    def test_a_portico_stands_out_of_the_street_wall_with_a_door_a_pediment_and_a_clock(self):
+        portico = {"s_m": 34, "width_m": 5, "depth_m": 1.5, "height_m": 8.5, "color": "#b3ad98", "trim": "#e2d9be",
+                   "door": {"width_m": 2.4, "height_m": 4.6, "color": "#2e2c2b"},
+                   "pediment": {"rise_m": 2.0, "color": "#a65a3c", "gable_color": "#b3ad98",
+                                "clock": {"dial_m": 1.4, "dial": "#fefefe", "hands": [10, 10]}}}
+        model = build(params(porticos=[portico]))
+        xs = [v[0] for p in model.parts if p["kind"] == "mesh" and p["color"] == "#b3ad98" for v in p["vertices"]]
+        self.assertAlmostEqual(max(xs), 7 + 1.5, delta=0.31, msg="the box stands 1.5 m out of the east wall")
+        door = triangles(model, "#2e2c2b")
+        self.assertTrue(door and all(normal(t)[0] > 0 for t in door if abs(normal(t)[0]) > 1e-9))
+        self.assertTrue(all(abs(v[0] - (7 + 1.5 + 0.06)) < 1e-3 for t in door for v in t))
+        tops = max(v[1] for p in model.parts if p["kind"] == "mesh" and p["color"] == "#a65a3c" for v in p["vertices"])
+        self.assertGreaterEqual(tops, 8.5 + 2.0 - 1e-6)
+        dial = triangles(model, "#fefefe")
+        self.assertGreater(len(dial), 10)
+        self.assertTrue(all(normal(t)[0] > 0 for t in dial), "the dial faces the street")
+        self.assertTrue(all(v[1] > 8.5 for t in dial for v in t), "in the pediment, above the box")
+
     def test_bad_parameters_are_named(self):
         for change, message in (
             ({"start_at": "nowhere"}, "unknown anchor"),
             ({"sections": [dict(params()["sections"][0], to_m=60)]}, "inside the"),
             ({"sections": params()["sections"][:1] * 2}, "overlap"),
-            ({"sections": [dict(params()["sections"][0], roof={"kind": "dome", "color": "#000"})]}, "roof kind"),
+            ({"sections": [dict(params()["sections"][0], roof={"kind": "dome", "color": "#000000"})]}, "roof kind"),
             ({"sections": [dict(params()["sections"][0], street={"windows": [{"sill_m": 7, "height_m": 3, "width_m": 1, "bay_m": 3, "color": GLASS}]})]}, "above the section"),
             ({"street_bearing_deg": None}, "street_bearing_deg"),
         ):

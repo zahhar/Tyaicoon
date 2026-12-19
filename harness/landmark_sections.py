@@ -6,6 +6,12 @@ facade: a tall pavilion with a hipped roof at each end of a lower arcaded hall, 
 Each section has its own walls, roof (gable, hip or flat), cornice, quoins and plinth. The two long walls carry
 openings: a row of arches (an arcade), rows of windows, a frieze band. A clock cube can stand out from one wall.
 
+Beyond sections and clocks, a hall can carry (all optional, see docs/BUILD.md "Sectioned hall"):
+`hood` on a window row (a pediment over each window), `keystone` on an arcade, `dentils` on a cornice (a row of brackets),
+`balustrade` on a flat-roofed section, `start_wall` / `end_wall` openings and lettering on a section's two short walls,
+`extension: true` on a section that continues past the end of the mapped footprint, and `porticos` (a projecting bay with a
+door, a pediment and a clock).
+
 Every value comes from `params`; nothing is specific to one building or city. Metres, measured along the long axis from its
 start (`s`) and across it (`c`, positive to the right of a viewer who looks along the axis from the start):
 
@@ -109,10 +115,28 @@ class _Wall:
         self.axis, self.c, self.sign = axis, c, sign
         self.normal = (axis.vx * sign, 0.0, axis.vz * sign)
 
+    def point(self, s, step, y):
+        return self.axis.at(s, self.c + self.sign * step, y)
+
     def face(self, surfaces, color, outline, step=FACE_STEP_M):
         """`outline`: [(s, y)] drawn flat on the wall, a little in front of it."""
-        c = self.c + self.sign * step
-        points = [self.axis.at(s, c, y) for s, y in outline]
+        points = [self.point(s, step, y) for s, y in outline]
+        surfaces.face(color, _outward(points, self.normal))
+
+
+class _EndWall:
+    """A short wall across the axis at `s`; positions along it run from the -c edge (`u` = 0) to the +c edge."""
+
+    def __init__(self, axis, s, sign):
+        self.axis, self.s, self.sign, self.c = axis, s, sign, axis.c_min
+        self.normal = (axis.ux * sign, 0.0, axis.uz * sign)
+        self.width = axis.c_max - axis.c_min
+
+    def point(self, u, step, y):
+        return self.axis.at(self.s + self.sign * step, self.axis.c_min + u, y)
+
+    def face(self, surfaces, color, outline, step=FACE_STEP_M):
+        points = [self.point(u, step, y) for u, y in outline]
         surfaces.face(color, _outward(points, self.normal))
 
 
@@ -131,6 +155,10 @@ def _arch(centre, half, low, spring, steps=8):
 
 def _rect(centre, half, low, high):
     return [(centre - half, low), (centre + half, low), (centre + half, high), (centre - half, high)]
+
+
+def pad_of(arcade):
+    return float(arcade.get("surround_m", 0.3)) if arcade.get("surround") else 0.0
 
 
 def _openings(surfaces, wall, section, spec, where, model):
@@ -153,6 +181,10 @@ def _openings(surfaces, wall, section, spec, where, model):
                 pad = float(arcade.get("surround_m", 0.3))
                 wall.face(surfaces, surround, _arch(c, half + pad, base, spring), FACE_STEP_M * 0.5)
             wall.face(surfaces, arcade["color"], _arch(c, half, base, spring), FACE_STEP_M * 1.5)
+            if arcade.get("keystone"):
+                top = spring + half + pad_of(arcade)
+                wall.face(surfaces, arcade.get("keystone_color", arcade.get("surround", trim)),
+                          [(c - 0.22, top - 0.55), (c + 0.22, top - 0.55), (c + 0.3, top + 0.12), (c - 0.3, top + 0.12)], FACE_STEP_M * 2)
     for row in spec.get("windows", []):
         bay, width, height = float(row["bay_m"]), float(row["width_m"]), float(row["height_m"])
         sill = float(row["sill_m"])
@@ -168,18 +200,24 @@ def _openings(surfaces, wall, section, spec, where, model):
                 wall.face(surfaces, frame["color"], outline, FACE_STEP_M * 0.5)
             outline = _arch(c, width / 2, sill, sill + height - width / 2) if arched else _rect(c, width / 2, sill, sill + height)
             wall.face(surfaces, row["color"], outline, FACE_STEP_M * 1.5)
+            if hood := row.get("hood"):
+                pad = float(frame.get("width_m", 0.22)) if frame else 0.0
+                top, reach = sill + height + pad, width / 2 + pad + 0.22
+                colour = hood.get("color", trim) if isinstance(hood, dict) else trim
+                wall.face(surfaces, colour, _rect(c, reach, top, top + 0.28), FACE_STEP_M * 0.5)
+                wall.face(surfaces, colour, [(c - reach, top + 0.28), (c + reach, top + 0.28), (c, top + 0.28 + reach * 0.55)], FACE_STEP_M * 0.5)
+                wall.face(surfaces, colour, _rect(c, reach - 0.1, sill - pad - 0.22, sill - pad), FACE_STEP_M * 0.5)
 
 
 def _lettering(model, wall, text, s, y, height):
     """Block letters (the game's fascia lettering) centred at s on a wall, reading left to right from the street."""
     from .business_signs import letters_width
 
-    axis = wall.axis
     nx, nz = wall.normal[0], wall.normal[2]
     # the reader looks against the normal; their right-hand side is (nz, -nx) in the x/z plane
     right = (nz, -nx)
-    along = right[0] * axis.ux + right[1] * axis.uz
-    x, _, z = axis.at(s, wall.c + wall.sign * FACE_STEP_M * 4, y)
+    along = right[0] * wall.axis.ux + right[1] * wall.axis.uz
+    x, _, z = wall.point(s, FACE_STEP_M * 4, y)
     model.parts.append(dict(kind="fascia-letters", text=text["value"], height=round(height, 3), color=text["color"],
                             center=[round(x, 4), round(y, 4), round(z, 4)], yaw=round(atan2(nx, nz), 5)))
     return along
@@ -242,6 +280,12 @@ def _clock(surfaces, axis, plus, minus, spec, where):
 
         def place(h, y, step):          # the viewer looks against the wall's normal; right is +s on the +c wall
             return axis.at(s + width / 2 + h * wall.sign, c1 + wall.sign * step, y)
+    _dial(surfaces, place, normal, centre_h, centre_y, radius, spec)
+
+
+def _dial(surfaces, place, normal, centre_h, centre_y, radius, spec):
+    """A clock face of radius `radius`: rim, dial, twelve ticks and two hands. `place(h, y, step)` maps a point on the face
+    (h to the viewer's right, y up) and its distance in front of the wall to a position."""
     rim = spec.get("rim", "#38393b")
 
     def disc(r, colour, step, n=24):
@@ -265,6 +309,105 @@ def _clock(surfaces, axis, plus, minus, spec, where):
         l_, wr = radius * length, radius * w
         quad = [(-px * wr, -py * wr), (dx * l_ - px * wr, dy * l_ - py * wr), (dx * l_ + px * wr, dy * l_ + py * wr), (px * wr, py * wr)]
         surfaces.face(rim, _outward([place(centre_h + h, centre_y + v, FACE_STEP_M * 4) for h, v in quad], normal))
+
+
+def _dentils(surfaces, wall, section, cornice, dentils):
+    """A row of small brackets on the wall just under the cornice band."""
+    s0, s1 = float(section["from_m"]), float(section["to_m"])
+    top = float(section["height_m"]) - float(cornice["height_m"])
+    every, size = float(dentils.get("every_m", 0.7)), float(dentils.get("size_m", 0.3))
+    drop = float(dentils.get("drop_m", 0.34))
+    s = s0 + every
+    while s + size < s1 - every + 1e-9:
+        wall.face(surfaces, dentils["color"], [(s, top - drop), (s + size, top - drop), (s + size, top), (s, top)], FACE_STEP_M * 0.75)
+        s += every
+
+
+def _rail(surfaces, a, b, inset, thick, low, high, color, sign):
+    """A thin straight bar along the edge a-b, `inset` metres inside it."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    length = hypot(dx, dz)
+    if length < 0.2:
+        return
+    ux, uz = dx / length, dz / length
+    nx, nz = -uz * sign, ux * sign          # towards the inside of a ring wound with `sign`
+    corners = [(a[0] + nx * inset, a[1] + nz * inset), (b[0] + nx * inset, b[1] + nz * inset),
+               (b[0] + nx * (inset + thick), b[1] + nz * (inset + thick)), (a[0] + nx * (inset + thick), a[1] + nz * (inset + thick))]
+    surfaces.prism(list(orient(Polygon(corners), sign=sign).exterior.coords), low, high, color, color)
+
+
+def _balustrade(surfaces, piece, base, spec, sign, axis):
+    """Rails and balusters along the edges of a flat roof. `sides`: any of "street_side", "rail_side", "ends" are chosen by
+    `edges` (default all edges of the plan)."""
+    height, colour = float(spec.get("height_m", 1.1)), spec["color"]
+    pitch, inset = float(spec.get("pitch_m", 0.5)), float(spec.get("inset_m", 0.25))
+    ring = list(orient(piece, sign=sign).exterior.coords)
+    for a, b in zip(ring, ring[1:]):
+        length = hypot(b[0] - a[0], b[1] - a[1])
+        if length < 0.6:
+            continue
+        along = abs((b[0] - a[0]) * axis.ux + (b[1] - a[1]) * axis.uz) / length
+        edge = "long" if along > 0.7 else "end"
+        if spec.get("edges", "all") not in ("all", edge):
+            continue
+        _rail(surfaces, a, b, inset - 0.05, 0.3, base, base + 0.22, colour, sign)
+        _rail(surfaces, a, b, inset - 0.05, 0.3, base + height - 0.2, base + height, colour, sign)
+        count = max(1, int(length / pitch))
+        ux, uz = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+        nx, nz = -uz * sign, ux * sign
+        for k in range(count):
+            f = (k + 0.5) / count * length
+            cx, cz = a[0] + ux * f + nx * (inset + 0.1), a[1] + uz * f + nz * (inset + 0.1)
+            half = 0.085
+            post = [(cx - ux * half - nx * half, cz - uz * half - nz * half), (cx + ux * half - nx * half, cz + uz * half - nz * half),
+                    (cx + ux * half + nx * half, cz + uz * half + nz * half), (cx - ux * half + nx * half, cz - uz * half + nz * half)]
+            surfaces.prism(list(orient(Polygon(post), sign=sign).exterior.coords), base + 0.22, base + height - 0.2, colour, colour)
+
+
+def _portico(surfaces, axis, street, rail, spec, sign, where):
+    """A bay that stands out of a long wall: a box up to `height_m`, a door arch, a pediment above with a clock in it."""
+    wall = street if spec.get("side", "street") == "street" else rail
+    s, width, depth = float(_require(spec, "s_m", where)), float(_require(spec, "width_m", where)), float(_require(spec, "depth_m", where))
+    top = float(_require(spec, "height_m", where))
+    color, trim = _require(spec, "color", where), spec.get("trim", spec["color"])
+    c0, c1 = wall.c, wall.c + wall.sign * depth
+    lo, hi = s - width / 2, s + width / 2
+    footprint = Polygon([axis.xz(lo, c0), axis.xz(hi, c0), axis.xz(hi, c1), axis.xz(lo, c1)])
+    ring = list(orient(footprint, sign=sign).exterior.coords)
+    surfaces.prism(ring, -SINK_M, top, color, spec.get("top_color", trim))
+    _band(surfaces, footprint, top - float(spec.get("cornice_m", 0.5)), top, trim, 0.16, sign)
+    front = _Wall(axis, c1, wall.sign)
+    if door := spec.get("door"):
+        dw, dh = float(door["width_m"]), float(door["height_m"])
+        half, spring = dw / 2, dh - dw / 2
+        pad = float(door.get("surround_m", 0.3))
+        if door.get("surround"):
+            front.face(surfaces, door["surround"], _arch(s, half + pad, 0.0, spring), FACE_STEP_M * 0.5)
+        front.face(surfaces, door["color"], _arch(s, half, 0.0, spring), FACE_STEP_M * 1.5)
+    for side in (-1, 1):  # pilasters either side of the front
+        if spec.get("pilasters", True):
+            px = s + side * (width / 2 - 0.45)
+            front.face(surfaces, trim, _rect(px, 0.3, 0.0, top - 0.5), FACE_STEP_M * 0.5)
+    if pediment := spec.get("pediment"):
+        rise, over = float(pediment["rise_m"]), float(pediment.get("overhang_m", 0.25))
+        a, b = axis.xz(lo - over, c0), axis.xz(lo - over, c1 + wall.sign * over)
+        c_, d = axis.xz(hi + over, c1 + wall.sign * over), axis.xz(hi + over, c0)
+        _pitched = _lazy_pitched()
+        _pitched(surfaces, a, b, c_, d, top, top + rise, "gable", pediment.get("color", color), pediment.get("gable_color", color))
+        if clock := pediment.get("clock"):
+            radius = float(clock["dial_m"]) / 2
+            plane = _Wall(axis, c1 + wall.sign * over, wall.sign)
+
+            def place(h, y, step):  # right-hand side of a viewer facing the wall is +s on a +c wall
+                return plane.point(s + h * wall.sign, step, y)
+
+            _dial(surfaces, place, plane.normal, 0.0, top + float(clock.get("y_m", rise * 0.36)), radius, clock)
+
+
+def _lazy_pitched():
+    from .landmark_generic import _pitched
+
+    return _pitched
 
 
 def sectioned_hall(model, frame):
@@ -291,8 +434,11 @@ def sectioned_hall(model, frame):
     for number, section in enumerate(sections):
         label = f"{where} section {number}"
         s0, s1 = float(_require(section, "from_m", label)), float(_require(section, "to_m", label))
-        if not 0 <= s0 < s1 <= axis.length + 0.5:
-            raise ValueError(f"{label}: from_m and to_m must lie inside the {axis.length:.1f} m axis")
+        extension = bool(section.get("extension"))
+        if not 0 <= s0 < s1 or (s1 > axis.length + 0.5 and not extension):
+            raise ValueError(f"{label}: from_m and to_m must lie inside the {axis.length:.1f} m axis (or set extension)")
+        if extension and s0 < axis.length - 0.5:
+            raise ValueError(f"{label}: an extension starts at or beyond the end of the footprint ({axis.length:.1f} m)")
         if previous_end is not None and s0 < previous_end - 0.01:
             raise ValueError(f"{label}: sections must not overlap")
         previous_end = s1
@@ -301,7 +447,10 @@ def sectioned_hall(model, frame):
         kind = roof.get("kind", "flat")
         if kind not in ROOFS:
             raise ValueError(f"{label}: roof kind must be gable, hip or flat, got {kind!r}")
-        plan = footprint.intersection(axis.strip(s0, s1))
+        if extension:
+            plan = Polygon([axis.xz(s0, axis.c_min), axis.xz(s1, axis.c_min), axis.xz(s1, axis.c_max), axis.xz(s0, axis.c_max)])
+        else:
+            plan = footprint.intersection(axis.strip(s0, s1))
         pieces = [plan] if plan.geom_type == "Polygon" else list(getattr(plan, "geoms", []))
         for piece in pieces:
             if piece.is_empty or piece.area < 0.5:
@@ -312,6 +461,8 @@ def sectioned_hall(model, frame):
                 _band(surfaces, piece, -SINK_M, float(plinth["height_m"]), plinth["color"], 0.08, sign)
             if cornice := section.get("cornice"):
                 _band(surfaces, piece, height - float(cornice["height_m"]), height, cornice["color"], float(cornice.get("overhang_m", 0.4)), sign)
+            if kind == "flat" and (balustrade := section.get("balustrade")):
+                _balustrade(surfaces, piece, height, balustrade, sign, axis)
         # roof over the section's own rectangle, with its overhang
         over = float(roof.get("overhang_m", 0.0))
         if kind != "flat":
@@ -325,6 +476,13 @@ def sectioned_hall(model, frame):
                 _openings(surfaces, wall, section, spec, f"{label} {key}", model)
             if section.get("quoins"):
                 _quoins(surfaces, wall, section)
+            if (cornice := section.get("cornice")) and cornice.get("dentils"):
+                _dentils(surfaces, wall, section, cornice, cornice["dentils"])
+        for key, edge_s, edge_sign in (("start_wall", s0, -1), ("end_wall", s1, 1)):
+            if spec := section.get(key):
+                wall = _EndWall(axis, edge_s, edge_sign)
+                pseudo = dict(section, from_m=0.0, to_m=wall.width)
+                _openings(surfaces, wall, pseudo, spec, f"{label} {key}", model)
         length = s1 - s0
         if kind != "hip" and (biggest is None or length > biggest[0]):
             biggest = (length, height, roof)
@@ -333,6 +491,8 @@ def sectioned_hall(model, frame):
             _declare_vertical(model, x=centre[0], z=centre[1], plan="square", width_m=float(min(length, axis.c_max - axis.c_min)), base_m=0.0,
                               top_m=height + float(roof.get("rise_m", 0)), top="pyramid", yaw=-atan2(axis.uz, axis.ux))
     street, rail = _Wall(axis, street_c, street_sign), _Wall(axis, rail_c, -street_sign)
+    for number, portico in enumerate(params.get("porticos", [])):
+        _portico(surfaces, axis, street, rail, portico, sign, f"{where} portico {number}")
     for clock in params.get("clocks", []):
         _clock(surfaces, axis, street, rail, clock, f"{where} clock")
     if biggest:

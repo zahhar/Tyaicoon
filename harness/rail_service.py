@@ -258,6 +258,7 @@ def service(osm_path, bbox, spec, archive):
             call.update(path=path_keys[key], stop_m=round(stop_m, 1))
     calls.sort(key=lambda c: (c["departure"] if c["departure"] is not None else c["arrival"], c["trip"]))
     turns = _turnarounds(calls, spec.get("turn_window_s", 3600))
+    turns["separated"] = _separate(calls, spec.get("dwell_s", 40))
     for call in calls:
         call.pop("_block")
     return dict(
@@ -280,10 +281,30 @@ def _track(code):
     return match.group(0) if match else code
 
 
+def _sectors(code):
+    """The platform sectors a call uses: `1A-C` -> {A, B, C}, `1D` -> {D}; None when the code names none (the whole track)."""
+    match = re.match(r"\d+([A-Za-z](?:-?[A-Za-z])?)?$", code or "")
+    letters = match.group(1) if match else None
+    if not letters:
+        return None
+    letters = letters.upper().replace("-", "")
+    if len(letters) == 2:
+        return {chr(c) for c in range(ord(letters[0]), ord(letters[1]) + 1)}
+    return {letters}
+
+
+def _share(a, b):
+    """Whether two platform codes on one track use the same stretch of it. A long track holds two short trains at once
+    (`1A-C` and `1D`); a code without sectors takes the whole track."""
+    one, other = _sectors(a), _sectors(b)
+    return one is None or other is None or bool(one & other)
+
+
 def _turnarounds(calls, window):
     """Link a train that ends here to the one that starts from the same track: the same GTFS block, else the next
     start on that track within `window` seconds with no other train on the track in between (the same line first).
-    The ending call gets `stands_until` and `continues` (an index), the starting call `stands_from`."""
+    The ending call gets `stands_until` and `continues` (an index), the starting call `stands_from`. Calls on other sectors of
+    the track (`1A-C` beside `1D`) do not count as being in the way."""
     placed = [i for i, c in enumerate(calls) if "path" in c]
     ends = [i for i in placed if calls[i]["departure"] is None]
     starts = {i for i in placed if calls[i]["arrival"] is None}
@@ -305,9 +326,10 @@ def _turnarounds(calls, window):
             link(end, min(same_block, key=lambda i: calls[i]["departure"]), "block")
             continue
         def busy(until):
-            return any(i != end and i not in starts and
+            return any(i != end and i not in starts and _share(calls[i]["platform"], calls[end]["platform"]) and
                        arrival < (calls[i]["arrival"] or calls[i]["departure"]) < until for i in by_track[track])
-        later = sorted((i for i in by_track[track] if i in starts and arrival < calls[i]["departure"] <= arrival + window),
+        later = sorted((i for i in by_track[track] if i in starts and _share(calls[i]["platform"], calls[end]["platform"])
+                        and arrival < calls[i]["departure"] <= arrival + window),
                        key=lambda i: (calls[i]["line"] != calls[end]["line"], calls[i]["departure"]))
         later = [i for i in later if not busy(calls[i]["departure"])]
         if later:
@@ -316,6 +338,36 @@ def _turnarounds(calls, window):
             counts["unlinked end"] += 1
     counts["unlinked start"] = len(starts)
     return dict(counts)
+
+
+ESTIMATED_END_S, ESTIMATED_START_S = 180, 300  # the game (station-trains.js) stands an unlinked end or start for this long
+
+
+def _separate(calls, dwell):
+    """A train that ends and a train that starts on the same stretch of track, not linked as one, would both stand there for
+    their estimated time (180 s after the arrival, 300 s before the departure) and overlap. Move the boundary between them so
+    that they follow each other: the ending call gets `stands_until`, the starting call `stands_from`. Returns the number of
+    pairs separated."""
+    placed = [i for i, c in enumerate(calls) if "path" in c]
+    ends = [i for i in placed if calls[i]["departure"] is None and "continues" not in calls[i] and "stands_until" not in calls[i]]
+    starts = [i for i in placed if calls[i]["arrival"] is None and "stands_from" not in calls[i]]
+    moved = 0
+    for end in ends:
+        e = calls[end]
+        until = e["arrival"] + ESTIMATED_END_S
+        for start in starts:
+            c = calls[start]
+            if _track(c["platform"]) != _track(e["platform"]) or not _share(c["platform"], e["platform"]):
+                continue
+            begin = c["departure"] - ESTIMATED_START_S
+            if c["departure"] <= e["arrival"] or begin >= until:
+                continue
+            boundary = max(e["arrival"] + dwell, min(until, c["departure"] - dwell))
+            until = min(until, boundary)
+            e["stands_until"] = until
+            c["stands_from"] = max(until, begin)
+            moved += 1
+    return moved
 
 
 def _route(node, before, after, graph, xy, reach, beyond):

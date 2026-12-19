@@ -11,6 +11,7 @@ import {createLabelLayer, streetAnchors} from './labels.js';
 import {shareUrl, shareView} from './share.js';
 import {citySettings} from '../city-settings.js';
 import {anchorFor, footprintsOf} from './landmark-anchor.js';
+import {t} from '../i18n.js';
 
 const SHARE_DEBOUNCE_MS = 450;
 const SHARE_MAX_WAIT_MS = 2000;
@@ -25,7 +26,7 @@ export function createHud({data, params, element, controls, camera, canvas, mode
   const profiles = import.meta.glob('../../../configs/*-credits.json',{import:'default',eager:true});
   const profile = Object.values(profiles).find(p=>p.scene===scene.pathname) ?? data.presentation?.credits;
   const credits = element('credits-open');
-  if (!profile) credits.textContent = 'Map credits';
+  if (!profile) credits.textContent = t('Map credits');
   credits.addEventListener('click',async ()=>{
     if (credits.disabled) return;
     credits.disabled = true;
@@ -36,7 +37,7 @@ export function createHud({data, params, element, controls, camera, canvas, mode
       openCredits({profile,data,scene,reducedMotion});
     } catch (error) {
       console.error(error);
-      say('Could not open credits. Please try again.');
+      say(t('Could not open credits. Please try again.'));
     } finally { credits.disabled = false; }
   });
   const addresses = addressLoader(sceneUrl, data.origin,
@@ -128,15 +129,15 @@ export function createHud({data, params, element, controls, camera, canvas, mode
   }
   const share = element('share-button');
   const touchFirst = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(hover: hover)').matches;
-  share.title = touchFirst() && navigator.share ? 'Share this view' : 'Copy a link to this view';
+  share.title = touchFirst() && navigator.share ? t('Share this view') : t('Copy a link to this view');
   share.setAttribute('aria-label', share.title);
   share.addEventListener('click', async () => {
     const url = currentUrl();
     citySettings.prepareShare?.(url, document.body.dataset.night === '1');
     writeUrl(url);
     const result = await shareView({device: navigator, touch: touchFirst(), title: document.title, url: url.href, copy});
-    if (result === 'copied') say('Link copied', 'Paste it anywhere to share this view.');
-    if (result === 'manual') say('Copy the link from the address bar');
+    if (result === 'copied') say(t('Link copied'), t('Paste it anywhere to share this view.'));
+    if (result === 'manual') say(t('Copy the link from the address bar'));
   });
 
   // --- Names on the map. A fixed pool; the cost follows the labels near the camera. Off by default: the map names only what
@@ -197,7 +198,7 @@ export function createHud({data, params, element, controls, camera, canvas, mode
   function setNames(on, {remember = true} = {}) {
     namesOn = on;
     namesButton.setAttribute('aria-pressed', String(on));
-    namesButton.title = on ? 'Hide street and landmark names (N)' : 'Show street and landmark names (N)';
+    namesButton.title = on ? t('Hide street and landmark names (N)') : t('Show street and landmark names (N)');
     if (on) anchorAll();
     layer.setEnabled(on && params.get('labels') !== '0');
     if (remember) { try { sessionStorage.setItem(NAMES_KEY, on ? '1' : '0'); } catch { /* storage may be off */ } }
@@ -232,7 +233,7 @@ export function createHud({data, params, element, controls, camera, canvas, mode
   refreshReserved();
 
   namesButton.setAttribute('aria-pressed', String(namesOn));
-  namesButton.title = namesOn ? 'Hide street and landmark names (N)' : 'Show street and landmark names (N)';
+  namesButton.title = namesOn ? t('Hide street and landmark names (N)') : t('Show street and landmark names (N)');
   element('hud').classList.add('ready');
 
   return {

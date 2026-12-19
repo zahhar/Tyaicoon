@@ -1,6 +1,7 @@
 // The day as the time control shows it: minutes since local midnight, the phase of the day, the sky strip and the
 // quick moments (dawn, noon, dusk, night). Pure functions: the clock supplies the sun (city-clock.js), so
 // nothing here names a place or a season.
+import {t} from '../i18n.js';
 
 export const DAY_MINUTES = 1440;
 const clampMinute = minutes => Math.min(DAY_MINUTES - 1, Math.max(0, minutes));
@@ -30,12 +31,12 @@ export function dayProfile(elevationAt, {rise = null, set = null} = {}) {
 // while the sun is low (under a third of the day's highest), morning or afternoon, and midday near the top.
 export function phaseName(elevation, profile, minute) {
   const afternoon = minute > profile.noon;
-  if (elevation <= -6) return 'Night';
-  if (elevation <= 0) return afternoon ? 'Dusk' : 'Dawn';
+  if (elevation <= -6) return t('Night');
+  if (elevation <= 0) return afternoon ? t('Dusk') : t('Dawn');
   const share = profile.maxElevation > 0 ? elevation / profile.maxElevation : 0;
-  if (share < 0.35) return afternoon ? 'Golden hour' : 'Early morning';
-  if (share < 0.85) return afternoon ? 'Afternoon' : 'Morning';
-  return 'Midday';
+  if (share < 0.35) return afternoon ? t('Golden hour') : t('Early morning');
+  if (share < 0.85) return afternoon ? t('Afternoon') : t('Morning');
+  return t('Midday');
 }
 
 // Quick moments in minutes: sunrise, the highest sun, sunset, and a dark hour two hours after sunset (late

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {creativePath, creativeTexture} from './outdoor-advertising.js';
+import {t} from './i18n.js';
 
 const posters = [
   ['#134746', '#ffbd55', 'NIGHT', 'GARDEN'],
@@ -363,7 +364,7 @@ export function platformPicker(entries, choose) {
   const select = document.getElementById('platform-choice');
   const choices = entries.map(([id, name, code]) => [
     id,
-    [name || 'Boarding platform', code].filter(Boolean).join(' · '),
+    [name || t('Boarding platform'), code].filter(Boolean).join(' · '),
   ]);
   choices.sort((a, b) => a[1].localeCompare(b[1], 'lt') || a[0].localeCompare(b[0]));
   select.append(...choices.map(([id, text]) => new Option(text, id)));

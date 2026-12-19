@@ -63,6 +63,7 @@ import { fadePartner } from './hlod-fade.js';
 import { deferCreatives } from './outdoor-advertising.js';
 import './style.css';
 import {citySettings} from './city-settings.js';
+import {t, formatNumber} from './i18n.js';
 
 const element = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -72,25 +73,26 @@ const statusStep = element('scene-status-step');
 // Loading steps (M2a review): the status names what the viewer is waiting for, and the steps with their times
 // are kept for window.__viewer.camera.loadSteps().
 const loadSteps = [];
-const mapMessages = {
-  'Opening the scene':'Opening the map',
-  'Loading the tiles of the opening view':'Drawing the streets',
-  'Loading road traffic':'Adding traffic',
-  'Loading the transit timetable':'Starting public transport',
-  'Loading the tiles in view':'Drawing the neighbourhood',
-  'Loading advertising':'Adding signs',
-  'Compiling shaders':'Setting the light',
-  'Baking tree impostors':'Adding trees',
-  'Warming up materials':'Finishing the map'
-};
+// The step name is the key of the log; the player reads the game view's friendlier wording, translated.
+const mapMessage = name => ({
+  'Opening the scene': () => t('Opening the map'),
+  'Loading the tiles of the opening view': () => t('Drawing the streets'),
+  'Loading road traffic': () => t('Adding traffic'),
+  'Loading the transit timetable': () => t('Starting public transport'),
+  'Loading the tiles in view': () => t('Drawing the neighbourhood'),
+  'Loading advertising': () => t('Adding signs'),
+  'Compiling shaders': () => t('Setting the light'),
+  'Baking tree impostors': () => t('Adding trees'),
+  'Warming up materials': () => t('Finishing the map')
+}[name]?.() ?? t(name));
 const loadStep = name => {
   loadSteps.push({step: name, ms: Math.round(performance.now())});
-  if (!mapStatus.hidden) statusStep.textContent = `${surveyMode ? name : mapMessages[name] ?? name}…`;
+  if (!mapStatus.hidden) statusStep.textContent = `${surveyMode ? name : mapMessage(name)}…`;
 };
 const clearSelection = element('clear-selection');
 const hideAssumptions = element('hide-assumptions');
 const presetButtons = document.querySelector('.presets');
-const formatNumber = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const number = value => formatNumber(value, { maximumFractionDigits: 1 });
 let selectMesh = () => {};
 // Game and Survey modes (game/README.md, game/README.md). The game opens full-screen in 3D at the
 // scene's home view. Survey mode keeps the research viewer exactly as before: the sidebar, the preset strip,
@@ -102,7 +104,7 @@ let surveyMode = surveyRequested(params);
 citySettings.start?.({surveyMode, sceneUrl});
 document.body.classList.toggle('game-view', !surveyMode);
 // The tab names what the game view is: a city to look around. Survey mode keeps its research title.
-const pageTitle = () => citySettings.title + (surveyMode ? ' · City survey' : ' · Explore the city');
+const pageTitle = () => t(surveyMode ? '{title} · City survey' : '{title} · Explore the city', {title: citySettings.title});
 document.title = pageTitle();
 // A shared link carries the camera (cam=lon,lat,distance,heading,tilt; hud/share.js). The game opens there instead of
 // at the home view; Home still goes home.
@@ -228,8 +230,8 @@ const DEFAULT_SUN = new THREE.Vector3(-0.65, 0.9, -0.38);
 
 // Routine memory limits and automatic recovery stay silent in the game.
 const deviceNotices = {
-  stale: 'A newer version of the game is available.',
-  lost: 'The city view was interrupted.',
+  stale: () => t('A newer version of the game is available.'),
+  lost: () => t('The city view was interrupted.'),
 };
 const shownNotices = new Set();
 let staleUrl = null;  // where the stale-page notice's Reload goes (version-check.js)
@@ -237,16 +239,16 @@ function showDeviceNotice(kind) {
   if (surveyMode || shownNotices.has(kind)) return;
   shownNotices.add(kind);
   const box = element('device-notice');
-  box.replaceChildren(deviceNotices[kind]);
+  box.replaceChildren(deviceNotices[kind]());
   const reload = document.createElement('button');
   reload.type = 'button';
-  reload.textContent = 'Reload';
+  reload.textContent = t('Reload');
   // A stale page reloads at an address the cache does not hold (version-check.js), not from the cache again.
   reload.addEventListener('click', () => (kind === 'stale' && staleUrl ? location.replace(staleUrl) : location.reload()));
   box.append(' ', reload);
   box.dataset.kind = kind;
   box.hidden = false;
-  console.warn(`Device notice (${profile.name} profile): ${deviceNotices[kind]}`);
+  console.warn(`Device notice (${profile.name} profile): ${deviceNotices[kind]()}`);
 }
 function watchContext(renderer) {
   const canvas = renderer.domElement;
@@ -316,7 +318,7 @@ function sourceNode(value) {
     anchor.textContent = name;
     return anchor;
   }
-  return document.createTextNode(name ?? 'Unavailable');
+  return document.createTextNode(name ?? t('Unavailable'));
 }
 function creditsFor(data) {
   const credits = element('credits');
@@ -339,7 +341,7 @@ function creditsFor(data) {
       continue;
     }
     if (source.status === 'Synthetic' && !element('map-credits').textContent)
-      mapCredits.textContent = 'Fictional district · ' + citySettings.title;
+      mapCredits.textContent = t('Fictional district · {title}', {title: citySettings.title});
     const line = document.createElement('p');
     line.append(sourceNode(source));
     if (source.attribution) line.append(` · ${source.attribution}`);
@@ -358,16 +360,16 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
   inspection.replaceChildren();
   if (!feature) {
     const prompt = document.createElement('p');
-    prompt.textContent = 'Select an object to see its details and sources.';
+    prompt.textContent = t('Select an object to see its details and sources.');
     inspection.append(prompt);
     return;
   }
   const properties = feature.properties;
   const heading = document.createElement('h3');
-  const streetKinds = {rail:'Railway', memorial:'Memorial', bridge:'Bridge', court:'Sports court', plaza:'Public square', water: properties.waterType || 'Water', street_lighting:'Street light', road: 'Road', path: 'Path', platform: 'Boarding platform', crossing: 'Crossing', tree: 'Tree', signal: 'Traffic signal', sign: 'Road sign', regulated: 'Signal-controlled location'};
+  const streetKinds = {rail: t('Railway'), memorial: t('Memorial'), bridge: t('Bridge'), court: t('Sports court'), plaza: t('Public square'), water: properties.waterType || t('Water'), street_lighting: t('Street light'), road: t('Road'), path: t('Path'), platform: t('Boarding platform'), crossing: t('Crossing'), tree: t('Tree'), signal: t('Traffic signal'), sign: t('Road sign'), regulated: t('Signal-controlled location')};
   const building = Boolean(properties.activity || String(feature.id).startsWith('building-'));
   heading.textContent = building ? buildingTitle(properties,architecture) : architecture?.name || properties.name ||
-    outdoorAdNames[properties.kind] || streetKinds[properties.kind] || readable(properties.kind || properties.cover || properties.role) || 'City object';
+    outdoorAdNames[properties.kind] || streetKinds[properties.kind] || readable(properties.kind || properties.cover || properties.role) || t('City object');
   if (partial) {
     inspection.append(heading);
     const id = document.createElement('small');
@@ -379,7 +381,7 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
   function row(label, value) {
     if (value == null || value === '') return;
     const term = document.createElement('dt');
-    term.textContent = label;
+    term.textContent = t(label);   // the labels are English source texts; those of other modules too
     const detail = document.createElement('dd');
     detail.append(value);
     fields.append(term, detail);
@@ -410,21 +412,21 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
     if (properties.sourceUrl) row('Source',sourceNode(properties.sourceUrl));
   } else if (properties.kind === 'fountain') {
     row('Fountain type', readable(properties.family));
-    row('Footprint', feature.geometry.type === 'Point' ? 'Mapped position · estimated outline' : 'Mapped outline');
-    row('Seasonal display', params.get('season') === 'summer' ? 'Summer simulation' : 'Dry survey view');
-    row('Operating status', 'Unverified');
+    row('Footprint', feature.geometry.type === 'Point' ? t('Mapped position · estimated outline') : t('Mapped outline'));
+    row('Seasonal display', params.get('season') === 'summer' ? t('Summer simulation') : t('Dry survey view'));
+    row('Operating status', t('Unverified'));
     if (properties.basin_material && properties.basin_material !== 'unknown') row('Material', readable(properties.basin_material));
     row('Map snapshot', properties.source_date);
     row('Site evidence', properties.evidence);
     row('Map evidence', properties.attributes?.geometry_observed);
     row('Model assumptions', properties.attributes?.geometry_detail);
-    row('Water display', 'Illustrative movement and timing');
+    row('Water display', t('Illustrative movement and timing'));
     for (const reference of properties.sources ?? []) row('Reference', sourceNode(reference));
   } else if (properties.kind === 'water') {
     row('Type', properties.waterType);
-    row('Current', {mapped:'Follows mapped channel direction', downstream:'Downstream along mapped channel', reverse:'Against mapped line direction',
-      unknown:'Direction unconfirmed', still:'Standing water'}[properties.flow]);
-    row('Navigation', properties.navigation ?? 'Unconfirmed');
+    row('Current', {mapped: t('Follows mapped channel direction'), downstream: t('Downstream along mapped channel'), reverse: t('Against mapped line direction'),
+      unknown: t('Direction unconfirmed'), still: t('Standing water')}[properties.flow]);
+    row('Navigation', properties.navigation ?? t('Unconfirmed'));
     row('Cadastre', properties.registryId);
     row('Evidence', properties.evidence ?? properties.level?.evidence);
     row('Date', properties.date ?? properties.sourceTimestamp);
@@ -434,12 +436,12 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
     row('Location', properties.street);
     row('Placement', properties.position_evidence);
     row('Mount', [readable(properties.mount), properties.mount_evidence].filter(Boolean).join(' · '));
-    const format = (value, evidence) => Number.isFinite(value) ? `${formatNumber.format(value)} m · ${evidence ?? 'Unknown'}` : null;
+    const format = (value, evidence) => Number.isFinite(value) ? `${number(value)} m · ${evidence ?? t('Unknown')}` : null;
     row('Face width', format(properties.width_m, properties.width_evidence));
     row('Face height', format(properties.height_m, properties.height_evidence));
     row('Bottom of face', format(properties.base_height_m, properties.base_height_evidence));
     row('Lighting', [readable(properties.lighting), properties.lighting_evidence].filter(Boolean).join(' · '));
-    if (properties.creativeId) row('Artwork', 'Original game creative · Synthetic');
+    if (properties.creativeId) row('Artwork', t('Original game creative · Synthetic'));
     row('Source record', properties.source_id);
     if (properties.source) row('Inventory source', knownSource(properties.source));
     if (properties.source_record) row('Placement evidence', sourceNode(properties.source_record));
@@ -459,10 +461,10 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
     if (properties.analogueWay) row('Spacing reference',sourceNode('https://www.openstreetmap.org/way/'+properties.analogueWay));
   } else if (properties.kind === 'tree') {
     const evidence = properties.evidence ?? {};
-    row('Species', properties.species || 'Unrecorded');
+    row('Species', properties.species || t('Unrecorded'));
     if (!properties.species) row('Genus', properties.genus);
     row('Species evidence', evidence.species);
-    row('Position', evidence.position || 'Mapped');
+    row('Position', evidence.position || t('Mapped'));
     row('Canopy form', properties.form);
     for (const [label, field, basis] of [
       ['Height', 'height_m', 'height'], ['Crown diameter', 'crown_diameter_m', 'crown'],
@@ -470,15 +472,15 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
     ]) {
       if (!Number.isFinite(properties[field])) continue;
       const trunk = basis === 'trunk';
-      const value = formatNumber.format(properties[field] * (trunk ? 100 : 1));
-      const source = {municipal: 'city survey', osm: 'OpenStreetMap'}[properties.dimensionSources?.[basis]];
+      const value = number(properties[field] * (trunk ? 100 : 1));
+      const source = {municipal: t('city survey'), osm: 'OpenStreetMap'}[properties.dimensionSources?.[basis]];
       row(label, [value + (trunk ? ' cm' : ' m'), evidence[basis], source].filter(Boolean).join(' · '));
     }
     row('Survey date', properties.surveyDate);
     if (properties.flaggedInventoryHeightM) row('Survey height under review', `${properties.flaggedInventoryHeightM} m`);
     row('Inventory ID', properties.inventoryId?.toString());
     if (properties.sourceUrl) row('Source', knownSource(properties.sourceUrl));
-    if (properties.osmId) row('Map record', sourceNode({name: 'OpenStreetMap tree', url: `https://www.openstreetmap.org/node/${properties.osmId}`}));
+    if (properties.osmId) row('Map record', sourceNode({name: t('OpenStreetMap tree'), url: `https://www.openstreetmap.org/node/${properties.osmId}`}));
   } else if (properties.platformVersion) {
     const p = properties;
     row('Platform code', p.platformCode);
@@ -486,25 +488,25 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
     row('Scheduled routes', p.routes?.join(' · '));
     row('Service date', p.serviceDate);
     row('GTFS stop ID', p.gtfsId);
-    row('Boarding point', p.osmId ? 'Mapped OSM platform' : p.registerId ? 'Municipal inventory' : 'GTFS position');
-    for (const [k,label] of Object.entries({shelter:'Shelter', lighting:'Area lighting',display:'Passenger display',
+    row('Boarding point', p.osmId ? t('Mapped OSM platform') : p.registerId ? t('Municipal inventory') : t('GTFS position'));
+    for (const [k,label] of Object.entries({shelter:'Stop shelter', lighting:'Area lighting',display:'Passenger display',
         bench:'Bench',bin:'Bin',pad:'Boarding area',bay:'Pull-in bay'})) {
       const field = p.equipment[k];
       const conflict = p.equipmentConflict?.[k];
-      row(label, [field, p.equipmentSource[k], conflict && ('OSM records ' + conflict)].filter(Boolean).join(' · '));
+      row(label, [field, p.equipmentSource[k], conflict && t('OSM records {value}', {value: conflict})].filter(Boolean).join(' · '));
     }
     if (p.equipment.shelter === 'yes')
-      row('Shelter model', p.reviewPhoto ? p.shelterFamily + ' · photo reference' :
-        (p.shelterFamily && p.shelterFamily !== 'generic' ? p.shelterFamily + ' · inventory type' : 'Standard form · estimated'));
+      row('Shelter model', p.reviewPhoto ? t('{family} · photo reference', {family: p.shelterFamily}) :
+        (p.shelterFamily && p.shelterFamily !== 'generic' ? t('{family} · inventory type', {family: p.shelterFamily}) : t('Standard form · estimated')));
     for (const ad of p.adPanels ?? []) {
-      row('Poster panel', ad.code + (ad.lit ? ' · illuminated' : ' · unlit') + ' · JCDecaux GEO');
-      if (ad.photo) row('Reference', sourceNode({name:'Operator photograph',url:ad.photo}));
+      row('Poster panel', t(ad.lit ? '{code} · illuminated · JCDecaux GEO' : '{code} · unlit · JCDecaux GEO', {code: ad.code}));
+      if (ad.photo) row('Reference', sourceNode({name:t('Operator photograph'),url:ad.photo}));
     }
-    if (p.shelterOutlines?.length) row('Shelter footprint',sourceNode({name:'Mapped outline',url:'https://www.openstreetmap.org/way/'+p.shelterOutlines[0].way}));
-    row('Model details', 'Estimated dimensions and kerb alignment. Signs and poster artwork are illustrative.');
+    if (p.shelterOutlines?.length) row('Shelter footprint',sourceNode({name:t('Mapped outline'),url:'https://www.openstreetmap.org/way/'+p.shelterOutlines[0].way}));
+    row('Model details', t('Estimated dimensions and kerb alignment. Signs and poster artwork are illustrative.'));
     if (p.registerId) row('Inventory record', String(p.registerId));
-    if (p.osmId) row('Map record',sourceNode({name:'OpenStreetMap platform',url:'https://www.openstreetmap.org/node/'+p.osmId}));
-    if (p.osmReview || p.matchReview) row('Match status', 'Source match needs review');
+    if (p.osmId) row('Map record',sourceNode({name:t('OpenStreetMap platform'),url:'https://www.openstreetmap.org/node/'+p.osmId}));
+    if (p.osmReview || p.matchReview) row('Match status', t('Source match needs review'));
   } else if (streetKinds[properties.kind]) {
     row('Mapped feature', properties.highway || streetKinds[properties.kind]);
     row('Sport', readable(properties.sport));
@@ -512,12 +514,12 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
     row('Source date', properties.sourceTimestamp);
     row('Surface', properties.surface?.replaceAll('_', ' '));
     if (Number.isFinite(properties.width)) {
-      const basis = {observed: 'map width tag', derived: 'from lane count', estimated: 'road or path class'};
-      row('Width', `${formatNumber.format(properties.width)} m · ${basis[properties.widthStatus] ?? 'modeled'}`);
+      const basis = {observed: t('map width tag'), derived: t('from lane count'), estimated: t('road or path class')};
+      row('Width', `${number(properties.width)} m · ${basis[properties.widthStatus] ?? t('modeled')}`);
     }
     row('Mapped lanes', properties.lanes?.toString());
     if (properties.transitLanes?.length) row('Bus / PSV lanes', String(properties.transitLanes.length));
-    if (properties.trolleyWire) row('Trolleybus wires', 'Mapped');
+    if (properties.trolleyWire) row('Trolleybus wires', t('Mapped'));
     row('Crossing markings', properties.markings);
     row('Shelter tag', properties.shelter);
     row('Sign code', properties.code);
@@ -525,8 +527,8 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
     row('Pedestrian access', properties.foot);
     row('Bicycle access', properties.bicycle);
     row('One-way traffic', properties.oneway);
-    for (const [label, sides] of [['Sidewalk',properties.sidewalk],['Cycleway',properties.cycleway]]) {
-      for (const side of ['left','right']) if (sides?.[side]) row(label+' · '+side,readable(sides[side]));
+    for (const [labels, sides] of [[{left: 'Sidewalk · left', right: 'Sidewalk · right'}, properties.sidewalk], [{left: 'Cycleway · left', right: 'Cycleway · right'}, properties.cycleway]]) {
+      for (const side of ['left','right']) if (sides?.[side]) row(labels[side],readable(sides[side]));
     }
     if (properties.pavingFinish) {
       const finish = properties.pavingFinish;
@@ -545,11 +547,11 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
     row('Inventory', properties.inventory?.toString());
     row('Access', properties.access);
     row('Speed limit', properties.maxspeed);
-    if (properties.source) row('Record source', sourceNode({name:'Source record',url:properties.source}));
+    if (properties.source) row('Record source', sourceNode({name:t('Source record'),url:properties.source}));
     const source = /^osm-(way|node|relation)-(\d+)-/.exec(feature.id);
     if (source && !properties.source) row('Map record', sourceNode({name: `OpenStreetMap ${source[1]} ${source[2]}`, url: `https://www.openstreetmap.org/${source[1]}/${source[2]}`}));
   }
-  if (properties.kind !== 'tree' && Number.isFinite(properties.height_m)) row('Height', `${formatNumber.format(properties.height_m)} m`);
+  if (properties.kind !== 'tree' && Number.isFinite(properties.height_m)) row('Height', `${number(properties.height_m)} m`);
   row('Height evidence', properties.height_status);
   row('Method', properties.height_method);
   row('Floors', properties.floors?.toString());
@@ -562,7 +564,7 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
   }
   if (properties.fabric) {
     row('Facade model', familyNames[properties.fabric.family]);
-    row('Appearance', 'Openings and unrecorded finishes are illustrative.');
+    row('Appearance', t('Openings and unrecorded finishes are illustrative.'));
     if (properties.finish) {
       row('Mapped wall color', properties.finish.wall_color);
       row('Mapped roof color', properties.finish.roof_color);
@@ -570,7 +572,7 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
       row('Mapped roof material', properties.finish.roof_material);
       row('Finish source', knownSource(properties.finish.source));
     }
-    if (!properties.roof_shape) row('Roof model', properties.fabric.roof + ' (estimated from building family)');
+    if (!properties.roof_shape) row('Roof model', t('{roof} (estimated from building family)', {roof: properties.fabric.roof}));
   }
   if (properties.roof_plan) {
     row('Roof layout', properties.roof_plan.evidence);
@@ -578,8 +580,8 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
   }
   row('Roof record', properties.roof_shape);
   if (properties.roof_shape) {
-    const roofLabel = properties.fabric && properties.roof_shape === 'flat' ? 'Flat roof' : 'Flat massing';
-    row('Roof model', architecture && !architecture.overlay ? 'Architectural model' : modeledRoof ? 'Modeled profile' : roofLabel);
+    const roofLabel = properties.fabric && properties.roof_shape === 'flat' ? t('Flat roof') : t('Flat massing');
+    row('Roof model', architecture && !architecture.overlay ? t('Architectural model') : modeledRoof ? t('Modeled profile') : roofLabel);
   }
   if (properties.roof_source) row('Roof source', knownSource(properties.roof_source));
   if (properties.footprint_source) row('Footprint source', knownSource(properties.footprint_source));
@@ -598,7 +600,7 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
   if (summary) {
     evidence?.();
     const details = document.createElement('details'), label = document.createElement('summary');
-    label.textContent = 'Building details and sources';
+    label.textContent = t('Building details and sources');
     details.append(label,fields);
     inspection.append(heading,summary,details);
   } else inspection.append(heading,fields);
@@ -1057,7 +1059,7 @@ async function loadViewer(data, baseUrl) {
   function placeFountains() {
     fountains = installFountains(data.fountains, model, scene, {summer, fixedFrame: perfFlags.shots, waterElevation: water?.heightAt});
     if (fountains && summerDate) {
-      seasonButton('fountain-season', 'Preview summer fountains', data.fountain_views?.[0]?.id);
+      seasonButton('fountain-season', t('Preview summer fountains'), data.fountain_views?.[0]?.id);
       element('fountain-panel').hidden = false;
     }
   }
@@ -1175,7 +1177,7 @@ async function loadViewer(data, baseUrl) {
   function seasonButton(id, label, defaultView) {
     const button = element(id);
     button.hidden = false;
-    button.textContent = summer ? 'Return to survey date' : label;
+    button.textContent = summer ? t('Return to survey date') : label;
     button.onclick = () => {
       const url = new URL(location.href);
       if (summer) url.searchParams.delete('season');
@@ -1186,7 +1188,7 @@ async function loadViewer(data, baseUrl) {
   }
   if (hydro?.features.some(f => f.properties.role === 'route')) {
     element('water-panel').hidden = false;
-    seasonButton('water-season', 'Open summer ferry scene', hydro.view);
+    seasonButton('water-season', t('Open summer ferry scene'), hydro.view);
   }
   streaming.onVisualChange(render);
   const clock = startClock(clockData,scene,renderer,cascades,hemisphere,lighting,model,render,streaming.advertising);
@@ -1498,7 +1500,7 @@ async function loadViewer(data, baseUrl) {
     streaming.require(data.requires_tiles?.[activeKey]);
     fromStreet = Boolean(useApproach && landmark?.approach);
     approach.hidden = !landmark?.approach || Boolean(blindMode && !roadStudy(blindMode));
-    approach.textContent = fromStreet ? 'Elevated view' : roads.includes(landmark) ? 'Eye level' : 'Street approach';
+    approach.textContent = fromStreet ? t('Elevated view') : roads.includes(landmark) ? t('Eye level') : t('Street approach');
     if (surveyMode) {
       controls.maxPolarAngle = Math.PI * (fromStreet || monuments.includes(landmark) ? 0.76 : 0.455);
       controls.minDistance = fromStreet || roads.includes(landmark) || waterways.includes(landmark) ? 3 : (landmark?.camera?.min_distance_m ?? 35);
@@ -1647,7 +1649,7 @@ async function loadViewer(data, baseUrl) {
     if (!current) {
       readMoving = null;
       const note = document.createElement('p');
-      note.textContent = 'This object has left the view or finished its trip.';
+      note.textContent = t('This object has left the view or finished its trip.');
       element('inspection').append(note);
       return;
     }
@@ -1674,7 +1676,7 @@ async function loadViewer(data, baseUrl) {
     }
     // The render record alone lacks fields the inspector reads (names, sources): wait for the props file.
     const waiting = document.createElement('p');
-    waiting.textContent = 'Loading sources…';
+    waiting.textContent = t('Loading sources…');
     updateInspection(feature,sources,modeledRoof,architecture,true);
     element('inspection').append(waiting);
     clearSelection.hidden = false;
@@ -1686,9 +1688,9 @@ async function loadViewer(data, baseUrl) {
     }, () => {
       if (selectedFeature !== feature || !waiting.isConnected) return;
       onDetails(feature, architecture);   // the name from the render record alone: its kind, never a placeholder
-      waiting.textContent = 'Details could not be loaded. ';
+      waiting.textContent = t('Details could not be loaded.') + ' ';
       const retry = document.createElement('button');
-      retry.textContent = 'Retry';
+      retry.textContent = t('Retry');
       retry.onclick = () => inspectTileFeature(feature,modeledRoof,architecture);
       waiting.append(retry);
     });
@@ -2387,7 +2389,7 @@ async function loadViewer(data, baseUrl) {
     const text = document.createElement('span');
     text.textContent = label;
     const count = document.createElement('span');
-    count.textContent = formatNumber.format(counts[status]);
+    count.textContent = number(counts[status]);
     entry.append(swatch, text, count);
     legend.append(entry);
   }
@@ -2402,8 +2404,8 @@ async function loadViewer(data, baseUrl) {
     if (hideAssumptions.checked && !hideBuildings) visibleCount -= counts.Estimated + counts.Synthetic;
     if ((!model.vegetation.visible && selectedFeature?.properties.kind === 'tree') ||
         model.buildings.some(mesh => !mesh.visible && hasFeature(mesh, selectedFeature))) selectMesh(null);
-    element('building-count').textContent = formatNumber.format(visibleCount);
-    element('building-count').setAttribute('aria-label', `${visibleCount} visible buildings`);
+    element('building-count').textContent = number(visibleCount);
+    element('building-count').setAttribute('aria-label', t('{n} visible buildings', {n: visibleCount}));
     if (shadowBox?.isBox3) cascades.invalidateBox(shadowBox); else cascades.invalidate('all');
     render();
   }
@@ -2415,7 +2417,7 @@ async function loadViewer(data, baseUrl) {
   streaming.onChange(event => {
     if (event.type === 'removed' && selectedTile === event.record) {
       selectMesh(null);
-      element('inspection').textContent = 'The selected object’s tile has unloaded.';
+      element('inspection').textContent = t('The selected object’s tile has unloaded.');
     }
     if (event.type === 'added' && event.record.result.buildingBatches?.some(mesh => mesh.userData.fabricMaterials)) element('height-colors-label').hidden = false;
     // A removed record has its box reset to the nominal tile box; use the built bounds kept on arrival.
@@ -2434,14 +2436,14 @@ async function loadViewer(data, baseUrl) {
     const wasBlind = Boolean(blindMode);
     blindMode = mode;
     document.body.classList.toggle('blind-view', enabled);
-    document.title = enabled ? 'City study' : pageTitle();
+    document.title = enabled ? t('City study') : pageTitle();
     if (enabled || wasBlind) {
       if (enabled && !wasBlind) previousHeightFilter = hideAssumptions.checked;
       hideAssumptions.checked = enabled ? false : previousHeightFilter;
       applyVisibility();
     }
     namesToggle.setAttribute('aria-pressed', String(enabled));
-    namesToggle.textContent = enabled ? 'Show names' : 'Hide names';
+    namesToggle.textContent = enabled ? t('Show names') : t('Hide names');
     selectMesh(null);
     for (const button of viewButtons) {
       const view = views.get(button.dataset.view);
@@ -2462,7 +2464,7 @@ async function loadViewer(data, baseUrl) {
         [buttons[i], buttons[j]] = [buttons[j], buttons[i]];
       }
       buttons.forEach((button, index) => {
-        button.textContent = `View ${index + 1}`;
+        button.textContent = t('View {n}', {n: index + 1});
         button.hidden = false;
         presetButtons.append(button);
       });
@@ -2590,17 +2592,17 @@ async function loadViewer(data, baseUrl) {
   element('road-compare').addEventListener('click', () => toggleMode('corridors'));
   element('scene-title').textContent = data.title || citySettings.title;
   const terrain = data.terrain;
-  if (data.has_architecture) element('scene-subtitle').textContent = 'Architectural colors mark reconstructed buildings. Other colors show height evidence.';
-  if (fabricMeshes.length) element('scene-subtitle').textContent = 'Select a building to inspect its facade, roof and height evidence.';
-  if (!model.hasTerrain) element('scene-subtitle').textContent = 'Public data reconstruction · flat terrain';
+  if (data.has_architecture) element('scene-subtitle').textContent = t('Architectural colors mark reconstructed buildings. Other colors show height evidence.');
+  if (fabricMeshes.length) element('scene-subtitle').textContent = t('Select a building to inspect its facade, roof and height evidence.');
+  if (!model.hasTerrain) element('scene-subtitle').textContent = t('Public data reconstruction · flat terrain');
   if (model.hasTerrain && terrain.datum) {
     const note = document.createElement('p');
-    note.textContent = /vertical datum/i.test(terrain.datum) ? terrain.datum : `Terrain vertical datum: ${terrain.datum}`;
+    note.textContent = /vertical datum/i.test(terrain.datum) ? terrain.datum : t('Terrain vertical datum: {datum}', {datum: terrain.datum});
     element('credits').append(note);
   }
   if (data.has_water_or_bridge) {
     const note = document.createElement('p');
-    note.textContent = 'River and bridge elevations are modeled.';
+    note.textContent = t('River and bridge elevations are modeled.');
     element('credits').append(note);
   }
   creditsFor(data);
@@ -2905,7 +2907,7 @@ try {
   if (params.get('workers') !== '0') warmTileDownloads();
   if (!surveyMode && params.get('base') !== '0') warmBaseWorker();
   const response = await fetch(sceneUrl);
-  if (!response.ok) throw new Error(`Scene request failed (${response.status}).`);
+  if (!response.ok) throw new Error(t('Scene request failed ({status}).', {status: response.status}));
   const data = await readScene(response);
   if (data.version === 2 && data.kind === 'street-atlas') {
     const {showAtlas, streetScene} = await import('./street-atlas.js');
@@ -2922,17 +2924,17 @@ try {
       sceneReady();
     }
   } else if (data.version === 3 && data.kind === 'city-tiles') {
-    if (data.bbox?.length !== 4 || !Array.isArray(data.tiles)) throw new Error('Unsupported scene bundle.');
+    if (data.bbox?.length !== 4 || !Array.isArray(data.tiles)) throw new Error(t('Unsupported scene bundle.'));
     await loadViewer(data, sceneUrl);
   } else {
-    if (data.version !== 1 || data.bbox?.length !== 4 || !data.buildings?.features) throw new Error('Unsupported scene bundle.');
+    if (data.version !== 1 || data.bbox?.length !== 4 || !data.buildings?.features) throw new Error(t('Unsupported scene bundle.'));
     await loadViewer(wrapScene(data), sceneUrl);
   }
 } catch (error) {
   console.error(error);
   window.__postcard?.end(false);
   sceneFailed(error);
-  statusStep.textContent = `${surveyMode ? 'Could not open the city survey.' : 'Could not open the city.'} ${error.message}`;
+  statusStep.textContent = `${surveyMode ? t('Could not open the city survey.') : t('Could not open the city.')} ${error.message}`;
   mapStatus.querySelector('.street-pair').hidden = true;
   mapStatus.hidden = false;
 }

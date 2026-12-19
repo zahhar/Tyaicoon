@@ -7,6 +7,7 @@ import {createTrafficLod,projectedTrafficLength} from './traffic-lod.js';
 import {pointInRings} from './hydrography.js';
 import {registerWarmup} from './warmup.js';
 import {laneSequenceState} from './transit-lane-path-v2.js';
+import {t} from './i18n.js';
 
 // roads: a feature list, or a function returning the roads of the loaded tiles (version 3); with `streaming`
 // the deck list is rebuilt when tiles arrive or leave, never per frame.
@@ -57,8 +58,8 @@ export async function streetTransit({data,baseUrl,scene,model,roads,camera,contr
     return {id:'trip-'+id,properties:{kind:trip[2],name:trip[1]+' · '+trip[3],nextStopId:live.nextStop,inspectionRows:{
       Route:trip[1],Destination:trip[3],'Next stop':index.data.stops[live.nextStop]?.[0],
       Vehicle:spec.name,'Service date':index.data.date,
-      'Operating state':live.trafficYielding?'Waiting for road traffic':live.stopped?'At stop':'Travelling',
-      Evidence:'Scheduled GTFS trip · simulated position and vehicle assignment'}}};
+      'Operating state':live.trafficYielding?t('Waiting for road traffic'):live.stopped?t('At stop'):t('Travelling'),
+      Evidence:t('Scheduled GTFS trip · simulated position and vehicle assignment')}}};
   }
   const far=createTrafficLod({scene,capacity:256,inspect:readTrip}), farDetailMetres=500, fullModelPixels=48;
   const farSpec=new Map(), formOf=new Map();  // formOf: trip id -> the form it was drawn in last ('model', 'box', 'speck')

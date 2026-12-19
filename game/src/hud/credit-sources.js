@@ -1,5 +1,7 @@
 // Compose the register from the same manifest the viewer actually opened.
 // Keep each attribution, even when two records reference the same service.
+import {t} from '../i18n.js';
+
 export function webLink(value) {
   try {
     const url = new URL(value);
@@ -9,9 +11,9 @@ export function webLink(value) {
 
 // Structured manifests record the newest source date, not the build time.
 export function factDateLabel(built) {
-  if (typeof built === 'string' && built.trim()) return 'City facts compiled ' + built.trim();
+  if (typeof built === 'string' && built.trim()) return t('City facts compiled {date}', {date: built.trim()});
   const date = built?.sources_date;
-  return typeof date === 'string' && date.trim() ? 'Latest city facts source · ' + date.trim() : null;
+  return typeof date === 'string' && date.trim() ? t('Latest city facts source · {date}', {date: date.trim()}) : null;
 }
 
 const licences = {
@@ -38,13 +40,13 @@ export function citySources(data, facts = {}) {
   }
   for (const s of data.sources ?? []) {
     const reference = /\breference|assessment|citation|factual data/i.test([s.name,s.license].join(' '));
-    add(reference ? 'Building & design references' : 'Map & survey data',s);
+    add(reference ? t('Building & design references') : t('Map & survey data'),s);
   }
-  if (data.base?.ground_imagery?.source) add('Map & survey data',data.base.ground_imagery.source);
-  for (const s of Object.values(facts)) if (s.url) add('Addresses, stories & timetables',s);
+  if (data.base?.ground_imagery?.source) add(t('Map & survey data'),data.base.ground_imagery.source);
+  for (const s of Object.values(facts)) if (s.url) add(t('Addresses, stories & timetables'),s);
   const road = data.roadTraffic ?? {};
   for (const s of [road.source,road.segmentSource,road.speedReference,...Object.values(road.references ?? {})]) {
-    if (s) add('Traffic & transport',s);
+    if (s) add(t('Traffic & transport'),s);
   }
   // Also retain embedded research links, including individual fountain and vehicle references.
   function collect(value, label) {
@@ -53,16 +55,16 @@ export function citySources(data, facts = {}) {
         const url = webLink(raw);
         if (!url || seen.has(url)) continue;
         const path = new URL(url);
-        add(label, {url, name:path.hostname.replace(/^www\./,'') + ' · ' + (path.pathname.split('/').filter(Boolean).pop() || 'Source')});
+        add(label, {url, name:path.hostname.replace(/^www\./,'') + ' · ' + (path.pathname.split('/').filter(Boolean).pop() || t('Source'))});
       }
     } else if (value && typeof value === 'object') {
       for (const item of Object.values(value)) collect(item,label);
     }
   }
   for (const [k, label] of Object.entries({
-    fountains:'Fountains',vehicleFleet:'Vehicle references',liveTransit:'Traffic & transport',
-    roadTraffic:'Traffic & transport',terrain:'Landscape & water',hydrography:'Landscape & water',
-    base:'Landscape & water',clock:'Time & light',metrics:'Research references',sources:'Additional links'
+    fountains:t('Fountains'),vehicleFleet:t('Vehicle references'),liveTransit:t('Traffic & transport'),
+    roadTraffic:t('Traffic & transport'),terrain:t('Landscape & water'),hydrography:t('Landscape & water'),
+    base:t('Landscape & water'),clock:t('Time & light'),metrics:t('Research references'),sources:t('Additional links')
   })) collect(data[k],label);
   return groups;
 }

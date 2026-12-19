@@ -4,6 +4,7 @@ import three from '../../node_modules/three/LICENSE?raw';
 import bvh from '../../node_modules/three-mesh-bvh/LICENSE?raw';
 import mesh from '../../node_modules/meshoptimizer/LICENSE.md?raw';
 import barlow from './fonts/OFL-Barlow.txt?raw';
+import {t} from '../i18n.js';
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -29,16 +30,16 @@ async function register(root, profile, data, scene) {
   const intro = el('section');
   root.append(intro);
   if (profile) {
-    intro.append(el('h3',profile.city + ' · Original city artwork'),
+    intro.append(el('h3',t('{city} · Original city artwork',{city:profile.city})),
       el('p',profile.year ? '© '+profile.year+' '+profile.author : profile.author));
     if (profile.cityLicense && webLink(profile.cityLicenseUrl))
       intro.append(link(profile.cityLicense, profile.cityLicenseUrl));
     if (profile.adaptation) intro.append(el('p',profile.adaptation));
-    intro.append(el('p','Third-party data, references, trademarks and software retain their own terms.'));
+    intro.append(el('p',t('Third-party data, references, trademarks and software retain their own terms.')));
     if (webLink(profile.repository)) intro.append(link(profile.harness+' · GPL-3.0-or-later', profile.repository));
   }
   if (data.sources?.some(s => /openstreetmap/i.test([s.name,s.url].join(' '))) || profile?.usesOSM)
-    intro.append(el('h3','Geography'),link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),
+    intro.append(el('h3',t('Geography')),link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),
     document.createTextNode(' · '),link('ODbL 1.0','https://opendatacommons.org/licenses/odbl/1-0/'));
   const ortho = data.base?.ground_imagery?.source;
   if (ortho?.map_credit) {
@@ -48,10 +49,10 @@ async function register(root, profile, data, scene) {
   }
   const factsDate = factDateLabel(data.facts?.built);
   if (factsDate) intro.append(el('p',factsDate));
-  if (data.liveTransit?.date) intro.append(el('p','Transit service date '+data.liveTransit.date));
+  if (data.liveTransit?.date) intro.append(el('p',t('Transit service date {date}',{date:data.liveTransit.date})));
   const sources = el('div');
   root.append(sources);
-  const notices = section(root,'Type & software');
+  const notices = section(root,t('Type & software'));
   for (const [name,text] of [['Barlow Semi Condensed',barlow],['Three.js',three],['three-mesh-bvh',bvh],['meshoptimizer',mesh]]) {
     section(notices,name).append(el('pre',text));
   }
@@ -77,7 +78,7 @@ async function register(root, profile, data, scene) {
   }
   if (!data.facts?.file) return draw();
   const url = new URL('sources.json',new URL(data.facts.file,scene));
-  const note = el('p','Loading source records…');
+  const note = el('p',t('Loading source records…'));
   sources.append(note);
   try {
     if (url.origin !== location.origin) throw Error();
@@ -86,16 +87,16 @@ async function register(root, profile, data, scene) {
     draw(await response.json());
   } catch {
     draw();
-    sources.prepend(el('p','Additional register records unavailable.'));
-    if (url.origin === location.origin && webLink(url.href)) sources.append(link('Open source file',url.href));
+    sources.prepend(el('p',t('Additional register records unavailable.')));
+    if (url.origin === location.origin && webLink(url.href)) sources.append(link(t('Open source file'),url.href));
   }
 }
 
 export function openCredits({profile,data,scene,reducedMotion}) {
   const dialog = el('dialog',null,'film');
-  dialog.setAttribute('aria-label','Who made it?');
+  dialog.setAttribute('aria-label',t('Who made it?'));
   dialog.innerHTML = `
-    <header><span class="film-label">Who made it?</span><button class="film-close" aria-label="Back to map" autofocus>×</button></header>
+    <header><span class="film-label">${t('Who made it?')}</span><button class="film-close" aria-label="${t('Back to map')}" autofocus>×</button></header>
     <div class="film-stage">
       <section class="film-author">
         <p class="film-label"></p><h2></h2>
@@ -104,25 +105,25 @@ export function openCredits({profile,data,scene,reducedMotion}) {
         <div class="film-star" aria-hidden="true">✦</div>
         <div class="film-page"></div>
         <div class="film-player">
-          <button aria-label="Previous credit">‹</button><button class="film-play"></button>
-          <span class="film-count"></span><button aria-label="Next credit">›</button>
+          <button aria-label="${t('Previous credit')}">‹</button><button class="film-play"></button>
+          <span class="film-count"></span><button aria-label="${t('Next credit')}">›</button>
         </div>
       </div>
-      <section class="film-list" hidden tabindex="0" aria-label="Data and licences"></section>
+      <section class="film-list" hidden tabindex="0" aria-label="${t('Data and licences')}"></section>
     </div>
-    <footer><button class="film-switch" aria-expanded="false">Data & licences</button></footer>`;
+    <footer><button class="film-switch" aria-expanded="false">${t('Data & licences')}</button></footer>`;
   const find = selector => dialog.querySelector(selector);
   const list = find('.film-list'), reel = find('.film-reel'), toggle = find('.film-switch');
   const cityRepo = webLink(profile?.cityRepository);
   if (cityRepo?.startsWith('https://')) {
-    const label = new URL(cityRepo).hostname === 'github.com' ? 'City on GitHub' : 'City repository';
+    const label = new URL(cityRepo).hostname === 'github.com' ? t('City on GitHub') : t('City repository');
     find('footer').append(link(label+' ↗',cityRepo));
   }
   const pages = profile?.cards ?? [];
   const page = find('.film-page'), [prev,play,next] = dialog.querySelectorAll('.film-player button');
   let i = 0, paused = reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches, loaded = false;
   function playback() {
-    play.setAttribute('aria-label',paused?'Play credits':'Pause credits');
+    play.setAttribute('aria-label',paused?t('Play credits'):t('Pause credits'));
     play.textContent = paused?'▶':'Ⅱ';
     page.classList.toggle('paused',paused);
   }
@@ -146,7 +147,7 @@ export function openCredits({profile,data,scene,reducedMotion}) {
     dialog.classList.toggle('reading',on);
     list.hidden = !on;
     reel.hidden = on;
-    toggle.textContent = on?'Back to credits':'Data & licences';
+    toggle.textContent = on?t('Back to credits'):t('Data & licences');
     toggle.setAttribute('aria-expanded',String(on));
     if (on && !loaded) {
       loaded = true;
@@ -175,7 +176,7 @@ export function openCredits({profile,data,scene,reducedMotion}) {
   author.querySelector('p').textContent = profile.role;
   author.querySelector('h2').textContent = profile.author.replace(' ','\n');
   if (webLink(profile.linkedin)) author.append(link('LinkedIn ↗',profile.linkedin));
-  if (webLink(profile.authorUrl)) author.append(link('Profile ↗',profile.authorUrl));
+  if (webLink(profile.authorUrl)) author.append(link(t('Profile')+' ↗',profile.authorUrl));
   if (webLink(profile.repository)) author.append(link(profile.harness+' ↗',profile.repository));
   show(0);
 }

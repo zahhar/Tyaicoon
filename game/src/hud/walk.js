@@ -1,3 +1,4 @@
+import {t} from '../i18n.js';
 // A walk remembers lightweight coordinates and selection keys, never tiles or geometry.
 export function createWalk(button, fly, restore) {
   const trail = [];
@@ -5,7 +6,7 @@ export function createWalk(button, fly, restore) {
   function showOrigin() {
     const origin = trail.at(-1);
     button.hidden = !origin;
-    button.textContent = origin ? '← Back to ' + origin.label : '';
+    button.textContent = origin ? t('← Back to {place}', {place: origin.label}) : '';
     button.title = button.textContent;
   }
   async function travel(pose, returning) {

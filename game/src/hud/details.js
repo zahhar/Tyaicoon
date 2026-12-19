@@ -11,6 +11,7 @@
 import {buildDetails, SIGN, hasContent} from './details-kinds.js';
 import {STATUS_WORDS, markGap, keepAddress, metres} from './fact-text.js';
 import {newRotation} from './city-pool.js';
+import {t} from '../i18n.js';
 
 import {placeDetails, easeTarget, wholeCut, sheetClear, thingBox, edgeFade} from './details-place.js';
 
@@ -26,7 +27,7 @@ export function createDetails({element, nameRoot, enrich = () => ({}), onAction 
   const phone = () => innerWidth <= 620;
   // More, after the short lines; the foot: the sources fold and Less.
   const more = document.createElement('button'), less = document.createElement('button'), foot = document.createElement('div'), leader = document.createElement('i');
-  more.type = less.type = 'button'; more.className = 'det-more'; less.className = 'det-less'; more.textContent = 'More'; less.textContent = 'Less';
+  more.type = less.type = 'button'; more.className = 'det-more'; less.className = 'det-less'; more.textContent = t('More'); less.textContent = t('Less');
   more.setAttribute('aria-expanded', 'false'); foot.className = 'det-foot'; leader.className = 'det-leader'; leader.setAttribute('aria-hidden', 'true'); leader.hidden = true;
   rows.after(more);
   if (sourcesToggle) foot.append(sourcesToggle);
@@ -52,7 +53,7 @@ export function createDetails({element, nameRoot, enrich = () => ({}), onAction 
     m.dataset.line = String(index);
     m.tabIndex = 0;
     m.setAttribute('role', 'button');
-    m.setAttribute('aria-label', `Source ${n}`);
+    m.setAttribute('aria-label', t('Source {n}', {n}));
     return m;
   }
   // The sign beside a value: derived and estimated values carry one; recorded values carry none.
@@ -62,7 +63,7 @@ export function createDetails({element, nameRoot, enrich = () => ({}), onAction 
     const button = make('button', 'det-sign', sign);
     button.type = 'button';
     button.dataset.line = String(index);
-    button.setAttribute('aria-label', `How this is known: ${item.status}`);
+    button.setAttribute('aria-label', t('How this is known: {status}', {status: t(item.status)}));
     return button;
   }
   function value(item) {
@@ -102,7 +103,7 @@ export function createDetails({element, nameRoot, enrich = () => ({}), onAction 
     button._action = item.action;
     button.dataset.id = item.id;
     if (preview) button.dataset.short = 'true';
-    const caption = make('span', 'det-destination', item.destination ? 'Fly to ' + item.destination : 'Fly there');
+    const caption = make('span', 'det-destination', item.destination ? t('Fly to {destination}', {destination: item.destination}) : t('Fly there'));
     if (item.gloss) caption.append(make('span', 'det-gloss', ' (' + item.gloss + ')'));
     button.append(caption);
     if (item.range >= 10) button.append(make('span', 'det-range', metres(item.range)));
@@ -136,7 +137,7 @@ export function createDetails({element, nameRoot, enrich = () => ({}), onAction 
     stories.replaceChildren(...model.stories.map(storyNode));
     stories.hidden = !model.stories.length;
     note.textContent = keepAddress(model.note ?? ''); note.hidden = !model.note;
-    links.replaceChildren(...(model.links.length ? [make('span', 'det-lab', 'More'), make('span', 'det-cell')] : []));
+    links.replaceChildren(...(model.links.length ? [make('span', 'det-lab', t('More')), make('span', 'det-cell')] : []));
     if (model.links.length) model.links.forEach((l, i) => {
       const a = make('a', 'det-link', l.label); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       if (i) links.lastChild.append(' · ');
@@ -145,14 +146,14 @@ export function createDetails({element, nameRoot, enrich = () => ({}), onAction 
     links.hidden = !model.links.length;
     sourcesList.replaceChildren(...model.sources.map(s => { const p = make('p', 'det-source'); p.append(make('sup', 'det-mark', String(s.n)), ` ${keepAddress(s.text)}`); return p; }));
     sourcesBox.hidden = !model.sources.length;
-    if (sourcesToggle) { sourcesToggle.hidden = !model.sources.length; sourcesToggle.textContent = `Sources ${model.sources.length}`; }
+    if (sourcesToggle) { sourcesToggle.hidden = !model.sources.length; sourcesToggle.textContent = t('Sources {n}', {n: model.sources.length}); }
     showWhy();
   }
   // How a value is known, on demand: its status in words, its source, and its method (only here).
   function showWhy() {
     const item = whyOf !== null && whyOf >= 0 ? rowsOf[whyOf] : null;
     why.hidden = !item;
-    if (item) why.textContent = [`${STATUS_WORDS[{observed: 'Observed', derived: 'Derived', estimated: 'Estimated'}[item.status]] ?? 'Recorded'}.`, item.source ? `Source: ${item.source}.` : '', item.method ? `Method: ${item.method}.` : '', item.why ?? ''].filter(Boolean).join(' ');
+    if (item) why.textContent = [`${STATUS_WORDS[{observed: 'Observed', derived: 'Derived', estimated: 'Estimated'}[item.status]] ?? t('Recorded')}.`, item.source ? t('Source: {source}.', {source: item.source}) : '', item.method ? t('Method: {method}.', {method: item.method}) : '', item.why ?? ''].filter(Boolean).join(' ');
     for (const el of element.querySelectorAll('.det-sign, .det-mark[data-line]')) el.classList.toggle('on', Number(el.dataset.line) === whyOf);
   }
 

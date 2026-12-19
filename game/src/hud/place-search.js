@@ -5,6 +5,7 @@
 import {looksLikeAddress} from './address-search.js';
 import {kindLabel, searchPlaces, shortList} from './places.js';
 import {keepAddress} from './fact-text.js';
+import {t} from '../i18n.js';
 
 function highlighted(text, ranges) {
   const fragment = document.createDocumentFragment();
@@ -35,7 +36,7 @@ export function createPlaceSearch({root, form, input, openButton, panel, list, c
     if (numbered && !lookup && !failed) {
       const note = document.createElement('div');
       note.className = 'place-empty';
-      note.textContent = 'Looking up addresses…';
+      note.textContent = t('Looking up addresses…');
       list.append(note);
       loading ??= addresses().then(result => { lookup = result; }, () => { failed = true; }).then(() => {
         loading = null;
@@ -54,8 +55,8 @@ export function createPlaceSearch({root, form, input, openButton, panel, list, c
       const empty = document.createElement('div');
       empty.className = 'place-empty';
       const title = document.createElement('strong');
-      title.textContent = numbered && failed ? 'Address search unavailable' : numbered ? 'No matching address' : query ? 'No such place' : 'No places listed';
-      empty.append(title, numbered && failed ? 'Reopen search to retry.' : query ? `Nothing here is called “${keepAddress(query)}”.` : 'This area lists no places yet.');
+      title.textContent = numbered && failed ? t('Address search unavailable') : numbered ? t('No matching address') : query ? t('No such place') : t('No places listed');
+      empty.append(title, numbered && failed ? t('Reopen search to retry.') : query ? t('Nothing here is called “{name}”.', {name: keepAddress(query)}) : t('This area lists no places yet.'));
       list.append(empty);
       active = -1;
       return;

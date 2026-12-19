@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {activityMap, darkness, toneAtNight, workplaceLight} from './building-light.js';
 import {nextFrame, textureUploader, uploadRenderer} from './gpu-upload.js';
+import {t} from './i18n.js';
 
 // Three adjacent bays form one repeat. Their sizes in metres are set by the mesh.
 const palettes = {
@@ -16,12 +17,13 @@ const palettes = {
   university: ['#b1b8b7', '#c5c6bc'], 'academic-court': ['#e1cfae', '#e7dcc6'],
 };
 
+// Read when used (getters), so the names follow the interface's language.
 export const familyNames = {
-  plaster: 'Plastered street block', brick: 'Brick masonry', timber: 'Timber house',
-  panel: 'Panel apartment block', office: 'Glazed commercial block', hall: 'Clad hall',
-  kindergarten: 'Kindergarten group wing', school: 'School classroom block',
-  university: 'University teaching block', 'academic-court': 'Historic academic courtyard',
-  service: 'Utility building', canopy: 'Open canopy',
+  get plaster() { return t('Plastered street block'); }, get brick() { return t('Brick masonry'); }, get timber() { return t('Timber house'); },
+  get panel() { return t('Panel apartment block'); }, get office() { return t('Glazed commercial block'); }, get hall() { return t('Clad hall'); },
+  get kindergarten() { return t('Kindergarten group wing'); }, get school() { return t('School classroom block'); },
+  get university() { return t('University teaching block'); }, get 'academic-court'() { return t('Historic academic courtyard'); },
+  get service() { return t('Utility building'); }, get canopy() { return t('Open canopy'); },
 };
 
 function canvas(width, height, paint) {

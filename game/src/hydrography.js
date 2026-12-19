@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {subdivideTriangle} from './roofs.js';
+import {t} from './i18n.js';
 
 export function pointInRings(x, y, rings) {
   let inside = false;
@@ -225,8 +226,9 @@ function* waterSteps(layer, model, scene, datum, summer, fixedFrame, ground, pro
     for (const e of edges) { e.start=length; length+=e.length; }
     scene.add(boat);
     boat.userData.inspectMoving = () => ({read:() => boat.visible ? {
-      id:'ferry-'+route.f.id,properties:{kind:'ferry',name:route.f.properties.name || 'Passenger ferry',
-        inspectionRows:{Route:route.f.properties.name,'Scenario date':layer.scenarioDate,Evidence:'Modeled seasonal service'}}} : null});
+      id:'ferry-'+route.f.id,properties:{kind:'ferry',name:route.f.properties.name || t('Passenger ferry'),
+        // "Route" keeps its English key: the details read the route from it (main.js). The other labels are the interface's language.
+        inspectionRows:{Route:route.f.properties.name,[t('Scenario date')]:layer.scenarioDate,[t('Evidence')]:t('Modeled seasonal service')}}} : null});
     boat.traverse(o=>{if(o.isMesh) { o.userData.feature=route.f; boundsMeshes.push(o); }});
     boats.push({boat,edges,length,service:route.f.properties});
   }

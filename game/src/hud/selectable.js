@@ -10,7 +10,10 @@
 // `selectableType` on every candidate it meets (cheap: a few property reads, no allocation); `describe` runs once per
 // selection, when the properties file has merged the full record in.
 
-const readable = value => String(value ?? '').replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
+import {t} from '../i18n.js';
+
+// A word of the data ("Statue", "Departure board") in the interface's language; a value the catalog does not know stays as the data has it.
+const readable = value => t(String(value ?? '').replaceAll('_', ' ').replace(/^./, c => c.toUpperCase()));
 
 const TRANSIT = new Set(['bus', 'trolleybus', 'tram', 'train', 'ferry', 'vehicle', 'departure board', 'arrival board']);
 const EDUCATION = {school: 'School', kindergarten: 'Kindergarten', university: 'University', college: 'College'};
@@ -25,11 +28,17 @@ const BUILDING_KINDS = {
 };
 const USES = {residential: 'Residential building', office: 'Office building', retail: 'Shop', industrial: 'Industrial building',
   hotel: 'Hotel', public: 'Public building', mixed: 'Mixed-use building', service: 'Service building'};
-const ROADS = {motorway: 'Motorway', trunk: 'Main road', primary: 'Main road', secondary: 'Road', tertiary: 'Road', unclassified: 'Street',
-  residential: 'Street', living_street: 'Street', pedestrian: 'Pedestrian street', service: 'Service road', cycleway: 'Cycle path',
-  footway: 'Footway', path: 'Path', steps: 'Steps', track: 'Track'};
+// What a bridge carries, as one text per kind of road (the English text puts the kind in lower case; the German one has its own nouns).
+const CARRIES = {motorway: 'Carries a motorway', trunk: 'Carries a main road', primary: 'Carries a main road', secondary: 'Carries a road',
+  tertiary: 'Carries a road', unclassified: 'Carries a street', residential: 'Carries a street', living_street: 'Carries a street',
+  pedestrian: 'Carries a pedestrian street', service: 'Carries a service road', cycleway: 'Carries a cycle path',
+  footway: 'Carries a footway', path: 'Carries a path', steps: 'Carries a steps', track: 'Carries a track'};
 const WATER = {river: 'River', stream: 'Stream', canal: 'Canal', lake: 'Lake', pond: 'Pond', reservoir: 'Reservoir', riverbank: 'River'};
 const STOPS = {bus: 'Bus stop', trolleybus: 'Trolleybus stop', tram: 'Tram stop', train: 'Station', ferry: 'Ferry pier'};
+// The kind of a moving vehicle: the mode without "stop" or "pier".
+const VEHICLE_KINDS = {bus: 'Bus', trolleybus: 'Trolleybus', tram: 'Tram', ferry: 'Ferry'};
+// The maps above hold English source texts; they are looked up (and translated) when a text is written, so a change of language is followed.
+const word = (map, key, fallback = null) => (map[key] ? t(map[key]) : fallback);
 
 // A name worth showing: not empty and not an identifier the data builders made up ("Fountain candidate way 319795069").
 const text = value => {
@@ -58,14 +67,14 @@ export function selectableType(feature, architecture = null, moving = null) {
 
 function buildingKind(props, architecture) {
   const activity = props.activity ?? {};
-  if ((activity.premises ?? []).some(unit => unit?.category === 'fuel')) return {kind: 'Fuel station', family: 'fuel'};
+  if ((activity.premises ?? []).some(unit => unit?.category === 'fuel')) return {kind: t('Fuel station'), family: 'fuel'};
   const type = props.building_type ?? activity.mappedType;
-  if (EDUCATION[type]) return {kind: EDUCATION[type], family: 'education'};
-  if (type && BUILDING_KINDS[type]) return {kind: BUILDING_KINDS[type], family: 'building'};
+  if (EDUCATION[type]) return {kind: t(EDUCATION[type]), family: 'education'};
+  if (type && BUILDING_KINDS[type]) return {kind: t(BUILDING_KINDS[type]), family: 'building'};
   const use = activity.use;
-  if (use && USES[use]) return {kind: USES[use], family: 'building'};
-  if (architecture) return {kind: 'Landmark', family: 'building'};
-  return {kind: 'Building', family: 'building'};
+  if (use && USES[use]) return {kind: t(USES[use]), family: 'building'};
+  if (architecture) return {kind: t('Landmark'), family: 'building'};
+  return {kind: t('Building'), family: 'building'};
 }
 
 // What the name on the map says: {title, subtitle, detail, type, family}. A named thing leads with its name and carries
@@ -87,16 +96,16 @@ export function describe(type, feature, architecture = null, moving = null) {
       return name ? {...named(name, kind, family, address), official} : named(kind, '', family, address);
     }
     case 'street': return named(text(props.name), '');
-    case 'bridge': return text(props.name) ? named(text(props.name), 'Bridge') : named('Bridge', ROADS[props.highway] ? `Carries a ${ROADS[props.highway].toLowerCase()}` : '');
-    case 'stop': return text(props.name) ? named(text(props.name), STOPS[props.mode] ?? 'Stop') : named(STOPS[props.mode] ?? 'Stop', '');
+    case 'bridge': return text(props.name) ? named(text(props.name), t('Bridge')) : named(t('Bridge'), word(CARRIES, props.highway, ''));
+    case 'stop': return text(props.name) ? named(text(props.name), word(STOPS, props.mode, t('Stop'))) : named(word(STOPS, props.mode, t('Stop')), '');
     case 'vehicle': {
       const name = text(props.name);
-      const kind = props.kind === 'vehicle' ? 'Vehicle' : props.kind === 'train' ? 'Train' : STOPS[props.kind]?.replace(/ stop$| pier$/, '') ?? readable(props.kind);
+      const kind = props.kind === 'vehicle' ? t('Vehicle') : props.kind === 'train' ? t('Train') : word(VEHICLE_KINDS, props.kind) ?? readable(props.kind);
       return name ? named(name, kind) : named(kind, '');
     }
     case 'monument': return text(props.name) ? named(text(props.name), readable(props.memorial ?? props.kind)) : named(readable(props.memorial ?? props.kind), text(props.inscription));
-    case 'fountain': return text(props.name) ? named(text(props.name), 'Fountain') : named('Fountain', '');
-    case 'water': return named(text(props.name), WATER[props.waterType] ?? 'Water');
+    case 'fountain': return text(props.name) ? named(text(props.name), t('Fountain')) : named(t('Fountain'), '');
+    case 'water': return named(text(props.name), word(WATER, props.waterType, t('Water')));
     default: return null;
   }
 }

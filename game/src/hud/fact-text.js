@@ -1,26 +1,30 @@
 // Words and footnotes for facts (game/README.md, section 4; docs/MUNICIPAL.md, section 3). Pure functions over a fact
 // `{value, status, source, date, method?, scope?, rank?, record?, reviewed?}` and the bundle's `sources.json`, so they run in node tests.
 //
+import {t, formatNumber} from '../i18n.js';
+
 // A source line says who, when and how: a recorded value has no extra word ("Address Register, Centre of Registers, 1 Dec 2026"),
 // a derived one starts with "counted from" or "counted on this map", an estimated one with "estimated from", a curated one carries
 // "reviewed" and the date. Identical source lines share one numeral; beyond four, lines of one publisher and date share one footnote.
 
+// The words are looked up when a date is written, so a language change (a check) is followed; the English month names are the keys.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const dateText = iso => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
-  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : '';
+  return m ? t('{day} {month} {year}', {day: Number(m[3]), month: t(MONTHS[Number(m[2]) - 1]), year: m[1]}) : '';
 };
-export const number = n => Number(n).toLocaleString('en-GB', {maximumFractionDigits: 0});
+export const number = n => formatNumber(Number(n), {maximumFractionDigits: 0});
+// "2nd" in English, "2." in German: one catalog entry per English ending.
 export function ordinal(n) {
-  const v = n % 100;
-  if (v >= 11 && v <= 13) return `${number(n)}th`;
-  return `${number(n)}${{1: 'st', 2: 'nd', 3: 'rd'}[n % 10] ?? 'th'}`;
+  const v = n % 100, last = n % 10;
+  return t(v >= 11 && v <= 13 ? '{n}th' : last === 1 ? '{n}st' : last === 2 ? '{n}nd' : last === 3 ? '{n}rd' : '{n}th', {n: number(n)});
 }
-export const plural = (n, one, many = `${one}s`) => `${number(n)} ${n === 1 ? one : many}`;
-export const km = m => `${m >= 10000 ? Math.round(m / 1000) : (m / 1000).toFixed(1)} km`;
+// The nouns are English source texts ('floor', 'floors', 'bus route'), translated here: callers pass the singular and the plural.
+export const plural = (n, one, many = `${one}s`) => `${number(n)} ${t(n === 1 ? one : many)}`;
+export const km = m => `${m >= 10000 ? formatNumber(Math.round(m / 1000)) : (m / 1000).toFixed(1)} km`;
 export const metres = m => m >= 1000 ? km(m) : `${number(Math.round(m / 10) * 10 || m)} m`;
 // A round, spoken distance: "about 150 m".
-export const about = m => m >= 1000 ? `about ${(m / 1000).toFixed(1)} km` : `about ${number(Math.max(10, Math.round(m / 10) * 10))} m`;
+export const about = m => t('about {distance}', {distance: m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${number(Math.max(10, Math.round(m / 10) * 10))} m`});
 
 export const value = fact => fact?.value;
 const list = x => Array.isArray(x) ? x : x === undefined || x === null ? [] : [x];
@@ -32,6 +36,10 @@ function sourceName(id, sources) {
   return name.replace(/\s*\(.*?\)\s*$/, '').trim();
 }
 const THE = new Set(['gtfs']);
+// "estimated from the Transit timetable for 4 Dec 2026": the phrase around the source, with and without the article ("the" is English
+// only; the German phrase is the same for both). Whole phrases, so another language orders them as it needs.
+const FROM = {estimated: 'estimated from {source}', counted: 'counted from {source}', derived: 'derived from {source}'};
+const FROM_THE = {estimated: 'estimated from the {source}', counted: 'counted from the {source}', derived: 'derived from the {source}'};
 
 // The text of the source line for a fact; `null` when the fact has no source (no source, no line).
 export function sourceLine(fact, sources) {
@@ -44,15 +52,17 @@ export function sourceLine(fact, sources) {
   const who = names.join(' and ');
   const the = ids.length === 1 && THE.has(ids[0]);
   const status = String(fact.status ?? 'Observed');
-  if (fact.reviewed) return `${who || 'Curated record'}, reviewed ${when}`;
-  if (fact.scope === 'map' || (!ids.length)) return 'counted on this map';
-  if (status === 'Estimated') return `estimated from ${the ? 'the ' : ''}${who}${when ? `, ${when}` : ''}`;
+  if (fact.reviewed) return t('{who}, reviewed {when}', {who: who || t('Curated record'), when});
+  if (fact.scope === 'map' || (!ids.length)) return t('counted on this map');
+  // The source with its date: "Transit timetable for 4 Dec 2026" (one timetable, named by its day) or "Address Register, 4 Dec 2026".
+  const dated = the ? (when ? t('{who} for {when}', {who, when}) : who) : (when ? t('{who}, {when}', {who, when}) : who);
+  if (status === 'Estimated') return t((the ? FROM_THE : FROM).estimated, {source: dated});
   if (status === 'Derived') {
     // "counted" for counts, "derived" for everything else worked out (a distance, a place in a polygon, a length).
     const how = /\bcount|number of|trips|departures|points|platforms|vehicles|registered|addresses|buildings/i.test(String(fact.method ?? 'count')) ? 'counted' : 'derived';
-    return `${how} from ${the ? 'the ' : ''}${who}${when ? (the ? ` for ${when}` : `, ${when}`) : ''}`;
+    return t((the ? FROM_THE : FROM)[how], {source: dated});
   }
-  return the ? `${who} for ${when}` : `${who}${when ? `, ${when}` : ''}`;
+  return the ? t('{who} for {when}', {who, when}) : dated;
 }
 
 // Who published a fact and when, without how it was used: lines of one publisher and date may share one footnote.
@@ -65,14 +75,27 @@ export function sourceKey(fact) {
 }
 
 // One footnote for several source lines of the same publisher and date: "the Transit timetable for 4 Dec 2026 (recorded; counted)".
-const HOW = /^(counted|derived|estimated) from /;
+// The phrase before the source is read back from the catalog's own text, so the merge works in every language.
+const MARK = '\u0001';
+const HOWS = ['counted', 'derived', 'estimated'];
+function splitHow(text) {
+  for (const how of HOWS) {
+    for (const phrase of [FROM_THE[how], FROM[how]]) {
+      const prefix = t(phrase, {source: MARK}).split(MARK)[0];
+      if (prefix && text.startsWith(prefix)) return {how, rest: text.slice(prefix.length)};
+    }
+  }
+  return {how: 'recorded', rest: text};
+}
+// The words of the three ways, as they close a merged footnote: "(recorded; counted)".
+const HOW_WORDS = {recorded: () => t('recorded'), counted: () => t('counted'), derived: () => t('derived'), estimated: () => t('estimated')};
 export function mergedSourceText(texts) {
   const unique = [...new Set(texts)];
   if (unique.length === 1) return unique[0];
-  const rest = unique.map(t => t.replace(HOW, '').replace(/^the /, ''));
-  if (rest.every(r => r === rest[0])) {
-    const hows = [...new Set(unique.map(t => HOW.exec(t)?.[1] ?? 'recorded'))];
-    return `${rest[0]} (${hows.join('; ')})`;
+  const parts = unique.map(text => { const {how, rest} = splitHow(text); return {how, rest: rest.replace(/^the /, '')}; });
+  if (parts.every(p => p.rest === parts[0].rest)) {
+    const hows = [...new Set(parts.map(p => p.how))];
+    return `${parts[0].rest} (${hows.map(how => HOW_WORDS[how]()).join('; ')})`;
   }
   return unique.join('; ');
 }
@@ -108,7 +131,10 @@ export const keepAddress = text => String(text ?? '').replace(/(\p{L}\.) (?=\d)/
 export const markGap = before => (/\d$/.test(String(before ?? '')) ? THIN_SPACE : '');
 
 // How a fact's status reads in words (the sign is never the only cue).
-export const STATUS_WORDS = {Observed: 'Recorded', Derived: 'Derived', Estimated: 'Estimated', Synthetic: 'Synthetic'};
+export const STATUS_WORDS = {
+  get Observed() { return t('Recorded'); }, get Derived() { return t('Derived'); },
+  get Estimated() { return t('Estimated'); }, get Synthetic() { return t('Synthetic'); },
+};
 export const statusOf = fact => ({Observed: 'observed', Derived: 'derived', Estimated: 'estimated'}[fact?.status] ?? 'observed');
 
 // Numbers the footnotes: lines that cite the same source share a numeral, in order of first appearance.
@@ -132,17 +158,19 @@ export function floorsText(f) {
   const v = f?.value;
   if (!v || !(v.floors >= 1)) return null;
   const n = v.floors, base = plural(n, 'floor');
-  if (v.like && v.of && v.of > 1) return `${base}, like ${number(v.like)} of the ${number(v.of)} ${String(v.purpose ?? 'building').toLowerCase()} buildings in ${v.district ?? 'the district'}`;
+  if (v.like && v.of && v.of > 1) return `${base}, ${t('like {like} of the {of} {purpose} buildings in {district}', {like: number(v.like), of: number(v.of), purpose: v.purpose ? String(v.purpose).toLowerCase() : t('building'), district: v.district ?? t('the district')})}`;
   return base;
 }
 
 // A rank is worth saying only when the thing is sharply placed: in the top or bottom tenth of its set. Otherwise nothing.
 export const sharpRank = rank => Boolean(rank?.position && rank?.of > 1 && (rank.position <= Math.max(1, Math.floor(rank.of / 10)) || rank.position > rank.of - Math.floor(rank.of / 10)));
 // "2nd of 2,869 streets with addresses", or '' when the rank is not sharp.
-export function rankText(rank, noun) {
+// `order` 'longest' says the rank of a length ("2nd longest of 2,869 named streets"); the plain form says "2nd of ...".
+export function rankText(rank, noun, order = null) {
   if (!sharpRank(rank)) return '';
-  if (rank.position === 1) return `the most of ${number(rank.of)} ${noun ?? rank.set ?? ''}`.trim();
-  return `${ordinal(rank.position)} of ${number(rank.of)} ${noun ?? rank.set ?? ''}`.trim();
+  const what = noun ?? rank.set ?? '', args = {n: number(rank.of), noun: what && t(what), rank: ordinal(rank.position), position: number(rank.position)};
+  if (order === 'longest') return t(rank.position === 1 ? 'the longest of {n} {noun}' : '{rank} longest of {n} {noun}', args).trim();
+  return t(rank.position === 1 ? 'the most of {n} {noun}' : '{rank} of {n} {noun}', args).trim();
 }
 
 // Whether a set of vehicles-on-the-road counts (series of 5-minute steps from 00:00) has a value at `seconds` of the service day.

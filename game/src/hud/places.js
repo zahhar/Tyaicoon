@@ -2,12 +2,13 @@
 // (the curated short list: landmarks and districts, written by ./city municipal experience), every landmark of the scene
 // and the named views of monuments, schools, fountains, waterways and streets. Nothing here names a place, and
 // the search runs on this local index only (game/README.md, section 4).
+import {t} from '../i18n.js';
 
 const KIND_LABEL = {
   landmark: 'Landmark', district: 'District', monument: 'Monument', school: 'School', fountain: 'Fountain',
   water: 'Waterway', street: 'Street', place: 'Place', address: 'Address',
 };
-export const kindLabel = kind => KIND_LABEL[kind] ?? 'Place';
+export const kindLabel = kind => t(KIND_LABEL[kind] ?? 'Place');
 
 // Views of the scene that are searchable, with the kind each one gets. Road and fuel studies are research
 // captures with technical names: they stay in Survey mode.
@@ -120,8 +121,8 @@ export function buildPlaces(data) {
 export function shortList(places, {landmarks = 6, districts = 6} = {}) {
   const featured = kind => places.filter(place => place.featured && place.kind === kind).sort((a, b) => a.rank - b.rank);
   return [
-    {title: 'Landmarks', items: featured('landmark').slice(0, landmarks)},
-    {title: 'Districts', items: featured('district').slice(0, districts)},
+    {title: t('Landmarks'), items: featured('landmark').slice(0, landmarks)},
+    {title: t('Districts'), items: featured('district').slice(0, districts)},
   ].filter(group => group.items.length);
 }
 

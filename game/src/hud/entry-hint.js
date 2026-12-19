@@ -1,10 +1,11 @@
 // Teach one gesture at a time. Only the visible instruction can advance the lesson.
+import {t} from '../i18n.js';
 const STORAGE = 'entry-hint-seen';
 
 function steps(touch) {
   return touch
-    ? {move:'Drag to look around', zoom:'Pinch to zoom', select:'Tap an object'}
-    : {move:'Drag to look around', zoom:'Scroll to zoom', select:'Click an object'};
+    ? {move:t('Drag to look around'), zoom:t('Pinch to zoom'), select:t('Tap an object')}
+    : {move:t('Drag to look around'), zoom:t('Scroll to zoom'), select:t('Click an object')};
 }
 
 export function hintText({touch, kind = 'move'}) {

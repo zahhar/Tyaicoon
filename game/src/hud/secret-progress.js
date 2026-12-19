@@ -1,3 +1,4 @@
+import {t} from '../i18n.js';
 // Store identifiers only. No account, coordinates, timestamps or server requests.
 export function discoveries(profile, store) {
   const keys=new Set(profile.items.map(item=>item.id));
@@ -32,5 +33,5 @@ export function challenge(profile, count, href) {
   const url=new URL(profile.home || '/',href);
   url.search='';
   url.hash='';
-  return {title:profile.heading,text:`I found ${count}/${total} ${profile.city} secrets. Think you know ${profile.city} better than me?`,url:url.href};
+  return {title:profile.heading,text:t('I found {count}/{total} {city} secrets. Think you know {city} better than me?',{count,total,city:profile.city}),url:url.href};
 }

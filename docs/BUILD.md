@@ -140,6 +140,12 @@ Use feeds with routes, trips, stops, explicit arrival and departure times, and c
 
 Some national feeds publish no `shapes.txt`, so no bus appears. Set `"derive_shapes": true` in the `transit` object to [route each stop sequence](../harness/stop_shapes.py) over the public-service roads of `osm_file`. Each stop is snapped to a mapped edge within 40 m, and the shortest turn-aware route connects consecutive calls. The transit file records the routed shapes as `Derived` under `derivedShapes`, with a count of `straightLegs` that no mapped route explains. Keep each trip in your subset to calls inside the extract. A leg that leaves the extract is drawn straight. These shapes approximate the routing. They are not the operator's line.
 
+### Interface language
+
+Set `"ui_language": "de"` in the area profile to give the whole interface that language. The scene carries it as `ui.language`, and the game build fixes it (`__UI_LANGUAGE__`), so the page is in that language from its first paint. `?lang=en` or `?lang=de` overrides it for a check. Without the key the interface is English.
+
+Every text the player reads goes through `t('English text {name}', {name})` ([i18n.js](../game/src/i18n.js)). The English source text is the key, and the catalog of the language ([German](../game/src/i18n/de.js), one file per area) holds the translation. A text with no entry stays English and is noted in `globalThis.__i18nMissing`, or logged with `?i18n=warn`. `game/index.html` is translated when the page is built, and the build log lists any text without an entry. A catalog entry can be a function of the placeholders for plurals. Numbers and dates use `formatNumber()` and `locale()`, so they follow the language. To add a language, add a catalog next to `de.js`, register it in `i18n.js` and set the key. The texts of your own profile (vehicle names, notes on the evidence) belong in the interface language too, because the player reads them in the details.
+
 ### Trains at one station
 
 For a station with mapped tracks, add `"station_rail": true` and a `rail_service` object. The [rail service](../harness/rail_service.py) routes each call of a dated GTFS subset to the platform track it uses, and the game draws the trains arriving, standing and leaving.

@@ -1,3 +1,4 @@
+import {t} from '../i18n.js';
 // Prepare the image before the share gesture. No game canvas, map position or secret identifiers.
 function artwork(profile,count,url) {
   const canvas=document.createElement('canvas');
@@ -21,7 +22,7 @@ function artwork(profile,count,url) {
   c.fillStyle='#fff8e9';
   c.fillText(count+' / '+profile.items.length,600,292,960);
   c.font='600 46px "Barlow Semi Condensed",sans-serif';
-  c.fillText(count===profile.items.length?profile.award:'Think you know '+profile.city+' better than me?',600,382,1100);
+  c.fillText(count===profile.items.length?profile.award:t('Think you know {city} better than me?',{city:profile.city}),600,382,1100);
   c.fillStyle='#061427';
   if (profile.skyline) c.fill(new Path2D(profile.skyline));
   else c.fillRect(0,535,1200,95);
@@ -39,17 +40,17 @@ export function shareScore(section,profile,count,data) {
   card.className='secrets-page secrets-card';
   const canvas=artwork(profile,count,data.url);
   const title=document.createElement('h2');
-  title.textContent='Challenge a friend';
+  title.textContent=t('Challenge a friend');
   const status=document.createElement('p');
   status.setAttribute('role','status');
-  status.textContent='Your finds stay secret.';
+  status.textContent=t('Your finds stay secret.');
   const send=document.createElement('button');
   send.className='secrets-share';
   const touch=matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
-  send.textContent=touch && navigator.share ? 'Share challenge' : 'Copy challenge';
+  send.textContent=touch && navigator.share ? t('Share challenge') : t('Copy challenge');
   const save=document.createElement('a');
   save.className='secrets-save';
-  save.textContent='Save card';
+  save.textContent=t('Save card');
   save.download='city-secrets.png';
   save.href=canvas.toDataURL('image/png');
   let file;
@@ -58,7 +59,7 @@ export function shareScore(section,profile,count,data) {
   });
   const back=document.createElement('button');
   back.className='secrets-back';
-  back.textContent='Back to collection';
+  back.textContent=t('Back to collection');
   function close() {
     dialog.removeEventListener('close',close);
     section.hidden=false;
@@ -79,12 +80,12 @@ export function shareScore(section,profile,count,data) {
     const text=data.text+' '+data.url;
     try {
       await navigator.clipboard.writeText(text);
-      status.textContent='Challenge copied. Paste it anywhere.';
+      status.textContent=t('Challenge copied. Paste it anywhere.');
     } catch {
       const field=document.createElement('textarea');
       field.readOnly=true;
       field.value=text;
-      status.replaceChildren('Copy this challenge',field);
+      status.replaceChildren(t('Copy this challenge'),field);
       field.select();
     }
   };

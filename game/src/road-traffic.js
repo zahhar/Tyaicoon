@@ -5,14 +5,16 @@ import {createTrafficLod, projectedTrafficLength} from './traffic-lod.js';
 import {selectTrafficIndices} from './traffic-presentation.js';
 import {registerWarmup} from './warmup.js';
 import {blendTailColor, duskTrafficLighting, trafficLampPoints} from './road-traffic-lighting.js';
+import {t} from './i18n.js';
 
 export function trafficControls() {
   const panel=document.getElementById('traffic-label'), toggle=document.getElementById('traffic-show');
   panel.hidden=false;
   const label=document.getElementById('traffic-state');
   return {toggle,report(level,count,timeLapse=false) {
-    const demand=level>=.72?'heavy':level>=.38?'moderate':'light';
-    const value='Road traffic · '+demand+(count==null?'':' · '+count+' nearby')+(timeLapse?' · time-lapse estimate':'');
+    // Short phrases in a list, joined by " · ".
+    const demand=level>=.72?t('heavy'):level>=.38?t('moderate'):t('light');
+    const value=t('Road traffic')+' · '+demand+(count==null?'':' · '+t('{n} nearby',{n:count}))+(timeLapse?' · '+t('time-lapse estimate'):'');
     if(label.textContent!==value)label.textContent=value;
     label.dataset.count=count??'';
   }};
@@ -70,8 +72,8 @@ export function streetTraffic({profile,date,model,streaming,controls,clock,scene
     const car = visibleCars.get(id), spec = looks.get(id)?.spec;
     if (!car || !spec) return null;
     return {id:'traffic-'+id,properties:{kind:'vehicle',name:spec.name,inspectionRows:{
-      Type:spec.body,Speed:Number.isFinite(car.speed) ? Math.round(car.speed*3.6)+' km/h' : null,
-      Indicator:car.indicator,Braking:car.braking?'Yes':null,Evidence:'Simulated road traffic'}}};
+      [t('Type')]:t(spec.body),[t('Speed')]:Number.isFinite(car.speed) ? Math.round(car.speed*3.6)+' km/h' : null,
+      [t('Indicator')]:car.indicator?t(car.indicator):car.indicator,[t('Braking')]:car.braking?t('Yes'):null,[t('Evidence')]:t('Simulated road traffic')}}};
   }
   const lampPoints=trafficLampPoints(scene,nearCapacity+farCapacity);
   const far = createTrafficLod({scene, capacity: farCapacity, inspect: inspectCar});
@@ -82,7 +84,7 @@ export function streetTraffic({profile,date,model,streaming,controls,clock,scene
   walkers.userData.inspectMoving = hit => {
     const id = walkerIds[hit.instanceId];
     return {read:() => visibleWalkers.has(id) ? {id:'pedestrian-'+id,properties:{
-      kind:'pedestrian',inspectionRows:{Activity:'Using crossing',Crossing:id,Evidence:'Simulated pedestrian'}}} : null};
+      kind:'pedestrian',inspectionRows:{[t('Activity')]:t('Using crossing'),[t('Crossing')]:id,[t('Evidence')]:t('Simulated pedestrian')}}} : null};
   };
   function paintSignals(seconds){
     const active=new Set();let changed=false;

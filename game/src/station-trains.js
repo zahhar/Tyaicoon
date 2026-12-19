@@ -177,7 +177,7 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
         [t('Status')]: report?.canceled ? t('Cancelled') : null,
         [t('Delay')]: live?.active() ? (report ? (worst >= 60 ? t('+{n} min', {n: Math.round(worst / 60)}) : t('On time')) : t('No live report for this train')) : null,
         [t('Operator')]: call.operator, [t('Vehicle')]: call.consist.name, [t('Timetable day')]: service.date,
-        [t('Source')]: t('Published GTFS timetable · position estimated on the mapped tracks') + (live?.active() ? t(' · delay from {source}', {source: live.source}) : ''),
+        [t('Evidence')]: t('Published GTFS timetable · position estimated on the mapped tracks') + (live?.active() ? t(' · delay from {source}', {source: live.source}) : ''),
       }}};
   }
 

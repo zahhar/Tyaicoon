@@ -6,6 +6,7 @@
 // it the minute.
 import {createTimeDriver} from './time-driver.js';
 import {DAY_MINUTES, formatMinutes, fractionToMinute, minuteToFraction, parseMinutes, phaseName, quickMoments, skyGradient, dayProfile} from './day-model.js';
+import {t, language} from '../i18n.js';
 
 const MOMENT_WINDOW = 8;      // minutes either side of a quick moment that count as being at it
 const NARROW = 621;           // widths below this use the phone arc
@@ -35,7 +36,7 @@ export function createTimeControl({clock, elements, reducedMotion = false, onUse
     profile = dayProfile(m => day.sunAt(m).elevation, {rise: day.rise, set: day.set});
     quick = quickMoments(profile);
     line.style.background = skyGradient(m => day.sunAt(m).sky);
-    sunText.textContent = day.rise == null ? 'The sun does not rise' : `Sunrise ${formatMinutes(day.rise)} · Sunset ${formatMinutes(day.set ?? 0)}`;
+    sunText.textContent = day.rise == null ? t('The sun does not rise') : t('Sunrise {rise} · Sunset {set}', {rise: formatMinutes(day.rise), set: formatMinutes(day.set ?? 0)});
   }
 
   // The closed line: the amber sun and the hour follow the minute along the line, as transforms.
@@ -135,18 +136,19 @@ export function createTimeControl({clock, elements, reducedMotion = false, onUse
     const text = formatMinutes(next);
     const live = isLive();
     value.textContent = text;
-    phase.textContent = live ? `Now · ${word}` : word;
+    phase.textContent = live ? t('Now · {phase}', {phase: word}) : word;
     if (live) {
       const word = document.createElement('i');
       word.className = 'live';
-      word.textContent = 'Now';
+      word.textContent = t('Now');
       hour.replaceChildren(word, ` · ${text}`);
     } else hour.textContent = text;
     light.textContent = word;
     sun.dataset.night = elevation > -1 ? '0' : '1';
     document.body.dataset.night = elevation <= -2.5 ? '1' : '0';
     sun.setAttribute('aria-valuenow', String(next));
-    sun.setAttribute('aria-valuetext', `${live ? 'now, ' : ''}${text}, ${word.toLowerCase()}`);
+    const spoken = language() === 'en' ? word.toLowerCase() : word;
+    sun.setAttribute('aria-valuetext', live ? t('now, {time}, {phase}', {time: text, phase: spoken}) : t('{time}, {phase}', {time: text, phase: spoken}));
     nowButton.setAttribute('aria-disabled', String(live));
     for (const button of moments) button.setAttribute('aria-pressed', String(Math.abs(quick[button.dataset.moment] - next) <= MOMENT_WINDOW));
   }
@@ -329,8 +331,8 @@ export function createTimeControl({clock, elements, reducedMotion = false, onUse
     placeLine();
   });
   prepare();
-  line.title = 'Drag to change the time';
-  toggle.title = 'Open time presets';
+  line.title = t('Drag to change the time');
+  toggle.title = t('Open time presets');
   panel.hidden = false;
   arc.hidden = true;
   lineWidth = line.getBoundingClientRect().width;

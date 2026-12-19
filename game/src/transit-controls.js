@@ -1,4 +1,5 @@
 import {selectBody} from './transit-service.js';
+import {t} from './i18n.js';
 
 export function transitControls(index, reference, clock, openStreet, stateAt=index.state) {
   const get = id => document.getElementById('transit-'+id);
@@ -28,7 +29,7 @@ export function transitControls(index, reference, clock, openStreet, stateAt=ind
     return true;
   };
   function fill(active) {
-    const options = [new Option('Select a vehicle','')];
+    const options = [new Option(t('Select a vehicle'),'')];
     const trips = [...active];
     if (selected && !active.includes(index.byId.get(selected)) && index.byId.has(selected)) trips.push(index.byId.get(selected));
     trips.sort((a,b)=>a[1].localeCompare(b[1],'en',{numeric:true}) || a[5][0]-b[5][0]);
@@ -53,29 +54,31 @@ export function transitControls(index, reference, clock, openStreet, stateAt=ind
     if (!sameTrips(active, lastList) || selected !== lastSelected) {
       // The first list, and on screen (the panel laid out): now; otherwise when the list is opened.
       if (lastList === undefined || menu.offsetParent !== null || selected !== lastSelected) fill(active); else unfilled = active;
-      const count = active.length+' in service';
+      const count = t('{n} in service', {n: active.length});
       if (get('count').textContent !== count) get('count').textContent = count;
       lastSelected = selected;
     }
     lastList = active;
     const current = state();
     const trip = index.byId.get(selected);
-    let text = index.coupled ? 'Pick a vehicle to see the timetable and simulated arrival.' : 'Positions estimated from the published timetable.';
+    let text = index.coupled ? t('Pick a vehicle to see the timetable and simulated arrival.') : t('Positions estimated from the published timetable.');
     if (current) {
       const stop = index.data.stops[current.stop];
       const nextStop = current.stopped ? index.data.stops[current.nextStop]?.[0] : null;
       const model = selectBody(reference.models ?? [],trip,index.data.date);
-      text = trip[1]+' → '+trip[3]+' · '+(current.stopped?'At ':'Next stop ')+stop[0]+' ('+current.stop+') · '
-        +(index.coupled
-          ? (current.serviceHeld ? 'Service held'
-            : 'Simulated arrival '+(nextStop?'at '+nextStop+' ':'')+formatTime(current.eta)+' · '+formatDeviation(current.delay))
-            +' · Scheduled '+formatTime(current.scheduledEta)
-            +(current.holding?' · Holding for timetable':'')
-            +(current.trafficYielding?' · Waiting for road traffic':'')
-            +(current.trafficMatched?'':' · Timetable travel estimate')
-          : 'Next arrival '+formatTime(current.eta))
-        +(current.xy?'':' · Position unavailable')+(model?' · Estimated vehicle: '+model.name:'');
-    } else if (trip) text = trip[1]+' → '+trip[3]+' · Outside service at this time';
+      const where = current.stopped ? t('At {stop} ({id})', {stop: stop[0], id: current.stop}) : t('Next stop {stop} ({id})', {stop: stop[0], id: current.stop});
+      const arrival = index.coupled
+        ? (current.serviceHeld ? t('Service held')
+          : (nextStop ? t('Simulated arrival at {stop} {time}', {stop: nextStop, time: formatTime(current.eta)}) : t('Simulated arrival {time}', {time: formatTime(current.eta)}))
+            +' · '+formatDeviation(current.delay))
+          +' · '+t('Scheduled {time}', {time: formatTime(current.scheduledEta)})
+          +(current.holding?' · '+t('Holding for timetable'):'')
+          +(current.trafficYielding?' · '+t('Waiting for road traffic'):'')
+          +(current.trafficMatched?'':' · '+t('Timetable travel estimate'))
+        : t('Next arrival {time}', {time: formatTime(current.eta)});
+      text = trip[1]+' → '+trip[3]+' · '+where+' · '+arrival
+        +(current.xy?'':' · '+t('Position unavailable'))+(model?' · '+t('Estimated vehicle: {name}', {name: model.name}):'');
+    } else if (trip) text = trip[1]+' → '+trip[3]+' · '+t('Outside service at this time');
     const info=get('info');
     if(current) {
       info.dataset.trip=current.trip[0];
@@ -94,7 +97,7 @@ export function transitControls(index, reference, clock, openStreet, stateAt=ind
     if(info.dataset.rendered!==rendered)info.dataset.rendered=rendered;
   }
   function pending() {
-    const message='Calculating transit for this time…';
+    const message=t('Calculating transit for this time…');
     if(lastText!==message){get('info').textContent=message;lastText=message;}
     open.disabled=follow.disabled=true;
   }
@@ -105,7 +108,7 @@ function formatTime(seconds) {
 }
 function formatDeviation(seconds) {
   const rounded=Math.round(Math.abs(seconds));
-  if(rounded===0)return 'On time';
+  if(rounded===0)return t('On time');
   const duration=rounded<60 ? rounded+' s' : Math.floor(rounded/60)+' min '+rounded%60+' s';
-  return seconds<0 ? duration+' early' : duration+' late';
+  return seconds<0 ? t('{duration} early', {duration}) : t('{duration} late', {duration});
 }

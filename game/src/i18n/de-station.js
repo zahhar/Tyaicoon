@@ -33,7 +33,6 @@ export default {
   'Operator': 'Betreiber',
   'Vehicle': 'Fahrzeug',
   'Timetable day': 'Fahrplantag',
-  'Source': 'Quelle',
   'Published GTFS timetable · position estimated on the mapped tracks': 'Veröffentlichter Fahrplan (GTFS) · Position auf den kartierten Gleisen geschätzt',
   ' · delay from {source}': ' · Verspätung von {source}',
 };

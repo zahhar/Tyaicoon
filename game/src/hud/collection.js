@@ -1,5 +1,6 @@
 import './collection.css';
 import {challenge,discoveries} from './secret-progress.js';
+import {t} from '../i18n.js';
 
 const egg='M16 3C10 3 5.5 15 5.5 20A10.5 10 0 0 0 26.5 20C26.5 15 22 3 16 3ZM8 12l5 4 3-5 4 5 4-4';
 function icon(path=egg) {
@@ -38,7 +39,7 @@ export function createCollection(profile,hud) {
   hud.append(counter,notice);
   function refresh() {
     value.textContent=score();
-    counter.setAttribute('aria-label',`Open collection. ${progress.count} of ${items.length} secrets found`);
+    counter.setAttribute('aria-label',t('Open collection. {count} of {total} secrets found',{count:progress.count,total:items.length}));
   }
   refresh();
   window.addEventListener('storage',e=>{
@@ -55,13 +56,13 @@ export function createCollection(profile,hud) {
   dialog.addEventListener('close',()=>{counter.focus({preventScroll:true});});
   const section=el('section','secrets-page');
   const exit=button('secrets-exit','×',()=>dialog.close());
-  exit.setAttribute('aria-label','Close collection');
+  exit.setAttribute('aria-label',t('Close collection'));
   const headline=el('h2','',profile.heading);
   const caption=el('div','secrets-kicker');
   const grid=el('div','secrets-grid');
   const detail=el('div','secrets-detail');
   detail.setAttribute('aria-live','polite');
-  const share=button('secrets-share','Share your progress',async()=>{
+  const share=button('secrets-share',t('Share your progress'),async()=>{
     const {shareScore}=await import('./secret-share.js');
     shareScore(section,profile,progress.count,challenge(profile,progress.count,location.href));
   });
@@ -75,19 +76,19 @@ export function createCollection(profile,hud) {
   }
   function fill() {
     grid.replaceChildren();
-    caption.textContent=score()+'   ·   Discovered';
+    caption.textContent=score()+'   ·   '+t('Discovered');
     items.forEach((item,i)=>{
       const known=progress.has(item.id);
       const cell=button('secrets-cell','',()=>choose(i));
       cell.disabled=!known;
-      cell.setAttribute('aria-label',known?item.title:'Undiscovered');
+      cell.setAttribute('aria-label',known?item.title:t('Undiscovered'));
       cell.append(icon(known?item.icon:egg));
       grid.append(cell);
     });
     const complete=progress.count===items.length;
-    detail.replaceChildren(el('strong','',complete?profile.award:progress.count?'Choose a discovery':'Look a little closer'),
-      el('p','',complete?profile.finish:progress.count?'Every find has a story.':'Tap something that seems just a little out of place.'));
-    note.textContent=progress.saved?'Saved in this browser only':'Storage unavailable · This visit only';
+    detail.replaceChildren(el('strong','',complete?profile.award:progress.count?t('Choose a discovery'):t('Look a little closer')),
+      el('p','',complete?profile.finish:progress.count?t('Every find has a story.'):t('Tap something that seems just a little out of place.')));
+    note.textContent=progress.saved?t('Saved in this browser only'):t('Storage unavailable · This visit only');
   }
   function open() {
     if (!dialog.isConnected) document.body.append(dialog);
@@ -104,12 +105,12 @@ export function createCollection(profile,hud) {
       notice.hidden=false;
     };
     clearTimeout(timeout);
-    announce(item.title,progress.line(item),first?'✦  Secret found  ✦':'✦  Rediscovered  ✦');
+    announce(item.title,progress.line(item),first?'✦  '+t('Secret found')+'  ✦':'✦  '+t('Rediscovered')+'  ✦');
     const hide=()=>{notice.hidden=true;notice.replaceChildren();};
     timeout=setTimeout(()=>{
       if (!awardDue) return hide();
       awardDue=false;
-      announce(profile.award,profile.finish,'✦  Collection complete  ✦');
+      announce(profile.award,profile.finish,'✦  '+t('Collection complete')+'  ✦');
       timeout=setTimeout(hide,4800);
     },first?4000:2700);
   }

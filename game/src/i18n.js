@@ -19,6 +19,7 @@ function initial() {
 }
 
 let active = initial();
+let translated = null;   // the German texts themselves: a label some module already translated passes t() again unchanged
 const warn = typeof location !== 'undefined' && new URLSearchParams(location.search).get('i18n') === 'warn';
 const missing = globalThis.__i18nMissing ??= new Set();
 
@@ -32,7 +33,8 @@ export function t(source, params) {
   if (active !== 'en') {
     const hit = CATALOGS[active]?.[source];
     if (hit === undefined) {
-      if (!missing.has(source)) { missing.add(source); if (warn) console.warn('[i18n] no ' + active + ' text for:', source); }
+      translated ??= new Set(Object.values(CATALOGS[active]).filter(v => typeof v === 'string'));
+      if (!translated.has(source) && !missing.has(source)) { missing.add(source); if (warn) console.warn('[i18n] no ' + active + ' text for:', source); }
     } else text = typeof hit === 'function' ? hit(params ?? {}) : hit;
   }
   return params && typeof text === 'string' ? text.replace(/\{(\w+)\}/g, (whole, key) => (key in params ? String(params[key]) : whole)) : text;

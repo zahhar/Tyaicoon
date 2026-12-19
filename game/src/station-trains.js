@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {stationLive} from './station-live.js';
 import {t, locale} from './i18n.js';
 import {buildTrain} from './train-body.js';
+import {deckAt, railBridges} from './rail-bridge.js';
 
 const BRAKE = 0.55, ACCEL = 0.45, CRUISE = 16;  // m/s², m/s: an estimated station approach, not measured running
 const ESTIMATED_END_S = 180, ESTIMATED_START_S = 300;  // standing time of a train the feed does not link
@@ -146,6 +147,14 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
   }
 
   // The group sits at the middle of its visible cars, so its click tag and picking anchor on the train itself.
+  // On a railway bridge the train rides the deck, not the cutting under it (rail-bridge.js); the bridges of the loaded tiles are
+  // listed again every few seconds.
+  let bridges = [], bridgesAt = -Infinity;
+  const groundY = (x, z) => {
+    const now = performance.now();
+    if (now - bridgesAt > 3000) { bridges = railBridges(model.features('geography'), model.project, model.elevation); bridgesAt = now; }
+    return deckAt(bridges, x, z) ?? model.elevation(x, z);
+  };
   const spot = new THREE.Vector3();
   function place(call, group, centre) {
     const sample = paths[call.path];
@@ -160,7 +169,7 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
       car.visible = !sample.hidden(middle);
       if (!car.visible) continue;
       const {x, z, yaw} = sample.at(middle);
-      car.userData.at = {x, y: model.elevation(x, z) + BODY_LIFT_M + height / 2, z};
+      car.userData.at = {x, y: groundY(x, z) + BODY_LIFT_M + height / 2, z};
       car.rotation.set(0, yaw, 0);
       shown.push(car);
     }

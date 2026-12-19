@@ -12,6 +12,7 @@ import { fabricLayers } from './fabric-materials.js';
 import { landmarkGeometry, createLandmarkBatches } from './architecture.js';
 import { geometryFor as buildV1 } from './tile-build.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import {deckTriangles, railBridges} from './rail-bridge.js';
 
 // docs/MUNICIPAL.md. computeTile is the compute part of every generator: plain data in, geometry as
 // typed arrays out, no materials, canvases or document access, so it runs in tile-worker.js. The make part
@@ -547,6 +548,9 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
     // approaches, and vehicles on the ground under it.
     bridge: { color: surface.bridge, width: 6, offset: 0.62 },
     tunnel: { color: '#141719', width: 1, offset: 0 },
+    // The slab and parapets of a railway bridge (rail-bridge.js); the track is drawn on it as a rail.
+    railDeck: { color: '#a9aba6', width: 1, offset: 0 },
+    railGirder: { color: '#585d62', width: 1, offset: 0 },
   };
   // Created eagerly before the ground, as geometryFor always did (see tile-build.js geographyMaterial).
   for (const [kind, {color}] of Object.entries(landStyles)) out.param('geo:' + kind, {color});
@@ -679,6 +683,8 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
     return {f, points, x0: Math.min(...points.map(q => q[0])), x1: Math.max(...points.map(q => q[0])),
       z0: Math.min(...points.map(q => q[1])), z1: Math.max(...points.map(q => q[1]))};
   });
+  const railBridgeById = new Map(railBridges(geography, project, elevation).flatMap(bridge => bridge.ids.map(id => [id, bridge])));
+  const railDecksDrawn = new Set();
   function withClearance(points, profile) {
     if (points.length < 2) return profile;
     const lengths = [0];
@@ -1117,7 +1123,14 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
           }
           continue;
         }
-        const surfaceY = kind === 'bridge' ? roadDecks.get(feature.id) ?? bridgeElevation(projected) : elevation;
+        const railBridge = kind === 'rail' ? railBridgeById.get(feature.id) : null;
+        if (railBridge && !railDecksDrawn.has(railBridge)) {
+          railDecksDrawn.add(railBridge);
+          const {deck, girder} = deckTriangles(railBridge, elevation);
+          positionsByKind.railDeck.push(...deck);
+          positionsByKind.railGirder.push(...girder);
+        }
+        const surfaceY = kind === 'bridge' ? roadDecks.get(feature.id) ?? bridgeElevation(projected) : railBridge ? () => railBridge.level : elevation;
         const lengths = [0];
         for (let index = 1; index < projected.length; index++) {
           const previous = projected[index - 1];

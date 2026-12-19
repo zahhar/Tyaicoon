@@ -480,6 +480,7 @@ def build_vectors(context):
                     {"LineString"},
                     gauge_mm=int(gauge) if gauge.isdigit() else None,
                     gauge_source="OSM gauge tag" if gauge.isdigit() else None,
+                    **({"bridge": True} if tags.get("bridge") not in {None, "no"} else {}),
                     **_placement(tags),
                 )
         if tags.get("public_transport") == "platform" or highway == "platform":

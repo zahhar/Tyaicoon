@@ -539,10 +539,10 @@ class _House:
             ring = [plane_at(s - w / 2 - 0.2, y1, -0.05), plane_at(fa - 0.1, y1, proj + 0.2), plane_at(fb + 0.1, y1, proj + 0.2), plane_at(s + w / 2 + 0.2, y1, -0.05)]
             for a, b in zip(ring, ring[1:]):
                 self.surfaces.face(roof, self._up([a, b, apex]))
-            win = o.get("windows")
-            if win:
+            wins = o.get("windows") or []
+            for win in [wins] if isinstance(wins, dict) else wins:
                 ww, hh = float(win["width_m"]), float(win["height_m"])
-                for k, sv in enumerate(win.get("axes_m", [s])):
+                for sv in win.get("axes_m", [s]):
                     self.window(face, float(sv), y0 + float(win.get("sill_m", 0.5)), ww, hh, float(win.get("frame_m", 0.12)),
                                 win.get("frame", color), win.get("glass", "#44545e"), win, base=proj)
             if o.get("cartouche_color"):

@@ -786,6 +786,7 @@ from .landmark_measured import measured_massing  # noqa: E402  (generic, declare
 from .landmark_retail import retail_store  # noqa: E402  (generic, declares its own massing)
 from .landmark_church import gothic_church  # noqa: E402
 from .landmark_sections import sectioned_hall  # noqa: E402
+from .landmark_tower import gate_tower  # noqa: E402
 
 GENERIC = {
     "gabled_hall": hall_recipe,
@@ -798,6 +799,7 @@ GENERIC = {
     "retail_store": retail_store,
     "sectioned_hall": sectioned_hall,
     "gothic_church": gothic_church,
+    "gate_tower": gate_tower,
 }
 
 

@@ -1,6 +1,6 @@
 // Dated trains at one station (harness/rail_service.py): consists on the mapped tracks, braking into and
 // accelerating out of the platform track the timetable publishes, standing between, a click record per train and a
-// departure board drawn from the same calls. Positions come from the published timetable, not from live locations;
+// station board (station-board.js) fed by the same calls. Positions come from the published timetable, not from live locations;
 // an optional live feed (station-live.js) adds the delays it reports.
 import * as THREE from 'three';
 import {stationLive} from './station-live.js';
@@ -220,104 +220,23 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
         trains.delete(trip);
       }
     }
-    for (const b of boards) b.update(time, delayMap);
     const key = [...active].join() + Math.round(time);
     const changed = key !== lastKey;
     lastKey = key;
     return changed;
   }
 
-  const boards = (service.boards ?? []).map(spec => stationBoard(service, spec, calls, model, scene, live));
-  const board = boards[0] ?? null;
-  return {tick, calls, service, board, boards, stats: () => ({calls: calls.length, drawn: drawn.length, active: trains.size})};
-}
-
-// An SBB-style board: white type on dark blue, time, line, destination, Gleis and the reported delay.
-const BOARD_BLUE = '#2d327d', BOARD_TEXT = '#ffffff', BOARD_LATE = '#ffde15';
-
-// Draws one board face (an SBB-style table) on a canvas: the same code for every board and for checks.
-export function drawBoardFace(canvas, {title, kind, rows, time, footer}) {
-  const g = canvas.getContext('2d');
-  g.fillStyle = BOARD_BLUE; g.fillRect(0, 0, canvas.width, canvas.height);
-  g.fillStyle = BOARD_TEXT; g.textBaseline = 'middle';
-  g.font = 'bold 44px system-ui, sans-serif';
-  g.fillText(title, 28, 40);
-  g.textAlign = 'right'; g.fillText(formatClock(time), canvas.width - 28, 40); g.textAlign = 'left';
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(28, 72, canvas.width - 56, 2);
-  g.font = '24px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)';
-  g.fillText('Zeit', 28, 96); g.fillText('Linie', 140, 96); g.fillText(kind === 'arrival' ? 'Von' : 'Nach', 300, 96);
-  g.textAlign = 'right'; g.fillText('Gleis', canvas.width - 28, 96); g.textAlign = 'left';
-  rows.forEach((r, i) => {
-    const y = 140 + i * 48;
-    g.font = 'bold 34px system-ui, sans-serif'; g.fillStyle = BOARD_TEXT;
-    g.fillText(formatClock(r.time), 28, y);
-    const label = r.call.line || r.call.category;
-    g.font = 'bold 26px system-ui, sans-serif';
-    const w = g.measureText(label).width + 20;
-    g.fillStyle = BOARD_TEXT; g.fillRect(140, y - 18, w, 36);
-    g.fillStyle = BOARD_BLUE; g.fillText(label, 150, y + 1);
-    g.font = '32px system-ui, sans-serif'; g.fillStyle = BOARD_TEXT;
-    let place = r.place;
-    while (g.measureText(place).width > 520 && place.length > 4) place = place.slice(0, -2) + '…';
-    g.fillText(place, 300, y);
-    if (r.canceled) {
-      g.fillStyle = BOARD_LATE; g.font = 'bold 26px system-ui, sans-serif';
-      g.fillText('Ausfall', 800, y);
-    } else if (r.delay >= 60) {
-      g.fillStyle = BOARD_LATE; g.font = 'bold 28px system-ui, sans-serif';
-      g.fillText('+' + Math.round(r.delay / 60) + "'", 840, y);
-    }
-    g.fillStyle = BOARD_TEXT; g.font = 'bold 34px system-ui, sans-serif'; g.textAlign = 'right';
-    g.fillText(r.track, canvas.width - 28, y); g.textAlign = 'left';
-  });
-  g.font = '20px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.6)'; g.textBaseline = 'alphabetic';
-  g.fillText(footer, 28, canvas.height - 18);
-  g.textBaseline = 'middle';
-}
-
-export function stationBoard(service, spec, calls, model, scene, live) {
-  const kind = spec.kind === 'arrival' ? 'arrival' : 'departure';
-  const title = kind === 'arrival' ? 'Ankunft' : 'Abfahrt';
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024; canvas.height = 576;
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  const width = spec.width_m ?? 4.8, height = width * canvas.height / canvas.width;
-  const face = new THREE.MeshBasicMaterial({map: texture, toneMapped: false});
-  const back = new THREE.MeshStandardMaterial({color: '#3c4044', roughness: .6});
-  const root = new THREE.Group();
-  root.name = (kind === 'arrival' ? 'Arrival' : 'Departure') + ' board ' + service.station;
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(width + .16, height + .16, .18), [back, back, back, back, face, back]);
-  panel.position.y = (spec.height_m ?? 2.6) + height / 2;
-  const post = new THREE.Mesh(new THREE.BoxGeometry(.22, spec.height_m ?? 2.6, .22), back);
-  post.position.y = (spec.height_m ?? 2.6) / 2;
-  root.add(panel, post);
-  const [x, z] = model.project(spec.at);
-  root.position.set(x, model.elevation(x, z), z);
-  // Facing is a compass bearing: the board's front looks along it (+Z is south at no rotation).
-  root.rotation.y = Math.PI - (spec.facing_deg ?? 180) * Math.PI / 180;
-  let rows = [], drawnMinute = null, drawnLive = null;
-  root.userData.inspectMoving = () => ({read: () => ({id: 'board-' + service.station, properties: {
-    kind: kind + ' board', name: title + ' · ' + service.station,
-    inspectionRows: Object.fromEntries(rows.map(r => [formatClock(r.time) + ' ' + (r.call.line || r.call.category),
-      r.place + ' · Gleis ' + r.track + (r.canceled ? ' · Ausfall' : r.delay >= 60 ? ' · +' + Math.round(r.delay / 60) + "'" : '')]).concat([
-      ['Evidence', 'Published GTFS timetable for ' + service.date + (live?.active() ? ' · delays from ' + live.source : ' · no live delays')]]))}})});
-  scene.add(root);
-
-  function draw(time) {
-    drawBoardFace(canvas, {title, kind, rows, time,
-      footer: live?.active() ? 'Echtzeit · ' + live.source + (live.feedTime() ? ' · Stand ' + new Date(live.feedTime()).toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit', timeZone: service.timeZone ?? 'Europe/Zurich'}) : '')
-        : 'Fahrplan ' + service.date + ' · keine Echtzeitdaten'});
-    texture.needsUpdate = true;
-  }
-
-  return {root, rows: () => rows, update(time, delays) {
-    const minute = Math.floor(time / 60), version = live ? live.version() + (live.active() ? 'a' : 'i') : null;
-    if (minute === drawnMinute && version === drawnLive) return false;
-    drawnMinute = minute; drawnLive = version;
-    rows = boardRows(calls, time, kind, spec.rows ?? 9, delays);
-    draw(time);
-    return true;
-  }};
+  // What the station board (station-board.js) shows: the next calls of a kind, the reported changes and where they come from.
+  const clockText = ms => new Date(ms).toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit', timeZone: service.timeZone ?? 'Europe/Zurich'});
+  return {
+    tick, calls, service,
+    title: service.title ?? service.station,
+    buildings: new Set(service.buildings ?? []),
+    rows: (kind, time, limit = 9) => boardRows(calls, time, kind, limit, delays()),
+    footer: () => live?.active()
+      ? 'Echtzeit · ' + live.source + (live.feedTime() ? ' · Stand ' + clockText(live.feedTime()) : '')
+      : 'Fahrplan ' + service.date + ' · keine Echtzeitdaten',
+    version: () => (live ? live.version() + (live.active() ? 'a' : 'i') : 'x'),
+    stats: () => ({calls: calls.length, drawn: drawn.length, active: trains.size}),
+  };
 }

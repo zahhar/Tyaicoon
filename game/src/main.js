@@ -3,6 +3,7 @@ import {loadTrafficState} from './traffic-sim.js';
 import {streetTraffic} from './road-traffic.js';
 import {streetTransit} from './transit-street.js';
 import {stationTrains} from './station-trains.js';
+import {createStationBoard} from './station-board.js';
 import {prefetchService} from './transit-service.js';
 import {installFleet} from './fleet-demo.js';
 import {buildStreetLighting} from './street-lighting.js';
@@ -1194,7 +1195,7 @@ async function loadViewer(data, baseUrl) {
     controls, camera, reducedMotion, button:element('ride-button'),
     getTransit:()=>scheduled, onStart:()=>detailsView?.close()
   }) : null;
-  let traffic = null, operatingTraffic = null, farTraffic = null, lastFarFrame = 0, station = null;
+  let traffic = null, operatingTraffic = null, farTraffic = null, lastFarFrame = 0, station = null, stationBoard = null;
   let discarded = false, fleetPending = Boolean(deferFleet), awaitingBus = Boolean(clock && hasService);
   // Safari can reuse WebContent on reload. Retire this view's workers and GPU resources before
   // the next view starts. Neither a background tab nor a cached page is leaving permanently.
@@ -1346,6 +1347,7 @@ async function loadViewer(data, baseUrl) {
       const t1=roadCost?performance.now():0;
       const drew=traffic?.(time,moved);
       if(station?.tick())moved=true;
+      stationBoard?.update(clock.seconds());
       if(roadCost){roadCost.transitMs+=t1-t0;roadCost.trafficMs+=performance.now()-t1;roadCost.ticks++;}
       if(drew || moved)render();
     }
@@ -1717,6 +1719,7 @@ async function loadViewer(data, baseUrl) {
     tinted = [];
     readMoving = null;
     selectedFeature = streetFeature ?? entry?.feature ?? mesh?.userData.feature ?? null;
+    stationBoard?.sync(selectedFeature?.id);   // the station building opens the departure board, anything else closes it
     selectedTile = streaming.manager.ownerOf(selectedFeature);
     streaming.manager.releaseInspectionLeaf(selectedTile?.key);
     // Landmarks are batched (architecture.js): the selected one (all its material batches), or every shell
@@ -2641,6 +2644,7 @@ async function loadViewer(data, baseUrl) {
       console.warn('Station timetable unavailable:', error);
       return null;
     });
+    if (station) stationBoard = createStationBoard({station, clock, onClose: () => selectMesh(null)});
     render();
   }
   fleetPending = false;
@@ -2826,7 +2830,7 @@ async function loadViewer(data, baseUrl) {
   };
 
   if (perfFlags.enabled) window.__viewer.debug = {camera, controls, streaming, render, renderer, THREE, scene, cascades,
-    station: () => station ? {...station.stats(), boards: station.boards.map(b => b.rows().map(r => [r.time, r.call.line, r.place, r.track, r.delay, r.canceled]))} : null,
+    station: () => station ? {...station.stats(), board: station.rows('departure', clock.seconds()).map(r => [r.time, r.call.line, r.place, r.track, r.delay, r.canceled]), boardOpen: stationBoard?.open() ?? false} : null,
     farTraffic: () => farTraffic?.stats() ?? null, massing:()=>massing,intro:()=>introRun?.stats()??null, traffic:{simulation:operatingTraffic,snapshot:()=>traffic?.snapshot()??[],cost:()=>({...roadCost}),recordDrawn:on=>traffic?.recordDrawn?.(on),drawn:()=>traffic?.drawn?.()??[],busFootprints:()=>scheduled?.footprints()??[],transitStats:()=>scheduled?.stats?.(),transitState:id=>scheduled?.stateOf?.(id),transitTrips:()=>scheduled?.trips?.()??[],seconds:()=>clock?.seconds(),
     // Draw distance from the camera per kind (check-vehicle-continuity.mjs measures pops inside it).
     drawDistance:kind=>kind==='car' ? traffic?.drawDistance?.() ?? profile.vehicleDrawMetres : Math.min(profile.vehicleDrawMetres,scene.fog?.far ?? Infinity)}};

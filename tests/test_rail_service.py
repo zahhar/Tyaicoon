@@ -61,7 +61,7 @@ class RailService(unittest.TestCase):
                 for name, text in tables.items():
                     z.writestr(f"{name}.txt", text)
             spec = dict(date="2026-12-16", station="S", name="Mitte", url="u", terms="t", live={"url": "x"},
-                        boards=[dict(kind="arrival", at=[0, 0])],
+                        title="Bahnhof Mitte", buildings=["building-osm-way-1"],
                         consists=[dict(match=dict(line="S7"), name="Fictional unit", length_m=60)], platform_rules=list(rules))
             return service(osm, BBOX, spec, feed)
 
@@ -114,10 +114,10 @@ class RailService(unittest.TestCase):
         published = next(c for c in d["calls"] if c["trip"] == "through")
         self.assertNotIn("platform_estimate", published, "a published platform is never overridden")
 
-    def test_consists_boards_and_live_settings_are_carried_to_the_sidecar(self):
+    def test_consists_station_title_and_live_settings_are_carried_to_the_sidecar(self):
         d = self.run_service()
         self.assertEqual(next(c for c in d["calls"] if c["trip"] == "through")["consist"]["name"], "Fictional unit")
-        self.assertEqual(d["boards"], [dict(kind="arrival", at=[0, 0])])
+        self.assertEqual((d["title"], d["buildings"]), ("Bahnhof Mitte", ["building-osm-way-1"]))
         self.assertEqual(d["live"], {"url": "x"})
         self.assertEqual(d["calls"][0]["sequence"], 2)
 

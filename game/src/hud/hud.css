@@ -395,3 +395,39 @@
   margin: 0; max-width: calc(100% - 132px); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .game-view .hud .walk-back[hidden], .game-view .hud .hud-search[data-open="true"] ~ .walk-back { display: none; }
 .game-view .hud :is(.det-flight, .walk-back):is(:hover, :focus-visible) { background: #303b3c; border-color: var(--ui-accent); }
+
+/* The station board (station-board.js): the one panel of the interface, because it stands for the SBB board of a real
+   station: white type on SBB's dark blue. It opens when the station building is selected. */
+.sbb-board { position: fixed; z-index: 40; left: 16px; top: 76px; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 150px);
+  display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; padding: 12px 16px 10px; border-radius: 10px;
+  background: #2d327d; color: #fff; font-family: var(--ui-font, system-ui, sans-serif); font-weight: 500; font-size: 17px; line-height: 1.25;
+  text-shadow: none; -webkit-text-stroke: 0; box-shadow: 0 10px 34px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .12); }
+.sbb-board[hidden] { display: none; }
+.sbb-head { display: flex; align-items: baseline; gap: 12px; }
+.sbb-name { flex: 1; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: .01em; }
+.sbb-clock { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sbb-close { align-self: flex-start; width: 32px; height: 32px; margin: -6px -8px 0 0; border: 0; border-radius: 50%; background: transparent; color: #fff;
+  font-size: 26px; line-height: 1; cursor: pointer; }
+.sbb-close:hover, .sbb-close:focus-visible { background: rgba(255, 255, 255, .16); outline: none; }
+.sbb-tabs { display: flex; gap: 6px; margin: 8px 0 6px; }
+.sbb-tab { padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+.sbb-tab[data-on="true"] { background: #fff; color: #2d327d; border-color: #fff; font-weight: 700; }
+.sbb-cols, .sbb-row { display: grid; grid-template-columns: 3em 3.8em 1fr 2.4em 3.4em; align-items: center; column-gap: 8px; }
+.sbb-cols { padding: 4px 0; border-top: 1px solid rgba(255, 255, 255, .35); font-size: 14px; color: rgba(255, 255, 255, .75); }
+.sbb-cols span:last-child { text-align: right; }
+.sbb-rows { margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.sbb-row { padding: 3px 0; font-size: 19px; }
+.sbb-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sbb-line { justify-self: start; min-width: 2.6em; padding: 0 6px; border-radius: 3px; background: #fff; color: #2d327d; font-size: 16px; font-weight: 700; text-align: center; }
+.sbb-place { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbb-note { font-weight: 700; color: #ffde15; text-align: right; }
+.sbb-row.cancelled .sbb-place { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .6); }
+.sbb-track { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.sbb-empty { padding: 10px 0; color: rgba(255, 255, 255, .75); }
+.sbb-foot { margin: 8px 0 0; font-size: 13px; color: rgba(255, 255, 255, .65); }
+@media (max-width: 620px) {
+  .sbb-board { left: 8px; right: 8px; top: 56px; width: auto; max-height: 52vh; padding: 10px 12px 8px; font-size: 15px; }
+  .sbb-name, .sbb-clock { font-size: 20px; }
+  .sbb-row { font-size: 16px; }
+  .sbb-cols, .sbb-row { grid-template-columns: 2.8em 3.4em 1fr 2.9em 3.2em; column-gap: 6px; }
+}

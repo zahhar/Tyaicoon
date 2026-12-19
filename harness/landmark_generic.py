@@ -217,6 +217,42 @@ def _tier_openings(model, x, z, low, high, radius_flat, sides, turn, yaw, openin
         model.box((cx, level, cz), (width, height, 0.12), openings["color"], yaw=angle)
 
 
+def _courses(model, x, z, low, high, r_low, r_high, sides, turn, courses, where):
+    """Rows of rubble on a round or polygonal tier: every face of the prism gets one stone per row, in a random shade of
+    `colors` and a random row height of `min_m` to `max_m`; the gaps between rows show the tier's own (darker) colour.
+
+    {"colors": ["#b8b09c", ...], "seed"?: 1, "min_m"?: 0.35, "max_m"?: 0.8, "step_m"?: 0.03 (how far the stones stand out)}.
+    """
+    from .landmark_sections import _outward
+    from .landmark_tower import _random
+
+    colors = list(courses.get("colors") or [])
+    if not colors:
+        raise ValueError(f"{where}: courses need a list of colors")
+    draw = _random(courses.get("seed", 1))
+    low_m, high_m = float(courses.get("min_m", 0.35)), float(courses.get("max_m", 0.8))
+    out = float(courses.get("step_m", 0.03))
+    surfaces = _Surfaces()
+    angle = lambda k: 2 * pi * k / sides + turn
+    radius = lambda y: r_low + (r_high - r_low) * (y - low) / ((high - low) or 1) + out
+    y = max(low, 0.0)
+    while y < high - 0.05:
+        height = min(low_m + (high_m - low_m) * draw(), high - y)
+        for k in range(sides):
+            a0, a1 = angle(k), angle(k + 1)
+            r0, r1 = radius(y), radius(y + height)
+            points = [
+                (x + r0 * sin(a0), y + 0.02, z + r0 * cos(a0)),
+                (x + r0 * sin(a1), y + 0.02, z + r0 * cos(a1)),
+                (x + r1 * sin(a1), y + height - 0.02, z + r1 * cos(a1)),
+                (x + r1 * sin(a0), y + height - 0.02, z + r1 * cos(a0)),
+            ]
+            mid = (a0 + a1) / 2
+            surfaces.face(colors[int(draw() * len(colors)) % len(colors)], _outward(points, (sin(mid), 0.0, cos(mid))))
+        y += height
+    surfaces.finish(model)
+
+
 def _pitched(surfaces, a, b, c, d, eave_m, top_m, kind, roof_color, end_color):
     """Gable or hip roof over the rectangle a-b-c-d (a→b and d→c run along the ridge)."""
     mid_ad = ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2)
@@ -470,7 +506,8 @@ def tiered_tower(model, frame):
     "finial": {...}?}], plus any tower key at the top level as a default for every tower}.
     A tier: {"plan": "square"|"octagon"|"round", "width_m", "height_m", "color", "top_width_m"?,
     "cornice": {"height_m", "overhang_m", "color"}?, "openings": {"width_m", "height_m", "color", "sill_m"?}?,
-    "inner_width_m"?: a round ring open in the middle, e.g. a drum's rim around a lower platform (cap "flat")}.
+    "inner_width_m"?: a round ring open in the middle, e.g. a drum's rim around a lower platform (cap "flat"),
+    "courses": {"colors": [...], "seed"?, "min_m"?, "max_m"?}?: rows of rubble stones of random shade over the tier}.
     """
     params = frame.get("params") or {}
     where = f"tiered_tower {frame['id']}"
@@ -538,6 +575,9 @@ def _towers(model, frame, params, where):
                 sides=sides,
                 yaw=yaw + turn,
             )
+            if courses := tier.get("courses"):
+                _courses(model, x, z, low, high, _prism_radius(tier["plan"], width), _prism_radius(tier["plan"], top_width),
+                         sides, yaw + turn, courses, tier_where)
             if openings := tier.get("openings"):
                 if tier["plan"] == "round" and not openings.get("count"):
                     raise ValueError(f"{tier_where}: openings on a round plan need a count")
@@ -786,6 +826,7 @@ from .landmark_measured import measured_massing  # noqa: E402  (generic, declare
 from .landmark_retail import retail_store  # noqa: E402  (generic, declares its own massing)
 from .landmark_church import gothic_church  # noqa: E402
 from .landmark_sections import sectioned_hall  # noqa: E402
+from .landmark_house import town_house  # noqa: E402
 from .landmark_tower import gate_tower  # noqa: E402
 
 GENERIC = {
@@ -800,6 +841,7 @@ GENERIC = {
     "sectioned_hall": sectioned_hall,
     "gothic_church": gothic_church,
     "gate_tower": gate_tower,
+    "town_house": town_house,
 }
 
 

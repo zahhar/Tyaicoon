@@ -396,6 +396,7 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
   let evidence;
   if (building) {
     evidence = buildingSummary(properties,row,sourceNode,architecture);
+    if (properties.wikipedia?.url) row('Wikipedia', sourceNode({name: properties.wikipedia.title, url: properties.wikipedia.url}));
     summary = document.createElement('dl');
     summary.append(...fields.children);
   }

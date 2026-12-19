@@ -137,6 +137,11 @@ def build_osm_footprints(context, surface=None, *, project=None, lidar_source=No
                     url=record["url"],
                     license="Dimension reference. See the height method for estimates.",
                 )
+            if wiki := record.get("wikipedia"):
+                host = wiki.get("url", "").split("/")[2] if wiki.get("url", "").startswith("https://") else ""
+                if not wiki.get("title") or not host.endswith(".wikipedia.org"):
+                    raise ValueError(f"{target}: wikipedia needs a title and an https://<lang>.wikipedia.org/ URL")
+                props["wikipedia"] = dict(title=wiki["title"], url=wiki["url"])
             if (
                 "top_height_m" in record
             ):  # the highest point (cross, finial) when height_m is the body's roof top

@@ -31,9 +31,10 @@ from math import atan2, cos, hypot, pi, radians, sin
 
 from shapely import constrained_delaunay_triangles
 from shapely.geometry import Polygon
+from shapely.geometry.polygon import orient
 
 from .landmark_church import SINK_M, _Frame, _Plane
-from .landmark_next import _Surfaces
+from .landmark_next import _sides, _Surfaces
 from .landmark_sections import FACE_STEP_M, _arch, _dial, _outward, _rect
 from .landmark_tower import _random, _require
 
@@ -54,6 +55,33 @@ def baroque_profile(length, spec):
     return half + [(length - s, h) for s, h in reversed(half[:-1])]
 
 
+def stepped_profile(length, spec):
+    """A crow-step gable outline as (s, height above the eave) points: `steps` steps up each side to `peak_h_m`, from `foot_h_m`."""
+    steps, peak, foot = int(spec["steps"]), float(spec["peak_h_m"]), float(spec.get("foot_h_m", 0.0))
+    dh, w = (peak - foot) / steps, length / 2 / steps
+    half = []
+    for i in range(steps):
+        half += [(i * w, foot + i * dh), (i * w, foot + (i + 1) * dh)]
+    half.append((length / 2, peak))
+    return half + [(length - x, h) for x, h in reversed(half[:-1])]
+
+
+class _EdgePlane:
+    """A wall along one edge of the mapped footprint, with the interface of `_Plane`: `s` runs to the viewer's right."""
+
+    def __init__(self, side):
+        self.side, self.length = side, side.length
+        self.normal = (side.nx, 0.0, side.nz)
+        self.flip = 1
+
+    def at(self, s, y, step=0.0):
+        x, z = self.side.at(1 - s / self.length, step)
+        return [x, y, z]
+
+    def face(self, surfaces, color, outline, step=FACE_STEP_M):
+        surfaces.face(color, _outward([self.at(s, y, step) for s, y in outline], self.normal))
+
+
 class _House:
     def __init__(self, model, frame, params):
         self.model, self.params = model, params
@@ -65,28 +93,34 @@ class _House:
             self.frame.yaw = -atan2(self.frame.az, self.frame.ax)
         self.surfaces = _Surfaces()
         self.random = _random(params.get("seed", 5))
-        self.wu = float(_require(params, "width_u_m", "house"))
-        self.wv = float(_require(params, "width_v_m", "house"))
         self.eave = float(_require(params, "eave_m", "house"))
-        self.cu, self.cv = (float(x) for x in params.get("centre_m", [0, 0]))
         self.wall = params.get("wall", "#e3cd93")
         self.trim = params.get("trim", "#a9a8a0")
-        hu, hv, cu, cv = self.wu / 2, self.wv / 2, self.cu, self.cv
-        self.planes = {
-            "v-": _Plane(self.frame, (cu - hu, cv - hv), (cu + hu, cv - hv), (0, -1)),
-            "u+": _Plane(self.frame, (cu + hu, cv - hv), (cu + hu, cv + hv), (1, 0)),
-            "v+": _Plane(self.frame, (cu + hu, cv + hv), (cu - hu, cv + hv), (0, 1)),
-            "u-": _Plane(self.frame, (cu - hu, cv + hv), (cu - hu, cv - hv), (-1, 0)),
-        }
+        self.footprint = bool(params.get("footprint"))
+        if self.footprint:
+            self.ring = frame["ring"]
+            self.planes = {f"e{i}": _EdgePlane(side) for i, side in enumerate(_sides(self.ring))}
+            self.wu = self.wv = self.cu = self.cv = 0.0
+        else:
+            self.wu = float(_require(params, "width_u_m", "house"))
+            self.wv = float(_require(params, "width_v_m", "house"))
+            self.cu, self.cv = (float(x) for x in params.get("centre_m", [0, 0]))
+            hu, hv, cu, cv = self.wu / 2, self.wv / 2, self.cu, self.cv
+            self.planes = {
+                "v-": _Plane(self.frame, (cu - hu, cv - hv), (cu + hu, cv - hv), (0, -1)),
+                "u+": _Plane(self.frame, (cu + hu, cv - hv), (cu + hu, cv + hv), (1, 0)),
+                "v+": _Plane(self.frame, (cu + hu, cv + hv), (cu - hu, cv + hv), (0, 1)),
+                "u-": _Plane(self.frame, (cu - hu, cv + hv), (cu - hu, cv - hv), (-1, 0)),
+            }
         roof = params.get("roof", {"kind": "flat"})
         self.roof_spec = roof
-        self.kind = roof.get("kind", "gable")
-        if self.kind not in ROOF_KINDS:
-            raise ValueError(f"house roof kind must be one of {sorted(ROOF_KINDS)}, got {self.kind!r}")
+        self.kind = roof.get("kind", "hip" if self.footprint else "gable")
+        if self.kind not in ROOF_KINDS or self.footprint and self.kind == "gable":
+            raise ValueError(f"house roof kind must be one of {sorted(ROOF_KINDS - ({'gable'} if self.footprint else set()))}, got {self.kind!r}")
         self.ridge_axis = roof.get("ridge_axis", "u")
         if self.ridge_axis not in ("u", "v"):
             raise ValueError("house roof ridge_axis must be 'u' or 'v'")
-        self.rise = float(roof.get("rise_m", 0)) if self.kind != "flat" else 0.0
+        self.rise = float(roof.get("rise_m", roof.get("max_rise_m", 0))) if self.kind != "flat" else 0.0
         self.ends = [f for f in FACES if f[0] == self.ridge_axis] if self.kind == "gable" else []
 
     # --- helpers -------------------------------------------------------------------------------------------------------
@@ -102,7 +136,7 @@ class _House:
         self.planes[face].face(self.surfaces, color, outline, step)
 
     def faces_of(self, spec):
-        faces = spec.get("faces") or list(FACES)
+        faces = spec.get("faces") or list(self.planes)
         for f in faces:
             if f not in self.planes:
                 raise ValueError(f"unknown face {f!r}")
@@ -125,6 +159,8 @@ class _House:
                 prof = [(float(s), float(h)) for s, h in spec["profile"]]
             elif spec.get("baroque"):
                 prof = baroque_profile(length, spec["baroque"])
+            elif spec.get("stepped"):
+                prof = stepped_profile(length, spec["stepped"])
             else:
                 prof = None
             if prof:
@@ -146,6 +182,9 @@ class _House:
     def model_top_cap(self):
         """A flat lid at the eave so that a flat roof, or the gap under a hipped one, is closed."""
         if self.kind != "flat":
+            return
+        if self.footprint:
+            self.surfaces.roof(list(orient(Polygon(self.ring).buffer(0), sign=-1).exterior.coords), self.eave, self.roof_spec.get("color", "#6f6b63"))
             return
         hu, hv, cu, cv = self.wu / 2, self.wv / 2, self.cu, self.cv
         roof = self.roof_spec.get("color", "#6f6b63")
@@ -209,15 +248,24 @@ class _House:
 
     def windows(self):
         for spec in self.params.get("windows", []):
-            face = spec["face"]
-            if face not in self.planes:
-                raise ValueError(f"unknown face {face!r}")
+            faces = spec["face"] if isinstance(spec["face"], list) else [spec["face"]]
             w, h, sill = float(spec["width_m"]), float(spec["height_m"]), float(spec["sill_m"])
             frame_spec = spec.get("frame") or {}
             fw = float(frame_spec.get("width_m", 0.2))
             glass = spec.get("glass", "#2c3338")
-            for s in spec["axes_m"]:
-                self.window(face, float(s), sill, w, h, fw, frame_spec.get("color", self.trim), glass, spec)
+            for face in faces:
+                if face not in self.planes:
+                    raise ValueError(f"unknown face {face!r}")
+                if "axes_m" in spec:
+                    axes = spec["axes_m"]
+                else:
+                    bay, margin = float(spec["bay_m"]), float(spec.get("margin_m", 1.2))
+                    length = self.planes[face].length
+                    count = int((length - 2 * margin) // bay) + 1 if length > 2 * margin + w else 0
+                    start = (length - (count - 1) * bay) / 2 if count else 0
+                    axes = [start + k * bay for k in range(count)]
+                for s in axes:
+                    self.window(face, float(s), sill, w, h, fw, frame_spec.get("color", self.trim), glass, spec)
 
     def window(self, face, s, sill, w, h, fw, frame, glass, spec, base=0.0):
         arch = spec.get("arch", False)
@@ -230,8 +278,23 @@ class _House:
         else:
             self.decal(face, frame, _rect(s, w / 2 + fw, sill - fw, sill + h + fw), 0.04 + base)
             self.decal(face, glass, _rect(s, w / 2, sill, sill + h), 0.07 + base)
+        lights = int(spec.get("lights", 1))
+        if lights > 1:
+            mw = float(spec.get("mullion_m", 0.14))
+            for k in range(1, lights):
+                x = s - w / 2 + w * k / lights
+                self.decal(face, frame, _rect(x, mw / 2, sill, sill + h), 0.085 + base)
         bars = spec.get("bars")
-        if bars:
+        if bars and lights > 1:
+            color, rows = bars.get("color", "#f0eee6"), int(bars.get("rows", 2))
+            bw = float(bars.get("width_m", 0.04))
+            for k in range(lights):
+                x = s - w / 2 + w * (k + 0.5) / lights
+                self.decal(face, color, _rect(x, bw / 2, sill, sill + h), 0.095 + base)
+                for r in range(1, rows):
+                    y = sill + h * r / rows
+                    self.decal(face, color, _rect(x, w / lights / 2, y - bw / 2, y + bw / 2), 0.095 + base)
+        elif bars:
             color, rows = bars.get("color", "#f0eee6"), int(bars.get("rows", 2))
             bw = float(bars.get("width_m", 0.05))
             self.decal(face, color, _rect(s, bw / 2, sill, sill + h - (w / 2 if arch else 0)), 0.09 + base)
@@ -249,10 +312,34 @@ class _House:
             for side in (-1, 1):
                 self.decal(face, shutters, _rect(s + side * (w / 2 + fw + 0.25), 0.25, sill - fw, sill + h + fw), 0.05 + base)
 
+    def rustication(self):
+        """Courses of dressed stone blocks over the foot of a wall: `height_m`, `colors`, `course_m`, `block_m`, `gap_m`."""
+        specs = self.params.get("rustication") or []
+        for r in [specs] if isinstance(specs, dict) else specs:
+            colors, height = list(r["colors"]), float(r["height_m"])
+            course, block, gap = float(r.get("course_m", 0.55)), float(r.get("block_m", 1.2)), float(r.get("gap_m", 0.04))
+            draw = _random(r.get("seed", 3))
+            for face in self.faces_of(r):
+                length = self.planes[face].length
+                y = 0.0
+                while y < height - 0.05:
+                    h = min(course * (0.85 + 0.3 * draw()), height - y)
+                    s0 = 0.0
+                    while s0 < length - 0.05:
+                        w = min(block * (0.7 + 0.6 * draw()), length - s0)
+                        self.decal(face, colors[int(draw() * len(colors)) % len(colors)],
+                                   [(s0 + gap, y + gap), (s0 + w - gap, y + gap), (s0 + w - gap, y + h - gap), (s0 + gap, y + h - gap)], 0.03)
+                        s0 += w
+                    y += h
+
     def door(self):
-        d = self.params.get("door")
-        if not d:
+        doors = self.params.get("door")
+        if not doors:
             return
+        for d in [doors] if isinstance(doors, dict) else doors:
+            self.one_door(d)
+
+    def one_door(self, d):
         face = d["face"]
         s, w, h = float(d["s_m"]), float(d["width_m"]), float(d["height_m"])
         if d.get("arch", True):
@@ -283,13 +370,15 @@ class _House:
                 if y0 <= self.eave + 1e-6 and y1 <= self.eave + 1e-6:
                     continue
                 self.decal(face, trim, [(s0, y0 - trim_m), (s1, y1 - trim_m), (s1, y1), (s0, y0)], 0.05)
-        if thick and (spec.get("baroque") or spec.get("profile")):
+        if thick and (spec.get("baroque") or spec.get("profile") or spec.get("stepped")):
             back = [plane.at(s, y, -thick) for s, y in outline]
             front = [plane.at(s, y, 0.0) for s, y in outline]
             ds = self.frame.xz(*plane.d)
             for (a0, a1), (b0, b1) in zip(zip(front, front[1:]), zip(back, back[1:])):
                 dy = a1[1] - a0[1]
-                dh = hypot(a1[0] - a0[0], a1[2] - a0[2]) or 1.0
+                dh = hypot(a1[0] - a0[0], a1[2] - a0[2])
+                if dh < 1e-6:
+                    continue
                 self.surfaces.face(trim, _outward([a0, a1, b1, b0], (-ds[0] * dy, dh, -ds[1] * dy)))
         for w in spec.get("windows", []):
             self.window(face, float(w["s_m"]), self.eave + float(w["y_m"]), float(w["width_m"]), float(w["height_m"]), float(w.get("frame_m", 0.18)),
@@ -348,6 +437,14 @@ class _House:
     def roof(self):
         if self.kind == "flat":
             return
+        if self.footprint:
+            from .landmark_heritage import _roof
+
+            r = dict(self.roof_spec)
+            r.setdefault("max_rise_m", self.rise or 6.0)
+            r.setdefault("color", "#6c4f44")
+            _roof(self.surfaces, Polygon(self.ring).buffer(0), self.eave, r)
+            return
         r = self.roof_spec
         color, alt = r.get("color", "#6c4f44"), r.get("alt", r.get("color", "#6c4f44"))
         course = float(r.get("course_m", 0.5))
@@ -381,6 +478,80 @@ class _House:
             p, q = corners[i], corners[(i + 1) % 4]
             rp0, rp1 = near(p), near(q)
             self.strips((p[0], p[1], ey), (q[0], q[1], ey), (rp0[0], rp0[1], ridge_y), (rp1[0], rp1[1], ridge_y), color, alt, course)
+
+    # --- ground floor arcade and oriel ---------------------------------------------------------------------------------
+    def arcade(self):
+        specs = self.params.get("arcade") or []
+        for a in [specs] if isinstance(specs, dict) else specs:
+            face = a["face"]
+            plane = self.planes[face]
+            s0, s1 = float(a.get("from_m", 0)), float(a.get("to_m", plane.length))
+            n, pier, crown = int(a["count"]), float(a.get("pier_m", 1.0)), float(a["height_m"])
+            width = ((s1 - s0) - pier * (n + 1)) / n
+            if width < 0.8:
+                raise ValueError(f"arcade on {face}: {n} openings do not fit between {s0} and {s1}")
+            spring = crown - width / 2
+            stone, ring, glass = a.get("color", self.trim), a.get("arch_color", a.get("color", self.trim)), a.get("opening", "#2a3036")
+            for i in range(n + 1):
+                x0 = s0 + (pier + width) * i
+                self.decal(face, stone, [(x0, -SINK_M * 0.3), (x0 + pier, -SINK_M * 0.3), (x0 + pier, spring), (x0, spring)], 0.05)
+            for i in range(n):
+                c = s0 + pier * (i + 1) + width * (i + 0.5)
+                self.decal(face, ring, _arch(c, width / 2 + float(a.get("ring_m", 0.2)), 0.0, spring), 0.045)
+                self.decal(face, glass, _arch(c, width / 2, float(a.get("sill_m", 0.0)), spring), 0.075)
+                if a.get("bars"):
+                    self.decal(face, a["bars"], _rect(c, 0.03, float(a.get("sill_m", 0.0)), spring), 0.09)
+
+    def _quad_out(self, points, centre, color):
+        """A face whose front looks away from `centre`."""
+        mx = sum(p[0] for p in points) / len(points) - centre[0]
+        mz = sum(p[2] for p in points) / len(points) - centre[2]
+        self.surfaces.face(color, _outward(points, (mx, 0.0, mz)))
+
+    def oriel(self):
+        specs = self.params.get("oriel") or []
+        for o in [specs] if isinstance(specs, dict) else specs:
+            face = o["face"]
+            plane = self.planes[face]
+            s, w = float(o["s_m"]), float(o["width_m"])
+            y0, y1, proj = float(o["from_y_m"]), float(o["to_y_m"]), float(o.get("projection_m", 0.9))
+            taper = float(o.get("taper_m", min(0.5, w * 0.15)))
+            color, base_color = o.get("color", self.trim), o.get("base_color", o.get("color", self.trim))
+            base_h = float(o.get("base_m", 0.9))
+            centre = plane.at(s, (y0 + y1) / 2, proj / 2)
+
+            def tube(low, high, shrink, col):
+                wa, wb = s - w / 2, s + w / 2
+                fa, fb = wa + taper + shrink, wb - taper - shrink
+                f = lambda sv, y, k: plane.at(sv, y, k)  # noqa: E731
+                self._quad_out([f(fa, low, proj), f(fb, low, proj), f(fb, high, proj), f(fa, high, proj)], centre, col)
+                self._quad_out([f(wa, low, 0), f(fa, low, proj), f(fa, high, proj), f(wa, high, 0)], centre, col)
+                self._quad_out([f(fb, low, proj), f(wb, low, 0), f(wb, high, 0), f(fb, high, proj)], centre, col)
+                return fa, fb
+
+            tube(y0 - base_h, y0, 0.0, base_color)
+            tube(y0, y1, 0.0, color)
+            fa, fb = s - w / 2 + taper, s + w / 2 - taper
+            plane_at = plane.at
+            rise = float(o.get("roof_rise_m", 1.4))
+            roof = o.get("roof_color", "#4f6a60")
+            apex = plane_at(s, y1 + rise, proj * 0.55)
+            ring = [plane_at(s - w / 2 - 0.2, y1, -0.05), plane_at(fa - 0.1, y1, proj + 0.2), plane_at(fb + 0.1, y1, proj + 0.2), plane_at(s + w / 2 + 0.2, y1, -0.05)]
+            for a, b in zip(ring, ring[1:]):
+                self.surfaces.face(roof, self._up([a, b, apex]))
+            win = o.get("windows")
+            if win:
+                ww, hh = float(win["width_m"]), float(win["height_m"])
+                for k, sv in enumerate(win.get("axes_m", [s])):
+                    self.window(face, float(sv), y0 + float(win.get("sill_m", 0.5)), ww, hh, float(win.get("frame_m", 0.12)),
+                                win.get("frame", color), win.get("glass", "#44545e"), win, base=proj)
+            if o.get("cartouche_color"):
+                self.decal(face, o["cartouche_color"], _rect(s, w / 2 - taper - 0.3, y0 - base_h * 0.8, y0 - base_h * 0.2), 0.05 + proj)
+
+    def _up(self, points):
+        (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = points[0], points[1], points[2]
+        ny = (z1 - z0) * (x2 - x0) - (x1 - x0) * (z2 - z0)
+        return points if ny >= 0 else points[::-1]
 
     # --- belfry --------------------------------------------------------------------------------------------------------
     def belfry(self):
@@ -429,10 +600,13 @@ class _House:
 
         self.walls()
         self.plinth()
+        self.rustication()
         self.corners()
         self.bands()
         self.cornice()
+        self.arcade()
         self.windows()
+        self.oriel()
         self.door()
         self.gable()
         self.roof()

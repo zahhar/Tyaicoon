@@ -13,7 +13,8 @@ The four faces are named `u+`, `u-`, `v+` and `v-` by the direction they look. N
      "door": {"face": "u-", "s_m": 8.0, "width_m": 1.3, "height_m": 2.3},
      "panel": {"face": "v+", "from_y_m": 22.2, "to_y_m": 26.0, "width_m": 7.9, "color": "#b0604a",
                "clock": {"y_m": 23.8, "dial_m": 3.3}, "frieze": {"height_m": 0.7, "color": "#8a8f8a"}},
-     "roof": {"overhang_m": 1.2, "rise_m": 5.8, "top_half_m": 0.3, "color": "#4f4a44", "lower": {"to_half_m": 2.6, "rise_m": 3.6}},
+     "roof": {"overhang_m": 1.2, "rise_m": 5.8, "top_half_m": 0.3, "color": "#4f4a44", "alt": "#5a544d", "course_m": 0.5,
+              "lower": {"to_half_m": 2.6, "rise_m": 3.6}},
      "lantern": {"height_m": 3.0, "half_m": 0.8, "color": "#2e302f", "cap_m": 2.0, "copper": "#6f9a8c", "spire_m": 2.0},
      "vane": {"height_m": 3.7, "color": "#2b2b2b"}, "apex_offset_m": [0, 0]}
 
@@ -90,6 +91,21 @@ class _Tower:
         x0, y0, z0 = p[0]; x1, y1, z1 = p[1]; x2, y2, z2 = p[2]
         ny = (z1 - z0) * (x2 - x0) - (x1 - x0) * (z2 - z0)
         self.surfaces.face(color, p if (ny >= 0) == up else p[::-1])
+
+    def roof_strips(self, color, pts):
+        """A roof quad (eave edge first, then the upper edge) in rows of two shades when the roof has an `alt` colour."""
+        r = self.params["roof"]
+        alt = r.get("alt")
+        if not alt:
+            self.roof_quad(color, pts)
+            return
+        a0, a1, b1, b0 = pts
+        slope = sum((b0[i] - a0[i]) ** 2 for i in range(3)) ** 0.5
+        n = max(1, round(slope / float(r.get("course_m", 0.5))))
+        lerp = lambda p, q, t: tuple(p[i] + (q[i] - p[i]) * t for i in range(3))  # noqa: E731
+        for i in range(n):
+            t0, t1 = i / n, (i + 1) / n
+            self.roof_quad(alt if i % 2 else color, [lerp(a0, b0, t0), lerp(a1, b1, t0), lerp(a1, b1, t1), lerp(a0, b0, t1)])
 
     def prism(self, ring_uv, low, high, walls, top):
         from shapely.geometry.polygon import orient
@@ -308,7 +324,7 @@ class _Tower:
             b = [(-nxt_u + off_u, -nxt_v + off_v), (nxt_u + off_u, -nxt_v + off_v), (nxt_u + off_u, nxt_v + off_v), (-nxt_u + off_u, nxt_v + off_v)]
             for i in range(4):
                 j = (i + 1) % 4
-                self.roof_quad(color, [(a[i][0], a[i][1], y), (a[j][0], a[j][1], y), (b[j][0], b[j][1], y + rise), (b[i][0], b[i][1], y + rise)])
+                self.roof_strips(color, [(a[i][0], a[i][1], y), (a[j][0], a[j][1], y), (b[j][0], b[j][1], y + rise), (b[i][0], b[i][1], y + rise)])
             cur = (nxt_u, nxt_v, off_u, off_v)
             y += rise
         top_square = [(-cur[0] + cur[2], -cur[1] + cur[3]), (cur[0] + cur[2], -cur[1] + cur[3]), (cur[0] + cur[2], cur[1] + cur[3]), (-cur[0] + cur[2], cur[1] + cur[3])]
@@ -375,7 +391,8 @@ class _Tower:
         from .landmark_generic import _declare_body
 
         self.shaft()
-        self.rubble()
+        if self.params.get("rubble", True):
+            self.rubble()
         self.quoins()
         self.windows()
         self.panel()

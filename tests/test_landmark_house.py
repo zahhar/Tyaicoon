@@ -109,6 +109,67 @@ class TownHouse(unittest.TestCase):
         self.assertAlmostEqual(max(xs) - min(xs), 14, delta=0.2, msg="u points east: the 14 m side runs east-west")
 
 
+class FootprintAndFacadeFeatures(unittest.TestCase):
+    RING = [[-8, -5], [8, -5], [8, 5], [-8, 5], [-8, -5]]
+
+    def footprint(self, **override):
+        p = {"footprint": True, "eave_m": 12, "wall": WALL, "trim": TRIM,
+             "roof": {"kind": "hip", "pitch_deg": 30, "max_rise_m": 3, "color": ROOF}}
+        p.update(override)
+        model = Model()
+        town_house(model, dict(ring=self.RING, id="building-test", height=12, anchors={}, params=p))
+        return model
+
+    def test_every_edge_is_a_named_face_and_walls_follow_the_footprint(self):
+        model = self.footprint()
+        xs = [v[0] for v in vertices(model, WALL)]
+        zs = [v[2] for v in vertices(model, WALL)]
+        self.assertAlmostEqual(max(xs) - min(xs), 16, delta=1e-6)
+        self.assertAlmostEqual(max(zs) - min(zs), 10, delta=1e-6)
+        self.assertAlmostEqual(max(v[1] for v in vertices(model, ROOF)), 12 + 3, delta=0.6)
+        with self.assertRaisesRegex(ValueError, "unknown face"):
+            self.footprint(bands=[{"y_m": 3, "height_m": 0.2, "color": TRIM, "faces": ["e99"]}])
+
+    def test_an_arcade_leaves_openings_between_piers_and_rejects_a_crowded_one(self):
+        arcade = {"face": "e0", "count": 3, "pier_m": 1.0, "height_m": 4, "color": "#aaa99f", "opening": "#3d4952"}
+        model = self.footprint(arcade=arcade)
+        self.assertTrue(vertices(model, "#3d4952") and vertices(model, "#aaa99f"))
+        with self.assertRaisesRegex(ValueError, "do not fit"):
+            self.footprint(arcade=dict(arcade, count=9))
+
+    def test_an_oriel_projects_from_its_wall_and_has_a_roof(self):
+        base = self.footprint()
+        model = self.footprint(oriel={"face": "e0", "s_m": 8, "width_m": 3, "from_y_m": 4, "to_y_m": 7, "projection_m": 1.0,
+                                      "color": "#8e8f89", "roof_color": "#55705f"})
+        stone = vertices(model, "#8e8f89")
+        self.assertTrue(stone)
+        self.assertGreater(max(max(abs(v[0]), abs(v[2])) for v in vertices(model, "#8e8f89")), 5.0 + 0.9, msg="stands out of the wall")
+        self.assertTrue(vertices(model, "#55705f"))
+        self.assertEqual(vertices(base, "#8e8f89"), [])
+
+    def test_a_stepped_gable_rises_in_steps_to_its_peak(self):
+        from harness.landmark_house import stepped_profile
+
+        prof = stepped_profile(10, {"steps": 4, "peak_h_m": 4, "foot_h_m": 0})
+        self.assertAlmostEqual(max(h for _, h in prof), 4)
+        self.assertAlmostEqual(prof[0][1], 0)
+        self.assertAlmostEqual(prof[-1][0], 10)
+        flat = [(a, b) for a, b in zip(prof, prof[1:]) if abs(a[1] - b[1]) < 1e-9 and abs(a[0] - b[0]) > 1e-9]
+        self.assertGreaterEqual(len(flat), 7, "a tread at every step on both sides plus the top")
+
+    def test_rustication_covers_the_foot_of_a_wall_in_blocks(self):
+        model = self.footprint(rustication={"faces": ["e0"], "height_m": 3, "colors": ["#d6d0bd", "#c4bda8"], "seed": 2})
+        blocks = vertices(model, "#d6d0bd") + vertices(model, "#c4bda8")
+        self.assertTrue(blocks)
+        self.assertLessEqual(max(v[1] for v in blocks), 3 + 1e-6)
+
+    def test_window_lights_add_mullions_and_bays_fit_the_face(self):
+        one = self.footprint(windows=[{"face": "e0", "sill_m": 3, "height_m": 2, "width_m": 1.2, "bay_m": 4, "frame": {"color": TRIM}}])
+        three = self.footprint(windows=[{"face": "e0", "sill_m": 3, "height_m": 2, "width_m": 1.2, "bay_m": 4, "lights": 3,
+                                         "frame": {"color": TRIM}}])
+        self.assertGreater(len(vertices(three, TRIM)), len(vertices(one, TRIM)))
+
+
 class RubbleCourses(unittest.TestCase):
     def tower(self, **tier):
         model = Model()

@@ -1,13 +1,12 @@
 // Christmas mode: one switch in the HUD (key C, ?christmas=1) that brings snow on the roofs and the ground, snowfall, ice on
 // the ponds and fountain basins, a cold winter light, strings of lights across the streets, trees, a small market, and
-// live Christmas radio from the broadcasters' own streams. Nothing here is a district measurement: the decorations are
+// the Christmas radio (a channel of the radio of the interface, radio/radio-hud.js). Nothing here is a district measurement: the decorations are
 // fictional. The streets and walls they hang between come from the loaded tiles, the squares they stand on from the
 // city profile (`christmas.places`, harness/christmas.py).
 import * as THREE from 'three';
 import {t} from '../i18n.js';
 import {createDecorations} from './decorations.js';
 import {mood} from './mood.js';
-import {createRadio} from './radio.js';
 import {snowCover} from './snow-cover.js';
 import {createSnowfall} from './snowfall.js';
 import {findSpans, indexBuildings, insideAny} from './spans.js';
@@ -27,18 +26,15 @@ function segmentDistance(px, pz, ax, az, bx, bz) {
   return Math.hypot(px - (ax + dx * f), pz - (az + dz * f));
 }
 
-export function createChristmas({scene, camera, controls, renderer, model, streaming, data, clock, render, hooks = {}}) {
+export function createChristmas({scene, camera, controls, renderer, model, streaming, data, clock, render, player = null, hooks = {}}) {
   const config = data.christmas ?? {};
   const button = document.getElementById('christmas-button');
-  const musicButton = document.getElementById('christmas-music');
-  const note = document.getElementById('christmas-note');
   const decorations = createDecorations({scene});
   const snowfall = createSnowfall();
   scene.add(snowfall.points);
-  const radio = createRadio({stations: config.stations ?? []});
 
   let lastSpans = [];
-  let on = current, amount = on ? 1 : 0, last = performance.now(), lastFrame = 0, lastRefresh = 0, stats = null, timer = null, waiting = false;
+  let on = current, amount = on ? 1 : 0, last = performance.now(), lastFrame = 0, lastRefresh = 0, stats = null, timer = null;
   const size = new THREE.Vector2();
 
   // --- decorations from the loaded tiles ---
@@ -101,50 +97,10 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
   const schedule = () => { if (timer === null && (on || amount > 0)) timer = setTimeout(rebuild, 350); };
   streaming.onChange(event => { if (event.type === 'added' || event.type === 'removed') schedule(); });
 
-  // --- music and its readout ---
-  // The line under the radio icons: the station's name only while its sound is on (muted or waiting for a click, it names nothing).
-  function describe() {
-    const {state, station, muted} = radio.status();
-    const name = station?.name ?? '';
-    if (!on || !radio.available) return '';
-    if ((waiting && state === 'off') || state === 'blocked') return t('Tap anywhere to start the music');
-    if (state === 'connecting') return muted ? '' : t('Connecting to {station} …', {station: name});
-    if (state === 'playing') return muted ? '' : t('♪ {station}', {station: name});
-    if (state === 'unavailable') return t('Radio not reachable. The decorations stay.');
-    return '';
-  }
   function paintControls() {
     if (!button) return;
     button.setAttribute('aria-pressed', String(on));
     button.title = on ? t('Switch off Christmas mode (C)') : t('Switch on Christmas mode (C)');
-    const {state, muted} = radio.status();
-    if (musicButton) {
-      musicButton.hidden = !on || !radio.available;
-      const sounding = (state === 'playing' || state === 'connecting') && !muted;
-      musicButton.setAttribute('aria-pressed', String(sounding));
-      musicButton.title = sounding ? t('Mute the Christmas music') : t('Play the Christmas music');
-    }
-    if (note) {
-      const text = describe();
-      note.hidden = !text;
-      note.textContent = text;
-    }
-  }
-  radio.onChange(paintControls);
-
-  // Sound may only start in a click or key press: a mode restored on load waits for the first one.
-  function awaitGesture() {
-    if (!on || !radio.available || waiting) return;
-    waiting = true;
-    const first = event => {
-      document.removeEventListener('pointerdown', first, true);
-      document.removeEventListener('keydown', first, true);
-      waiting = false;
-      if (on && radio.status().state === 'off') radio.start();
-      paintControls();
-    };
-    document.addEventListener('pointerdown', first, true);
-    document.addEventListener('keydown', first, true);
   }
 
   function set(next, {fromUser = false} = {}) {
@@ -155,27 +111,19 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
     decorations.setVisible(true);
     if (on) {
       schedule();
-      if (fromUser) radio.start(); else awaitGesture();
-    } else {
-      radio.stop();
-      waiting = false;
-    }
+      // the Christmas radio starts with the mode: at once from a click, else at the first click or key press
+      if (player?.channels.some(c => c.christmas)) { if (fromUser) player.play('christmas'); else player.armGesture('christmas'); }
+    } else if (player?.current?.christmas && player.playing) player.stop();
     paintControls();
     render();
   }
 
   button?.addEventListener('click', () => set(!on, {fromUser: true}));
-  musicButton?.addEventListener('click', () => {
-    const {state, muted} = radio.status();
-    if (state === 'off' || state === 'blocked' || state === 'unavailable') radio.start();
-    else radio.mute(!muted);
-  });
   window.addEventListener('keydown', event => {
     if (event.key?.toLowerCase() !== 'c' || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
     if (event.target?.closest?.('input,select,textarea,[contenteditable=true]')) return;
     set(!on, {fromUser: true});
   });
-  window.addEventListener('pagehide', () => radio.stop());
 
   // --- per frame ---
   const target = new THREE.Vector3();
@@ -204,11 +152,15 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
   }
 
   decorations.setVisible(on);
-  if (on) { hooks.freeze?.(true); schedule(); awaitGesture(); }
+  if (on) {
+    hooks.freeze?.(true);
+    schedule();
+    if (player?.channels.some(c => c.christmas)) player.armGesture('christmas');
+  }
   paintControls();
 
   return {
-    tick, set, radio,
+    tick, set,
     get on() { return on; },
     stats: () => stats,
     spans: () => lastSpans,

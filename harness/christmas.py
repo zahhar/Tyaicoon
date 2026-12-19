@@ -18,24 +18,10 @@ latitude inside the district. The game moves each place to the nearest free spot
 leaves it out when there is none. Without `places` the mode still lights the streets.
 """
 
-from urllib.parse import urlparse
+from .radio import station
 
 KINDS = {"tree", "market", "rink"}
 LIMITS = dict(stations=8, places=24)
-
-
-def _text(value, where):
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{where} must be a non-empty string")
-    return value.strip()
-
-
-def _url(value, where):
-    text = _text(value, where)
-    parsed = urlparse(text)
-    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        raise ValueError(f"{where} must be an http(s) URL, got {text!r}")
-    return text
 
 
 def compile_christmas(spec, bbox=None):
@@ -45,18 +31,7 @@ def compile_christmas(spec, bbox=None):
     unknown = set(spec) - {"stations", "places"}
     if unknown:
         raise ValueError(f"christmas: unknown keys {sorted(unknown)}")
-    stations = []
-    for number, station in enumerate(spec.get("stations", [])):
-        where = f"christmas.stations[{number}]"
-        if not isinstance(station, dict):
-            raise ValueError(f"{where} must be an object")
-        extra = set(station) - {"name", "url", "homepage"}
-        if extra:
-            raise ValueError(f"{where}: unknown keys {sorted(extra)}")
-        entry = dict(name=_text(station.get("name"), f"{where}.name"), url=_url(station.get("url"), f"{where}.url"))
-        if "homepage" in station:
-            entry["homepage"] = _url(station["homepage"], f"{where}.homepage")
-        stations.append(entry)
+    stations = [station(item, f"christmas.stations[{i}]") for i, item in enumerate(spec.get("stations", []))]
     places = []
     for number, place in enumerate(spec.get("places", [])):
         where = f"christmas.places[{number}]"

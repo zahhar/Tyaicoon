@@ -79,6 +79,10 @@ def build(args):
         if not re.fullmatch(r"[a-z]{2}", str(language)):
             raise ValueError("ui_language must be a two-letter language code such as de")
         scene["ui"] = dict(language=language)  # the interface language of the city (game/src/i18n.js)
+    if spec := config.get("radio"):
+        from .radio import compile_radio
+
+        scene["radio"] = compile_radio(spec)
     if spec := config.get("christmas"):
         from .christmas import compile_christmas
 

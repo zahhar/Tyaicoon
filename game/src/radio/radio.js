@@ -1,6 +1,6 @@
-// Christmas music from a live internet radio. The page plays a station's own stream in an <audio> element, straight from
-// the broadcaster's server: no music file is served from here. The city profile lists the stations in order of preference
-// (`christmas.stations`); when one fails to connect or stalls, the next is tried. Browsers only allow sound after a
+// Live internet radio. The page plays a station's own stream in an <audio> element, straight from
+// the broadcaster's server: no music file is served from here. A channel is a list of stations in order of preference;
+// when one fails to connect or stalls, the next is tried. Browsers only allow sound after a
 // click or tap, so `start()` belongs in the handler that switches the mode on; a mode restored on load waits for the
 // first gesture (`armOnGesture`).
 //
@@ -9,7 +9,8 @@
 const CONNECT_MS = 12000, STALL_MS = 15000;
 
 export function createRadio({stations = [], audio = new Audio(), volume = 0.35, clock = {set: (...a) => setTimeout(...a), clear: id => clearTimeout(id)}} = {}) {
-  const usable = stations.filter(s => s && typeof s.url === 'string' && /^https?:\/\//.test(s.url));
+  const clean = list => list.filter(s => s && typeof s.url === 'string' && /^https?:\/\//.test(s.url));
+  let usable = clean(stations);
   const listeners = new Set();
   let state = 'off', index = 0, timer = null, wanted = false, muted = false, failures = 0;
   audio.preload = 'none';
@@ -61,7 +62,9 @@ export function createRadio({stations = [], audio = new Audio(), volume = 0.35, 
   audio.addEventListener?.('waiting', onStalled);
 
   const api = {
-    available: usable.length > 0,
+    get available() { return usable.length > 0; },
+    // Switch to another list of stations and play it at once (from a click); `stop()` ends it.
+    play(list) { usable = clean(list); index = 0; if (!usable.length) return; release(); wanted = true; failures = 0; connect(); },
     start() { if (!usable.length) return; wanted = true; failures = 0; connect(); },
     stop() { wanted = false; release(); set('off'); },
     // Switch the sound off or on without leaving the station.

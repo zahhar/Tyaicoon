@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createRadio} from '../src/christmas/radio.js';
+import {createRadio} from '../src/radio/radio.js';
 
 // A fake <audio>: records the source and lets a test play, fail or block it.
 class FakeAudio extends EventTarget {
@@ -83,4 +83,19 @@ test('muting keeps the station; only http(s) stations are used; no stations mean
   assert.equal(audio.muted, true);
   assert.equal(radio.status().muted, true);
   assert.equal(createRadio({stations: [], audio: new FakeAudio()}).available, false);
+});
+
+test('play() switches to another list of stations and plays it at once; stop() ends it', async () => {
+  const audio = new FakeAudio(), clock = manualClock(), radio = createRadio({stations, audio, clock});
+  radio.start();
+  audio.emit('playing'); await tick();
+  radio.play([{name: 'Local', url: 'https://local.example/live'}, {name: 'Local 2', url: 'https://local2.example/live'}]);
+  assert.equal(audio.src, 'https://local.example/live');
+  assert.equal(radio.status().state, 'connecting');
+  audio.emit('error');
+  assert.equal(audio.src, 'https://local2.example/live', 'the new list fails over on its own');
+  radio.play([{name: 'Bad', url: 'ftp://x'}]);
+  assert.equal(radio.available, false, 'a list without web streams is not available');
+  radio.stop();
+  assert.equal(radio.status().state, 'off');
 });

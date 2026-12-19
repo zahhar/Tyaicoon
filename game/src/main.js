@@ -9,6 +9,7 @@ import {installFleet} from './fleet-demo.js';
 import {buildStreetLighting} from './street-lighting.js';
 import {installFountains} from './fountains.js';
 import {christmasOn, createChristmas} from './christmas/christmas.js';
+import {createRadioHud} from './radio/radio-hud.js';
 import {installWater, installWaterSliced, pointInRings, tileBankSkirt} from './hydrography.js';
 import {EDGE_SKIRT_COLOR, edgeSkirtMesh, tileEdgeSkirt} from './edge-skirt.js';
 import {startClock, startLight} from './city-clock.js';
@@ -1194,7 +1195,8 @@ async function loadViewer(data, baseUrl) {
   }
   streaming.onVisualChange(render);
   const clock = startClock(clockData,scene,renderer,cascades,hemisphere,lighting,model,render,streaming.advertising);
-  const christmas = surveyMode ? null : createChristmas({scene, camera, controls, renderer, model, streaming, data, clock, render,
+  const radioPlayer = surveyMode ? null : createRadioHud({data, christmasOn});
+  const christmas = surveyMode ? null : createChristmas({scene, camera, controls, renderer, model, streaming, data, clock, render, player: radioPlayer,
     hooks: {freeze: on => { streaming.freezeWater?.(on); fountains?.setFrozen?.(on); }}});
   let fleetPreview, scheduled, displayBodies=[];
   const ride = !surveyMode && params.get('hud') !== '0' ? createRide({
@@ -2690,6 +2692,7 @@ async function loadViewer(data, baseUrl) {
   // Camera hooks for scripted input tests and camera-path captures (game/scripts/check-camera.mjs,
   // camera-path.mjs). Coordinates are CSS pixels of the page and scene metres.
   window.__viewer.christmas = christmas;
+  window.__viewer.radio = radioPlayer;
   window.__viewer.camera = {
     mode: surveyMode ? 'survey' : 'game',
     hud,

@@ -245,6 +245,8 @@
 .game-view .hud-christmas-music { position: absolute; right: 12px; top: 162px; z-index: 7; }
 .game-view .hud-christmas-music[hidden], .game-view .christmas-note[hidden] { display: none; }
 .game-view .hud-christmas-music[aria-pressed="false"] { color: var(--ui-ink-soft); }
+.game-view .hud-christmas-music .music-off { display: none; stroke-width: calc(var(--ui-stroke) + .4); }
+.game-view .hud-christmas-music[aria-pressed="false"] .music-off { display: inline; }
 .game-view .christmas-note { position: absolute; right: 62px; top: 174px; z-index: 7; max-width: min(300px, calc(100% - 140px)); margin: 0; text-align: right; font-size: 14px; font-weight: 500; line-height: 1.25; color: var(--ui-ink-soft); pointer-events: none; }
 
 /* Details: a short block AT the selected thing; "More" unfolds it in place (the phone: the bottom sheet) ------------------------ */

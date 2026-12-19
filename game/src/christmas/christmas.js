@@ -102,14 +102,14 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
   streaming.onChange(event => { if (event.type === 'added' || event.type === 'removed') schedule(); });
 
   // --- music and its readout ---
+  // The line under the radio icons: the station's name only while its sound is on (muted or waiting for a click, it names nothing).
   function describe() {
     const {state, station, muted} = radio.status();
     const name = station?.name ?? '';
     if (!on || !radio.available) return '';
-    if (waiting && state === 'off') return t('Tap anywhere to start the music · {station}', {station: name || config.stations?.[0]?.name || ''});
-    if (state === 'connecting') return t('Connecting to {station} …', {station: name});
-    if (state === 'playing') return muted ? t('♪ {station} · muted', {station: name}) : t('♪ {station}', {station: name});
-    if (state === 'blocked') return t('Tap anywhere to start the music · {station}', {station: name});
+    if ((waiting && state === 'off') || state === 'blocked') return t('Tap anywhere to start the music');
+    if (state === 'connecting') return muted ? '' : t('Connecting to {station} …', {station: name});
+    if (state === 'playing') return muted ? '' : t('♪ {station}', {station: name});
     if (state === 'unavailable') return t('Radio not reachable. The decorations stay.');
     return '';
   }
@@ -120,8 +120,9 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
     const {state, muted} = radio.status();
     if (musicButton) {
       musicButton.hidden = !on || !radio.available;
-      musicButton.setAttribute('aria-pressed', String(state === 'playing' && !muted));
-      musicButton.title = state === 'playing' && !muted ? t('Mute the Christmas music') : t('Play the Christmas music');
+      const sounding = (state === 'playing' || state === 'connecting') && !muted;
+      musicButton.setAttribute('aria-pressed', String(sounding));
+      musicButton.title = sounding ? t('Mute the Christmas music') : t('Play the Christmas music');
     }
     if (note) {
       const text = describe();

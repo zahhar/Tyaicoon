@@ -7,8 +7,7 @@ export default {
   'Play the Christmas music': 'Weihnachtsmusik abspielen',
   'Mute the Christmas music': 'Weihnachtsmusik stummschalten',
   '♪ {station}': '♪ {station}',
-  '♪ {station} · muted': '♪ {station} · stumm',
   'Connecting to {station} …': 'Verbinde mit {station} …',
-  'Tap anywhere to start the music · {station}': 'Tippen, um die Musik zu starten · {station}',
+  'Tap anywhere to start the music': 'Tippen, um die Musik zu starten',
   'Radio not reachable. The decorations stay.': 'Radio nicht erreichbar. Der Schmuck bleibt.',
 };

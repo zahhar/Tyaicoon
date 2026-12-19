@@ -4,6 +4,7 @@
 // an optional live feed (station-live.js) adds the delays it reports.
 import * as THREE from 'three';
 import {stationLive} from './station-live.js';
+import {t, locale} from './i18n.js';
 
 const BRAKE = 0.55, ACCEL = 0.45, CRUISE = 16;  // m/s², m/s: an estimated station approach, not measured running
 const ESTIMATED_END_S = 180, ESTIMATED_START_S = 300;  // standing time of a train the feed does not link
@@ -27,6 +28,19 @@ export function shifted(times, entry) {
     standFrom: times.standFrom + (times.arrival != null ? arrive : leave),
     standUntil: times.standUntil + (times.departure != null ? leave : arrive),
   };
+}
+
+// "RE48 → Zürich HB · Gleis 3 · Abfahrt 13:17": line, destination, track and the time of the call here (the departure,
+// or the arrival of a train that ends here). The train number is in the details, not in the title.
+export function trackText(call) {
+  return call.platform_estimate ? t('Track {track} (estimated: {why})', {track: call.platform, why: call.platform_estimate}) : t('Track {track}', {track: call.platform});
+}
+export function trainTitle(call) {
+  const parts = [t('{line} → {destination}', {line: call.line || call.category || '', destination: call.destination})];
+  if (call.platform) parts.push(t('Track {track}', {track: call.platform}) + (call.platform_estimate ? '*' : ''));
+  if (call.departure != null) parts.push(t('Departure {time}', {time: formatClock(call.departure)}));
+  else if (call.arrival != null) parts.push(t('Arrival {time}', {time: formatClock(call.arrival)}));
+  return parts.join(' · ');
 }
 
 // Metres covered in `t` seconds from or to a standstill: constant acceleration, then cruising.
@@ -150,19 +164,20 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
     const report = delays().get(call.trip);
     const arrive = delayOf(report, 'arrival'), leave = delayOf(report, 'departure');
     const late = seconds => seconds >= 60 ? ' (+' + Math.round(seconds / 60) + "')" : '';
+    const worst = Math.max(arrive, leave);
     return {id: 'train-' + call.trip, properties: {kind: 'train',
-      name: [call.line || call.category, call.number].filter(Boolean).join(' ') + ' → ' + call.destination
-        + (call.platform ? ' · Gleis ' + call.platform : ''),
+      name: trainTitle(call),
       inspectionRows: {
-        Train: [call.category, call.number].filter(Boolean).join(' '), Line: call.line, From: call.origin,
-        To: call.destination, Gleis: call.platform ? call.platform + (call.platform_estimate ? ' (estimated: ' + call.platform_estimate + ')' : '') : 'Not published',
-        Arrival: call.arrival != null ? formatClock(call.arrival) + late(arrive) : null,
-        Departure: call.departure != null ? formatClock(call.departure) + late(leave) : null,
-        Status: report?.canceled ? 'Cancelled' : null,
-        Delay: live?.active() ? (report ? (Math.max(arrive, leave) >= 60 ? '+' + Math.round(Math.max(arrive, leave) / 60) + ' min' : 'On time')
-          : 'No live report for this train') : null,
-        Operator: call.operator, Vehicle: call.consist.name, 'Service date': service.date,
-        Evidence: 'Published GTFS timetable · position estimated on mapped tracks' + (live?.active() ? ' · delay from ' + live.source : ''),
+        [t('Train')]: [call.category, call.line].filter(Boolean).join(' ') || null,
+        [t('Train number')]: call.number || null,
+        [t('From')]: call.origin, [t('To')]: call.destination,
+        [t('Track')]: call.platform ? trackText(call) : t('Not published'),
+        [t('Arrival')]: call.arrival != null ? formatClock(call.arrival) + late(arrive) : null,
+        [t('Departure')]: call.departure != null ? formatClock(call.departure) + late(leave) : null,
+        [t('Status')]: report?.canceled ? t('Cancelled') : null,
+        [t('Delay')]: live?.active() ? (report ? (worst >= 60 ? t('+{n} min', {n: Math.round(worst / 60)}) : t('On time')) : t('No live report for this train')) : null,
+        [t('Operator')]: call.operator, [t('Vehicle')]: call.consist.name, [t('Timetable day')]: service.date,
+        [t('Source')]: t('Published GTFS timetable · position estimated on the mapped tracks') + (live?.active() ? t(' · delay from {source}', {source: live.source}) : ''),
       }}};
   }
 
@@ -227,15 +242,15 @@ export async function stationTrains({data, baseUrl, scene, model, clock, live: g
   }
 
   // What the station board (station-board.js) shows: the next calls of a kind, the reported changes and where they come from.
-  const clockText = ms => new Date(ms).toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit', timeZone: service.timeZone ?? 'Europe/Zurich'});
+  const clockText = ms => new Date(ms).toLocaleTimeString(locale(), {hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: service.timeZone ?? 'Europe/Zurich'});
   return {
     tick, calls, service,
     title: service.title ?? service.station,
     buildings: new Set(service.buildings ?? []),
     rows: (kind, time, limit = 9) => boardRows(calls, time, kind, limit, delays()),
     footer: () => live?.active()
-      ? 'Echtzeit · ' + live.source + (live.feedTime() ? ' · Stand ' + clockText(live.feedTime()) : '')
-      : 'Fahrplan ' + service.date + ' · keine Echtzeitdaten',
+      ? t('Live data · {source}', {source: live.source}) + (live.feedTime() ? t(' · as of {time}', {time: clockText(live.feedTime())}) : '')
+      : t('Timetable {date} · no live data', {date: service.date}),
     version: () => (live ? live.version() + (live.active() ? 'a' : 'i') : 'x'),
     stats: () => ({calls: calls.length, drawn: drawn.length, active: trains.size}),
   };

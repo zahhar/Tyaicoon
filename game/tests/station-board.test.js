@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {boardLines, createStationBoard} from '../src/station-board.js';
+import {useLanguage} from '../src/i18n.js';
 
 // A minimal document: enough of the DOM for the panel to build, fill and toggle.
 class Node {
@@ -21,7 +22,7 @@ test('a row prints the time, line, place, Gleis and the reported change', () => 
   assert.deepEqual(lines.map(l => [l.time, l.line, l.place, l.track, l.note, l.tone, l.estimate]), [
     ['10:00', 'S9', 'Uster', '2', '', '', false],
     ['10:01', 'IC', 'Zürich HB', '5', "+3'", 'late', false],
-    ['10:02', 'S62', 'Herblingen', '6', 'Ausfall', 'cancelled', false],
+    ['10:02', 'S62', 'Herblingen', '6', 'Cancelled', 'cancelled', false],
     ['10:03', 'RE3', 'Singen', '1*', '', '', true]]);
   assert.equal(boardLines([row(1, 'S1', 'X', '1', 59)])[0].note, '', 'under a minute is not shown');
 });
@@ -74,4 +75,17 @@ test('the close button asks the viewer to clear the selection', () => {
   board.sync('building-osm-way-9');
   board.panel.find('sbb-close')[0].listeners.click();
   assert.equal(closed(), 1);
+});
+
+test('the board speaks German when the city is German', () => {
+  useLanguage('de');
+  try {
+    const lines = boardLines([row(36120, 'S62', 'Herblingen', '6', 0, true)]);
+    assert.equal(lines[0].note, 'Ausfall');
+    const {board} = setup();
+    board.sync('building-osm-way-9');
+    assert.deepEqual(board.panel.find('sbb-tab').map(b => b.textContent), ['Abfahrt', 'Ankunft']);
+    assert.equal(board.panel.attrs['aria-label'], 'Abfahrtstafel Bahnhof Fiktiv');
+    assert.equal(board.panel.find('sbb-close')[0].attrs['aria-label'], 'Tafel schliessen');
+  } finally { useLanguage('en'); }
 });

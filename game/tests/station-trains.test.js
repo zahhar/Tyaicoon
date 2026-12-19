@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {boardRows, centreAt, formatClock, runout, timeline} from '../src/station-trains.js';
+import {boardRows, centreAt, formatClock, runout, timeline, trainTitle} from '../src/station-trains.js';
+import {useLanguage} from '../src/i18n.js';
 
 // A fictional through train: it arrives at 10:00:00 and leaves at 10:02:00 on a stop 500 m along a 900 m path.
 const through = {arrival: 36000, departure: 36120, stop_m: 500};
@@ -84,4 +85,18 @@ test('clock times wrap past midnight', () => {
   assert.equal(formatClock(0), '00:00');
   assert.equal(formatClock(36000), '10:00');
   assert.equal(formatClock(86400 + 3660), '01:01');
+});
+
+test('a train is titled with its line, destination, track and departure, never its number', () => {
+  const call = {line: 'RE48', number: '4923', destination: 'Zürich HB', platform: '3', departure: 47820, arrival: 47700};
+  assert.equal(trainTitle(call), 'RE48 → Zürich HB · Track 3 · Departure 13:17');
+  assert.ok(!trainTitle(call).includes('4923'));
+  useLanguage('de');
+  try {
+    assert.equal(trainTitle(call), 'RE48 → Zürich HB · Gleis 3 · Abfahrt 13:17');
+    // A train that ends here is titled with its arrival; an estimated track is starred.
+    assert.equal(trainTitle({line: 'S62', destination: 'Schaffhausen', platform: '6', arrival: 44460}), 'S62 → Schaffhausen · Gleis 6 · Ankunft 12:21');
+    assert.equal(trainTitle({line: 'RE3', destination: 'Singen', platform: '1', platform_estimate: 'Angabe', departure: 43200}), 'RE3 → Singen · Gleis 1* · Abfahrt 12:00');
+    assert.equal(trainTitle({line: 'S1', destination: 'Wil SG'}), 'S1 → Wil SG');
+  } finally { useLanguage('en'); }
 });

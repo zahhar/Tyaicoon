@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import os
 import sys
 from datetime import date
@@ -74,6 +75,10 @@ def build(args):
 
         profile_path = context.reference(service_file)
         add_water_service(scene, json.loads(profile_path.read_text()), folder=profile_path.parent)
+    if language := config.get("ui_language"):
+        if not re.fullmatch(r"[a-z]{2}", str(language)):
+            raise ValueError("ui_language must be a two-letter language code such as de")
+        scene["ui"] = dict(language=language)  # the interface language of the city (game/src/i18n.js)
     scene["experience"] = experience.derive(scene, config.get("experience"))
     experience.validate(scene["experience"], scene)
     if config.get("intro_file") or config.get("credits_file"):

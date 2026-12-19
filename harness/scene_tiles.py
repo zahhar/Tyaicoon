@@ -1720,6 +1720,7 @@ GLOBAL_REASONS = {
     "window_profiles": "estimated lit window share by building use and hour",
     "vehicleFleet": "vehicle catalogue, palette and demo stop; not spatial",
     "roadTraffic": "traffic parameters; not spatial",
+    "ui": "interface language of the city (game/src/i18n.js); not spatial",
     "liveTransit": "reference to a separate file copied next to the manifest",
     "railService": "reference to the dated station train calls, copied next to the manifest",
     "trafficNetwork": "reference to an offline lane network copied next to the manifest",

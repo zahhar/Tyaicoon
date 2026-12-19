@@ -2,7 +2,7 @@ import {execFileSync,execSync} from 'node:child_process';
 import {createReadStream, mkdtempSync, readdirSync, readFileSync, rmSync, statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {defineConfig} from 'vite';
 import {generatorHash} from './scripts/lib/generator-hash.mjs';
 
@@ -77,7 +77,7 @@ function streetProfiles() {
   });
 }
 
-function startPageScript(postcard, clock) {
+function startPageScript(postcard, clock, language) {
   let code = null;
   return {
     name: 'start-page',
@@ -92,7 +92,7 @@ function startPageScript(postcard, clock) {
         if (clock) profiles.unshift(clock);
         const {build} = await import('esbuild');
         const extra = postcard ? `import {paintPostcard} from './src/postcard-page.js'; paintPostcard(${JSON.stringify(postcard).replaceAll('<','\\u003c')},page,${JSON.stringify(profiles)});` : '';
-        const result = await build({bundle: true, write: false, minify: true, format: 'iife', target: 'es2020',
+        const result = await build({bundle: true, write: false, minify: true, format: 'iife', target: 'es2020', define: {__UI_LANGUAGE__: JSON.stringify(language)},
           stdin: {contents: `import {applyStartPage} from './src/start-page.js'; const page=applyStartPage(document, window, ${JSON.stringify(profiles)}); ${extra}`,
             resolveDir: root, loader: 'js'}});
         code = result.outputFiles[0].text.trim();
@@ -100,6 +100,40 @@ function startPageScript(postcard, clock) {
       const pairs = JSON.stringify(streetProfiles()).replaceAll('<','\\u003c');
       return [{tag: 'script', children: code, injectTo: 'body-prepend'},
         {tag: 'script', children: '(' + showStreetPair.toString() + ')(' + pairs + ');', injectTo: 'body'}];
+    },
+  };
+}
+
+// The interface language of the page (src/i18n.js): the static texts of index.html are translated at build time, so the page
+// is in the city's language from its first paint. A text without an entry stays English and is listed in the build log.
+function translateHtml(language) {
+  return {
+    name: 'tyaicoon-i18n-html',
+    async transformIndexHtml(html) {
+      if (language === 'en') return html;
+      const catalog = (await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'src/i18n/de.js')).href)).default;
+      if (language !== 'de') return html;
+      const entities = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&middot;': '·'};
+      const plain = text => text.replace(/&[#\w]+;/g, m => entities[m] ?? m).replace(/\s+/g, ' ').trim();
+      const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const missing = new Set();
+      const translate = (text) => {
+        const key = plain(text);
+        if (!/[A-Za-z]{3}/.test(key)) return text;
+        const hit = catalog[key];
+        if (typeof hit === 'string') return text.replace(text.trim(), escape(hit));
+        missing.add(key);
+        return text;
+      };
+      // Scripts and styles are not texts; everything else is.
+      const out = html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>)/i).map(part => {
+        if (/^<(script|style)/i.test(part)) return part;
+        return part
+          .replace(/(\b(?:aria-label|title|placeholder|alt)=")([^"]+)(")/g, (m, a, text, c) => a + translate(text).replace(/"/g, '&quot;') + c)
+          .replace(/>([^<>]+)</g, (m, text) => '>' + translate(text) + '<');
+      }).join('').replace(/<html lang="[^"]*"/, '<html lang="' + language + '"');
+      if (missing.size) console.warn('[i18n] index.html: no ' + language + ' text for ' + missing.size + ' strings:\n  ' + [...missing].join('\n  '));
+      return out;
     },
   };
 }
@@ -147,14 +181,15 @@ export default defineConfig(({command}) => {
   const manifest = file && statSync(file,{throwIfNoEntry:false})?.isFile()
     ? JSON.parse(readFileSync(file, 'utf8')) : null;
   const opening = postcardSettings(process.env.OPENING_BOARD, scene, manifest?.presentation?.intro);
+  const language = manifest?.ui?.language || process.env.VITE_UI_LANGUAGE || 'en';
   const clock = manifest?.clock;
   const initialClock = clock && {timeZone:clock.timeZone,date:clock.date,latitude:clock.latitude,longitude:clock.longitude};
   return {
     server: {host:'127.0.0.1'},
     // Keep worker URLs relative to the installed package in development.
     optimizeDeps: {exclude:['three-mesh-bvh']},
-    define: build ? {__TILE_GENERATOR__: JSON.stringify(generatorHash()), __BUILD__: JSON.stringify(build)} : {},
-    plugins: [demoSite(),startPageScript(opening, initialClock), ...(build ? [{
+    define: {__UI_LANGUAGE__: JSON.stringify(language), ...(build ? {__TILE_GENERATOR__: JSON.stringify(generatorHash()), __BUILD__: JSON.stringify(build)} : {})},
+    plugins: [translateHtml(language), demoSite(),startPageScript(opening, initialClock, language), ...(build ? [{
       name: 'version-file',
       generateBundle() { this.emitFile({type: 'asset', fileName: 'version.json', source: JSON.stringify(build) + '\n'}); },
     }] : [])],

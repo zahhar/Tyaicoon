@@ -4,6 +4,19 @@
 
 The game is **a folder of static files**. Caddy serves it over HTTPS. There is no application server, no database and no secret on the machine.
 
+## Quick start: one script on the server
+
+On the Ubuntu server, as a user with `sudo`. It installs Caddy if needed, downloads the newest release from GitHub and checks its checksum, adds the site to Caddy as `/etc/caddy/sites/schaffhausen.live.caddy` (your other sites and a backup of the main Caddyfile stay), switches to the release, reloads Caddy and runs the checks:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/zahhar/Tyaicoon/schaffhausen/deploy/schaffhausen/install-on-server.sh
+less install-on-server.sh                  # read it first
+sudo bash install-on-server.sh             # stops if the main Caddyfile already has a schaffhausen.live block
+sudo bash install-on-server.sh --replace-site   # comments that block out (every line gets "#~ "; nothing is deleted)
+```
+
+Roll back with `sudo rollback.sh`; update by running the installer again after a new release. The script was tried on a clean Ubuntu 24.04 whose Caddy already served another site and a redirect for `schaffhausen.live` ([test-installer-on-ubuntu.sh](../deploy/schaffhausen/test-installer-on-ubuntu.sh)). The sections below do the same by hand.
+
 ## What runs where
 
 | What the page needs | Where the browser gets it |

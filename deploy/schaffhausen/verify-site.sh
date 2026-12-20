@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Check a running site from outside: deploy/schaffhausen/verify-site.sh https://schaffhausen.live
 set -uo pipefail
+curl() { command curl ${CURL_OPTS:-} "$@"; }   # CURL_OPTS=-k trusts a self-signed certificate (tests only)
 base="${1:?usage: verify-site.sh https://schaffhausen.live}"; base="${base%/}"
 fail=0
 check() { # name, ok

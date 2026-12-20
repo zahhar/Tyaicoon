@@ -182,7 +182,7 @@ def architecture(context, slots, args):
     from .streetscape import compile_streetscapes
 
     scene = slots.scene()
-    models = compile_architecture(context, scene["buildings"], scene["geography"])
+    models = compile_architecture(context, scene["buildings"], scene["geography"], scene.get("terrain"))
     if "monuments" in context.config:
         from .monuments import compile_monuments
 

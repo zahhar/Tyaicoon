@@ -253,6 +253,28 @@ def _courses(model, x, z, low, high, r_low, r_high, sides, turn, courses, where)
     surfaces.finish(model)
 
 
+def _timber(model, x, z, low, high, radius, sides, turn, timber, where):
+    """Half-timbering on a polygonal tier: posts at the corners and in the middle of each face, rails along the top and the foot,
+    and two braces from the corners up to the middle post, as beams just outside the wall.
+
+    {"color": "#8d3a2e", "radius_m"?: 0.11, "inset_m"?: 0.06}; `radius` is the circumradius of the plan."""
+    if sides < 3:
+        raise ValueError(f"{where}: timber needs a polygonal plan")
+    color = timber["color"]
+    r = float(timber.get("radius_m", 0.11))
+    out = float(timber.get("inset_m", 0.06))
+    corner = lambda k: (x + (radius + out) * sin(2 * pi * k / sides + turn), z + (radius + out) * cos(2 * pi * k / sides + turn))  # noqa: E731
+    for k in range(sides):
+        (ax, az), (bx, bz) = corner(k), corner(k + 1)
+        mx, mz = (ax + bx) / 2, (az + bz) / 2
+        model.beam((ax, low, az), (ax, high, az), r * 1.2, color, sides=4)
+        model.beam((mx, low, mz), (mx, high, mz), r, color, sides=4)
+        model.beam((ax, low + 0.12, az), (bx, low + 0.12, bz), r, color, sides=4)
+        model.beam((ax, high - 0.12, az), (bx, high - 0.12, bz), r, color, sides=4)
+        model.beam((ax, low + 0.12, az), (mx, high - 0.12, mz), r * 0.8, color, sides=4)
+        model.beam((bx, low + 0.12, bz), (mx, high - 0.12, mz), r * 0.8, color, sides=4)
+
+
 def _pitched(surfaces, a, b, c, d, eave_m, top_m, kind, roof_color, end_color):
     """Gable or hip roof over the rectangle a-b-c-d (a→b and d→c run along the ridge)."""
     mid_ad = ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2)
@@ -507,7 +529,8 @@ def tiered_tower(model, frame):
     A tier: {"plan": "square"|"octagon"|"round", "width_m", "height_m", "color", "top_width_m"?,
     "cornice": {"height_m", "overhang_m", "color"}?, "openings": {"width_m", "height_m", "color", "sill_m"?}?,
     "inner_width_m"?: a round ring open in the middle, e.g. a drum's rim around a lower platform (cap "flat"),
-    "courses": {"colors": [...], "seed"?, "min_m"?, "max_m"?}?: rows of rubble stones of random shade over the tier}.
+    "courses": {"colors": [...], "seed"?, "min_m"?, "max_m"?}?: rows of rubble stones of random shade over the tier,
+    "timber": {"color", "radius_m"?}?: half-timbering (posts, rails, braces) on a polygonal tier}.
     """
     params = frame.get("params") or {}
     where = f"tiered_tower {frame['id']}"
@@ -578,6 +601,8 @@ def _towers(model, frame, params, where):
             if courses := tier.get("courses"):
                 _courses(model, x, z, low, high, _prism_radius(tier["plan"], width), _prism_radius(tier["plan"], top_width),
                          sides, yaw + turn, courses, tier_where)
+            if timber := tier.get("timber"):
+                _timber(model, x, z, level, high, _prism_radius(tier["plan"], top_width), sides, yaw + turn, timber, tier_where)
             if openings := tier.get("openings"):
                 if tier["plan"] == "round" and not openings.get("count"):
                     raise ValueError(f"{tier_where}: openings on a round plan need a count")
@@ -828,6 +853,7 @@ from .landmark_church import gothic_church  # noqa: E402
 from .landmark_sections import sectioned_hall  # noqa: E402
 from .landmark_house import town_house  # noqa: E402
 from .landmark_tower import gate_tower  # noqa: E402
+from .landmark_works import arcaded_walkway, composite, curtain_wall, vine_rows  # noqa: E402
 
 GENERIC = {
     "gabled_hall": hall_recipe,
@@ -842,6 +868,10 @@ GENERIC = {
     "gothic_church": gothic_church,
     "gate_tower": gate_tower,
     "town_house": town_house,
+    "composite": composite,
+    "vine_rows": vine_rows,
+    "curtain_wall": curtain_wall,
+    "arcaded_walkway": arcaded_walkway,
 }
 
 

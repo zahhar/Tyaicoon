@@ -87,6 +87,10 @@ def build(args):
         from .christmas import compile_christmas
 
         scene["christmas"] = compile_christmas(spec, config.get("bbox"))
+    if spec := config.get("wildlife"):
+        from .wildlife import compile_wildlife
+
+        scene["wildlife"] = compile_wildlife(spec, config.get("bbox"))
     scene["experience"] = experience.derive(scene, config.get("experience"))
     experience.validate(scene["experience"], scene)
     if config.get("intro_file") or config.get("credits_file"):

@@ -159,7 +159,9 @@ def area_class(tags):
         return "green", "park"
     if landuse == "cemetery":
         return "green", "cemetery"
-    if landuse in {"farmland", "orchard", "allotments", "plant_nursery", "vineyard", "farmyard"}:
+    if landuse == "vineyard":
+        return "green", "grass"
+    if landuse in {"farmland", "orchard", "allotments", "plant_nursery", "farmyard"}:
         return "landuse", "farm"
     if landuse in {"residential"}:
         return "landuse", "residential"

@@ -75,7 +75,7 @@ def _classification(tags, *, farmland=False):
     # Fill remaining ground only, after mapped surfaces and municipal mowing.
     for key, values in (
         ("leisure", {"park", "garden", "golf_course"}),
-        ("landuse", {"recreation_ground", "village_green", "cemetery", "orchard"}),
+        ("landuse", {"recreation_ground", "village_green", "cemetery", "orchard", "vineyard"}),
     ):
         if tags.get(key) in values:
             return 4, "meadow", key, "Estimated"

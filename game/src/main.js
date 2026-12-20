@@ -9,6 +9,7 @@ import {installFleet} from './fleet-demo.js';
 import {buildStreetLighting} from './street-lighting.js';
 import {installFountains} from './fountains.js';
 import {christmasOn, createChristmas} from './christmas/christmas.js';
+import {createWildlife} from './wildlife/wildlife.js';
 import {createRadioHud} from './radio/radio-hud.js';
 import {installWater, installWaterSliced, pointInRings, tileBankSkirt} from './hydrography.js';
 import {EDGE_SKIRT_COLOR, edgeSkirtMesh, tileEdgeSkirt} from './edge-skirt.js';
@@ -1199,6 +1200,7 @@ async function loadViewer(data, baseUrl) {
   const radioPlayer = surveyMode ? null : createRadioHud({data, christmasOn});
   const christmas = surveyMode ? null : createChristmas({scene, camera, controls, renderer, model, streaming, data, clock, render, player: radioPlayer,
     hooks: {freeze: on => { streaming.freezeWater?.(on); fountains?.setFrozen?.(on); }}});
+  const wildlife = surveyMode ? null : createWildlife({scene, camera, model, streaming, data, render});
   let fleetPreview, scheduled, displayBodies=[];
   const ride = !surveyMode && params.get('hud') !== '0' ? createRide({
     controls, camera, reducedMotion, button:element('ride-button'),
@@ -1346,6 +1348,7 @@ async function loadViewer(data, baseUrl) {
     if (water?.tick(time,camera)) render();
     if (fountains?.tick(time, camera)) render();
     if (christmas?.tick(time)) render();
+    if (wildlife?.tick(time)) render();
     const yard=fleetPreview?.tick(time);
     let moved=false;
     // Commit both fleets together; a newly available bus pose also invalidates
@@ -2693,6 +2696,7 @@ async function loadViewer(data, baseUrl) {
   // Camera hooks for scripted input tests and camera-path captures (game/scripts/check-camera.mjs,
   // camera-path.mjs). Coordinates are CSS pixels of the page and scene metres.
   window.__viewer.christmas = christmas;
+  window.__viewer.wildlife = wildlife;
   window.__viewer.radio = radioPlayer;
   window.__viewer.camera = {
     mode: surveyMode ? 'survey' : 'game',

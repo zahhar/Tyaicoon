@@ -92,8 +92,31 @@ def architecture_catalogs(config, reference):
         yield path, entries
 
 
-def compile_architecture(context, buildings, geography):
-    """Resolve recipes against stable geographic IDs before the game loads."""
+def ground_sampler(terrain, lon, lat, metres_lon):
+    """Height of the terrain grid at local metres (x east, z south of the origin), relative to its height at the origin.
+
+    The grid is the scene's own `terrain` (row 0 is the north edge), so a model that follows it agrees with the ground the game
+    draws. Outside the grid the nearest edge sample is used."""
+    west, south, east, north = terrain["bbox"]
+    columns, rows, heights = terrain["columns"], terrain["rows"], terrain["elevations"]
+
+    def at(x, z):
+        u = min(max((lon + x / metres_lon - west) / (east - west) * (columns - 1), 0.0), columns - 1.0)
+        v = min(max((north - (lat - z / 111132)) / (north - south) * (rows - 1), 0.0), rows - 1.0)
+        c0, r0 = min(int(u), columns - 2), min(int(v), rows - 2)
+        fu, fv = u - c0, v - r0
+        h = lambda r, c: heights[r * columns + c]  # noqa: E731
+        return (h(r0, c0) * (1 - fu) + h(r0, c0 + 1) * fu) * (1 - fv) + (h(r0 + 1, c0) * (1 - fu) + h(r0 + 1, c0 + 1) * fu) * fv
+
+    base = at(0.0, 0.0)
+    return lambda x, z: at(x, z) - base
+
+
+def compile_architecture(context, buildings, geography, terrain=None):
+    """Resolve recipes against stable geographic IDs before the game loads.
+
+    With the scene's `terrain` every frame carries `ground(x, z)`: the terrain height at local metres relative to the height at
+    the model's origin, for recipes that follow the slope (walls, rows of vines, a covered walkway)."""
     if not (context.config.get("architecture_file") or context.config.get("architecture_imports")):
         return []
     from .landmark_generic import GENERIC
@@ -139,6 +162,8 @@ def compile_architecture(context, buildings, geography):
         if not point_model and footprint.interiors:
             frame["interior_rings"] = [local(hole.coords) for hole in footprint.interiors]
         frame["anchors"] = {name: local([coords])[0] for name, coords in spec.get("anchors", {}).items()}
+        if terrain:
+            frame["ground"] = ground_sampler(terrain, lon, lat, metres_lon)
         if "params" in spec:
             frame["params"] = spec["params"]
         if spec.get("mapped_paths"):

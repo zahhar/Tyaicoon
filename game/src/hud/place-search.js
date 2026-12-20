@@ -186,7 +186,7 @@ export function createPlaceSearch({root, form, input, openButton, panel, list, c
     const typing = event.target?.closest?.('input,select,textarea,[contenteditable=true]');
     const shortcut = (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey)
       || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k');
-    if (!shortcut) return;
+    if (!shortcut || root.hidden) return;
     event.preventDefault();
     openField();
     input.select();

@@ -25,6 +25,7 @@
 .game-view .place-field input:focus-visible { outline: none; }
 
 /* Places ----------------------------------------------------------------------------------------------------------- */
+.game-view .hud-search[hidden] { display: none; }
 .game-view .hud-search { position: absolute; left: 12px; top: 12px; width: min(380px, calc(100% - 84px)); z-index: 7; pointer-events: none; }
 .game-view .hud-search > * { pointer-events: auto; }
 /* The line of the field is as wide as the panel below it: only its icon, input and clear button take clicks, so the map is clickable beside the search icon. */
@@ -468,8 +469,7 @@
   background: repeating-linear-gradient(-45deg, #c8102e 0 11px, #fff 11px 22px); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
 .greeting-title { position: relative; margin: 0 34px 0 0; font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: .01em; color: #fff;
   text-shadow: 0 0 14px rgba(190, 228, 255, .75), 0 1px 0 rgba(10, 30, 60, .5); }
-.greeting-title::after { content: ''; display: block; width: 76px; height: 3px; margin: 9px 0 2px; border-radius: 2px; background: linear-gradient(90deg, #e0293f 0 40%, #fff 40% 60%, #3da76f 60%); }
-.greeting-text { position: relative; margin: 10px 0 0; color: #dcecf7; }
+.greeting-text { position: relative; margin: 12px 0 0; color: #dcecf7; }
 .greeting-foot { position: relative; margin: 20px -24px 0; padding: 20px 24px 15px; background: #f2f9fd; color: #17476b; font-style: italic; font-size: 16px; }
 .greeting-foot::before { content: ''; position: absolute; left: 0; right: 0; top: -11px; height: 12px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V8Q7.5 0 15 7T30 7T45 7T60 8V12Z' fill='%23f2f9fd'/%3E%3C/svg%3E") repeat-x 0 0 / 60px 12px; }
@@ -490,5 +490,13 @@
   .greeting-foot { margin: 16px -16px 0; padding: 18px 16px 12px; font-size: 14px; }
 }
 
+/* Without the search the top-left corner is free: the station board and the greeting rise into its place. */
+body.no-place-search .sbb-board, body.no-place-search .greeting { top: 16px; }
+body.no-place-search .sbb-board { max-height: calc(100vh - 90px); }
+/* On a window narrower than the card plus the centred hint, the hint waits until the card is closed. */
+@media (max-width: 1400px) { body:has(.greeting:not([hidden]), .sbb-board:not([hidden])) .entry-hint { opacity: 0; transition: none; } }
+@media (max-width: 620px) {
+  body.no-place-search .sbb-board, body.no-place-search .greeting { top: 12px; right: 64px; }
+}
 .game-view .det-title-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--ui-accent); }
 .game-view .det-title-link:hover { color: var(--ui-accent); }

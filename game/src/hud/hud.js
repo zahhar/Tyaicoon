@@ -45,6 +45,10 @@ export function createHud({data, params, element, controls, camera, canvas, mode
 
   // --- Places, and the time arc: only one of them is open at a time.
   let time = null;
+  // A city can leave the search out (`ui_place_search: false`): the top-left corner is then free for the boards (hud.css, body.no-place-search).
+  const searchOff = data.ui?.place_search === false;
+  element('place-search').hidden = searchOff;
+  document.body.classList.toggle('no-place-search', searchOff);
   const search = createPlaceSearch({
     addresses, root: element('place-search'), form: element('place-form'), input: element('place-input'), openButton: element('place-open'),
     panel: element('place-panel'), list: element('place-list'), clear: element('place-clear'), places, onChoose: place => { time?.close(); goTo(place); },

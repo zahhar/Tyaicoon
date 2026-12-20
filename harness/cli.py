@@ -75,10 +75,18 @@ def build(args):
 
         profile_path = context.reference(service_file)
         add_water_service(scene, json.loads(profile_path.read_text()), folder=profile_path.parent)
+    ui = {}
     if language := config.get("ui_language"):
         if not re.fullmatch(r"[a-z]{2}", str(language)):
             raise ValueError("ui_language must be a two-letter language code such as de")
-        scene["ui"] = dict(language=language)  # the interface language of the city (game/src/i18n.js)
+        ui["language"] = language  # the interface language of the city (game/src/i18n.js)
+    if "ui_place_search" in config:
+        if not isinstance(config["ui_place_search"], bool):
+            raise ValueError("ui_place_search must be true or false")
+        if not config["ui_place_search"]:
+            ui["place_search"] = False  # the game view leaves out the place and address search
+    if ui:
+        scene["ui"] = ui
     if spec := config.get("radio"):
         from .radio import compile_radio
 

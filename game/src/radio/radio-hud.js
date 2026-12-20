@@ -42,7 +42,7 @@ export function createRadioHud({data, christmasOn = () => false, doc = document,
       button.title = sounding() ? t('Switch off the radio') : t('Switch on the radio');
     }
     if (nextButton) {
-      nextButton.hidden = channels.length < 2;
+      nextButton.hidden = channels.length < 2 || !sounding();
       const next = following(channels, current?.id);
       nextButton.title = next ? t('Next station: {name}', {name: next.name}) : '';
     }

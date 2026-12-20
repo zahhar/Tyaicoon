@@ -13,6 +13,12 @@ class RadioProfileTest(unittest.TestCase):
         self.assertEqual(section["version"], 1)
         self.assertEqual(section["stations"][0]["alternates"], ["https://b.example/live"])
 
+    def test_aliases_are_names_the_address_can_use(self):
+        section = compile_radio({"stations": [{"name": "Radio Example", "url": "https://radio.example/live", "aliases": [" ex ", "example-fm"]}]})
+        self.assertEqual(section["stations"][0]["aliases"], ["ex", "example-fm"])
+        with self.assertRaisesRegex(ValueError, "aliases"):
+            compile_radio({"stations": [{"name": "X", "url": "https://x/y", "aliases": "ex"}]})
+
     def test_an_empty_profile_is_an_empty_section(self):
         self.assertEqual(compile_radio({}), {"version": 1, "stations": []})
 

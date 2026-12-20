@@ -88,6 +88,9 @@ test('the mode comes from ?christmas first, then from the session', () => {
   assert.equal(wanted('?christmas=0', fake), false, 'the address wins');
   remember(false, fake);
   assert.equal(wanted('?christmas=1', fake), true);
+  assert.equal(wanted('?theme=winter', fake), true, 'the winter theme by name');
+  assert.equal(wanted('?theme=default', {getItem: () => '1'}), false, 'the address wins over the remembered choice');
+  assert.equal(wanted('?christmas=0&theme=winter', fake), false);
   assert.equal(wanted('', fake), false);
   assert.equal(wanted('', {getItem() { throw new Error('storage is off'); }}), false);
 });

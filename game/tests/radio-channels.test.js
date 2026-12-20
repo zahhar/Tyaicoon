@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {buildChannels, following, startChannel} from '../src/radio/channels.js';
+import {buildChannels, channelByKey, following, slug, startChannel} from '../src/radio/channels.js';
 
 const christmas = {stations: [{name: 'Xmas A', url: 'https://a.example/x'}, {name: 'Xmas B', url: 'https://b.example/x'}, {name: 'File', url: '/music/song.mp3'}]};
 const radio = {stations: [{name: 'Radio Munot', url: 'https://munot.example/live', alternates: ['https://alt.example/live', 'file:///x']},
@@ -36,4 +36,16 @@ test('the radio starts on the Christmas radio in Christmas mode, else on the rem
   assert.equal(startChannel(channels, {remembered: 'christmas'}).id, 'christmas', 'the Christmas radio can be chosen in the normal mode');
   assert.equal(startChannel(buildChannels({christmas}), {}).id, 'christmas');
   assert.equal(startChannel([], {}), null);
+});
+
+test('the address names a channel by station name, slug, alias, id or as the winter radio', () => {
+  const channels = buildChannels({christmas, radio: {stations: [...radio.stations, {name: 'Radio Schaffhuuse', url: 'https://sh.example/live', aliases: ['Schafuuse', 'radio-sh']}]}});
+  assert.equal(slug('Radio Schaffhuuse'), 'schaffhuuse');
+  assert.equal(slug('Radio RaSA'), 'rasa');
+  for (const key of ['schaffhuuse', 'Radio-Schaffhuuse', 'schafuuse', 'RADIO-SH', 'local-2']) assert.equal(channelByKey(channels, key)?.name, 'Radio Schaffhuuse', key);
+  assert.equal(channelByKey(channels, 'munot').id, 'local-0');
+  for (const key of ['winter', 'christmas', 'Weihnachten']) assert.equal(channelByKey(channels, key).id, 'christmas');
+  assert.equal(channelByKey(channels, 'nope'), null);
+  assert.equal(channelByKey(channels, ''), null);
+  assert.equal(channelByKey(buildChannels({radio}), 'winter'), null, 'no Christmas list, no winter radio');
 });

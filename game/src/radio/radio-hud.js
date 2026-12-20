@@ -3,19 +3,24 @@
 // The radio plays the broadcaster's own stream (radio.js): no audio file is served. A click starts it, because browsers allow sound
 // only after one; a choice restored on load waits for the first click or key press.
 import {t} from '../i18n.js';
-import {buildChannels, following, startChannel} from './channels.js';
+import {buildChannels, channelByKey, following, startChannel} from './channels.js';
 import {createRadio} from './radio.js';
 
 const KEY = 'tyaicoon.radio';
 
-export function createRadioHud({data, christmasOn = () => false, doc = document, storage = globalThis.sessionStorage} = {}) {
+// The address picks the station: ?radio=schaffhuuse (a name from the profile, its slug or alias, `winter` for the Christmas radio) starts
+// that channel at the first click or key press, since a browser allows sound only after one; ?radio=off keeps the page silent.
+export function createRadioHud({data, christmasOn = () => false, doc = document, storage = globalThis.sessionStorage, search = globalThis.location?.search ?? ''} = {}) {
   const channels = buildChannels({christmas: data.christmas, radio: data.radio});
   const radio = createRadio({});
   const button = doc.getElementById('radio-button'), nextButton = doc.getElementById('radio-next'), note = doc.getElementById('radio-note');
   const listeners = new Set();
   let remembered = null;
   try { remembered = storage?.getItem(KEY); } catch { /* storage may be off */ }
-  let current = startChannel(channels, {remembered, christmasOn: christmasOn()});
+  const asked = new URLSearchParams(search).get('radio');
+  const silent = ['off', '0', 'none', 'false'].includes((asked ?? '').toLowerCase());
+  const preset = silent ? null : channelByKey(channels, asked);
+  let current = preset ?? startChannel(channels, {remembered, christmasOn: christmasOn()});
   let waiting = false;
 
   const state = () => radio.status().state;
@@ -86,9 +91,10 @@ export function createRadioHud({data, christmasOn = () => false, doc = document,
   radio.onChange(notify);
   globalThis.addEventListener?.('pagehide', () => radio.stop());
   paint();
+  if (preset) armGesture(preset.id);
 
   const api = {
-    channels, radio, play, stop, armGesture,
+    channels, radio, play, stop, armGesture, preset, silent,
     get current() { return current; },
     get playing() { return sounding(); },
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },

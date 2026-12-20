@@ -112,7 +112,7 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
     if (on) {
       schedule();
       // the Christmas radio starts with the mode: at once from a click, else at the first click or key press
-      if (player?.channels.some(c => c.christmas)) { if (fromUser) player.play('christmas'); else player.armGesture('christmas'); }
+      if (player?.channels.some(c => c.christmas)) { if (fromUser) player.play('christmas'); else if (!player.silent) player.armGesture(player.preset?.id ?? 'christmas'); }
     } else if (player?.current?.christmas && player.playing) player.stop();
     paintControls();
     render();
@@ -155,7 +155,8 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
   if (on) {
     hooks.freeze?.(true);
     schedule();
-    if (player?.channels.some(c => c.christmas)) player.armGesture('christmas');
+    // an address that names a station (?radio=…) or the silence (?radio=off) wins over the Christmas radio
+    if (player?.channels.some(c => c.christmas) && !player.silent) player.armGesture(player.preset?.id ?? 'christmas');
   }
   paintControls();
 

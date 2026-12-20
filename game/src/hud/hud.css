@@ -269,7 +269,7 @@
   background: var(--ui-accent); box-shadow: 0 0 4px rgba(0, 0, 0, .9), 0 0 8px var(--ui-accent-halo); }
 .game-view .det-leader[hidden], .game-view .det-leader[data-on="false"] { display: none; }
 /* The short form: the name, the address and the rows the kind marks as telling (data-short); the rest waits for "More". */
-.game-view .det[data-state="short"] .det-row:not([data-short]):not(.det-links[data-primary]), .game-view .det[data-state="short"] :is(.det-city, .det-stories, .det-note, .det-why, .det-sources, .det-foot, .det-mark, .det-official), .game-view .det[data-state="short"] .det-links:not([data-primary]) { display: none; }
+.game-view .det[data-state="short"] .det-row:not([data-short]), .game-view .det[data-state="short"] :is(.det-city, .det-stories, .det-note, .det-links, .det-why, .det-sources, .det-foot, .det-mark, .det-official) { display: none; }
 .game-view .det:not([data-state="short"]) .det-more { display: none; }
 .game-view .det-more, .game-view .det-less, .game-view .det .det-sources-toggle { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 12px 0 0; margin: 2px 0 0; cursor: pointer;
   font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ui-ink-soft); background: none; border: 0;
@@ -456,3 +456,6 @@
   .sbb-board { --sbb-columns: 46px 56px minmax(0, 1fr) 44px 52px; }
   .sbb-cols, .sbb-row { column-gap: 6px; }
 }
+
+.game-view .det-title-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--ui-accent); }
+.game-view .det-title-link:hover { color: var(--ui-accent); }

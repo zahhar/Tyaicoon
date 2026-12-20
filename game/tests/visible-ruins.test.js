@@ -18,10 +18,19 @@ test('mural authorship is visible and a secure reference can be followed', () =>
   assert.equal(get().links.length,0);
 });
 
-test('a building the profile links to Wikipedia carries that link, and only a Wikipedia address is followed', () => {
-  const get = wikipedia => buildDetails({type: 'building', title: 'Town hall', record: {properties: {wikipedia}}});
-  const model = get({title: 'Rathaus (Schaffhausen)', url: 'https://de.wikipedia.org/wiki/Rathaus_(Schaffhausen)'});
-  assert.deepEqual(model.links.map(l => [l.label, l.url]), [['Wikipedia · Rathaus (Schaffhausen)', 'https://de.wikipedia.org/wiki/Rathaus_(Schaffhausen)']]);
-  assert.equal(get({title: 'x', url: 'https://example.org/wiki/x'}).links.length, 0);
-  assert.equal(get({title: 'x', url: 'javascript:void(0)'}).links.length, 0);
+test('the name of a building the profile links to Wikipedia is the link; only a Wikipedia address is followed there', () => {
+  const get = props => buildDetails({type: 'building', title: 'Town hall', record: {properties: props}});
+  const page = 'https://de.wikipedia.org/wiki/Rathaus_(Schaffhausen)';
+  const model = get({wikipedia: {title: 'Rathaus (Schaffhausen)', url: page}});
+  assert.equal(model.titleLink, page);
+  assert.equal(model.links.length, 0, 'no second line under the name');
+  assert.equal(get({wikipedia: {title: 'x', url: 'https://example.org/wiki/x'}}).titleLink, null);
+  assert.equal(get({wikipedia: {title: 'x', url: 'javascript:void(0)'}}).titleLink, null);
+  assert.equal(get({}).titleLink, null);
+});
+
+test('a point of the profile (a vessel) can link its name to any https page', () => {
+  const get = link => buildDetails({type: 'memorial', title: 'Schiff Hotel', record: {properties: {kind: 'memorial', link}}});
+  assert.equal(get({url: 'https://www.urh.ch/schiff-hotel', title: 'Schiff Hotel'}).titleLink, 'https://www.urh.ch/schiff-hotel');
+  assert.equal(get({url: 'http://www.urh.ch/'}).titleLink, null);
 });

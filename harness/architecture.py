@@ -143,6 +143,10 @@ def compile_architecture(context, buildings, geography, terrain=None):
                 raise ValueError(f"Landmark place {target} is already a mapped object.")
             point = dict(type="Feature", id=target, geometry=dict(type="Point", coordinates=[float(place["lon"]), float(place["lat"])]),
                          properties=dict(kind="memorial", name=spec.get("name") or place.get("name") or target))
+            if link := place.get("link"):
+                if not str(link).startswith("https://"):
+                    raise ValueError(f"Landmark place {target}: link must be an https address.")
+                point["properties"]["link"] = dict(url=link, title=point["properties"]["name"])
             geography["features"].append(point)
             features[target] = point
         if target in targets or target not in features:

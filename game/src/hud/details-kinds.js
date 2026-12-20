@@ -397,9 +397,9 @@ export function buildDetails(sel) {
   const wiki = val(c.thing?.wikipedia) ?? val(c.street?.wikipedia);
   const links = wiki ? Object.entries(wiki).filter(([, url]) => /^https:\/\/[a-z]+\.wikipedia\.org\//.test(url)).map(([lang, url]) => ({label: lang === 'lt' ? 'Wikipedija' : 'Wikipedia', url})) : [];
 
-  // A building the city profile links to its Wikipedia page (building_overrides `wikipedia`).
-  const own = props.wikipedia;
-  if (typeof own?.url === 'string' && /^https:\/\/[a-z]+\.wikipedia\.org\//.test(own.url) && !links.some(l => l.url === own.url)) links.unshift({label: own.title ? `Wikipedia · ${own.title}` : 'Wikipedia', url: own.url});
+  // The title is the link when the profile gives the thing a page: building_overrides `wikipedia`, or `link` (a vessel's operator page).
+  const own = props.wikipedia ?? props.link;
+  const titleLink = typeof own?.url === 'string' && (/^https:\/\/[a-z]+\.wikipedia\.org\//.test(own.url) || (own === props.link && own.url.startsWith('https://'))) ? own.url : null;
 
   const reference = mural?.sources?.[1];
   if (typeof reference === 'string' && reference.startsWith('https://')) links.push({label: t('Mural'), url: reference});
@@ -426,11 +426,11 @@ export function buildDetails(sel) {
   const kindLabel = modes.length ? stopKind(modes.map(modeWord)) : sel.subtitle ?? '';
   return {
     type: sel.type, id: sel.id ?? null, kind: kindLabel, title: sel.title, official: text(sel.official) && text(sel.official) !== sel.title ? text(sel.official) : '',
-    addressGloss: streetGloss(glosses, header.text), titleGloss: glosses?.[sel.title],
+    addressGloss: streetGloss(glosses, header.text), titleGloss: glosses?.[sel.title], titleLink,
     address: header.text, addressMark: headerMark, lines: thing, place, city: cityLine, stories, links, note, sources,
     suppressed: c.suppressed, outbuilding, short: lead?.length ? lead.map(l => l.id) : shortLines([...thing, ...place], sel.family, sel.type),
   };
 }
 
 // Whether a model has anything to open: a line, a place, a city line or a story.
-export const hasContent = model => Boolean(model && (model.lines.length || model.place.length || model.city || model.stories.length || model.links?.length));
+export const hasContent = model => Boolean(model && (model.lines.length || model.place.length || model.city || model.stories.length || model.links?.length || model.titleLink));

@@ -345,6 +345,8 @@ def build_vectors(context):
         )
 
     for osm_id, way in sorted(ways.items()):
+        if osm_id in context.config.get("ignored_ways", []):
+            continue  # a mapped way the profile leaves out (a path drawn on top of a deck it already belongs to)
         tags = _tags(way)
         highway = tags.get("highway")
         name = bridge_names.get(osm_id, tags.get("name:en"))

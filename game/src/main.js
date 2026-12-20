@@ -55,6 +55,7 @@ import { streetFactsFor } from './hud/details-kinds.js';
 import { flags as perfFlags, measureStream, createPerf, runBench, readScene, sceneReady, sceneFailed, exposeViewer, random as perfRandom, firstFrame, playable } from './perf.js';
 import { createStreaming, openingTiles, sceneFrame, warmTileDownloads, wrapScene } from './tiles.js';
 import { createEvents } from './events/events.js';
+import { createSites } from './sites/sites.js';
 import { BEAT_COLUMNS, FLIGHT_KEY, createFlightRecorder, describeBeat, describeFlight, flightReport } from './flight-recorder.js';
 import { startWalk } from './walk-autopilot.js';
 import { installWarmup, registerWarmup, warmObjects } from './warmup.js';
@@ -297,7 +298,7 @@ function onCompileTimeout() {
 }
 
 function createRenderer() {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
   installShaderCompile(renderer, {waitMs: surveyMode ? Infinity : COMPILE_WAIT_MS, onTimeout: onCompileTimeout});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioMax));
   watchContext(renderer);
@@ -1208,6 +1209,7 @@ async function loadViewer(data, baseUrl) {
   const christmas = surveyMode ? null : createChristmas({scene, camera, controls, renderer, model, streaming, data, clock, render, player: radioPlayer,
     hooks: {freeze: on => { streaming.freezeWater?.(on); fountains?.setFrozen?.(on); }}});
   const wildlife = surveyMode ? null : createWildlife({scene, camera, model, streaming, data, render});
+  const sites = surveyMode ? null : createSites({scene, camera, canvas: renderer.domElement, hud: element('hud'), model, streaming, clock, data, render});
   const events = surveyMode ? null : createEvents({scene, camera, canvas: renderer.domElement, hud: element('hud'), model, streaming, clock, data, render});
   let fleetPreview, scheduled, displayBodies=[];
   const ride = !surveyMode && params.get('hud') !== '0' ? createRide({
@@ -1358,6 +1360,7 @@ async function loadViewer(data, baseUrl) {
     if (christmas?.tick(time)) render();
     if (wildlife?.tick(time)) render();
     if (events?.tick(time)) render();
+    if (sites?.tick(time)) render();
     const yard=fleetPreview?.tick(time);
     let moved=false;
     // Commit both fleets together; a newly available bus pose also invalidates
@@ -2116,6 +2119,8 @@ async function loadViewer(data, baseUrl) {
       return;
     }
     chosen = assistedPick(position, padding, chosen) ?? chosen;
+    // A click on a construction site (its things stand in the scene; the ray was set by the pick above) unless something nearer is in front of it.
+    if (!refined && sites?.pick(ray, chosen?.hit?.distance ?? Infinity)) { if (selectedFeature) selectMesh(null); return; }
     const leaf = chosen?.refine || chosen?.feature?.inspectionLeaf;
     if (leaf && !refined) {
       const view = camera.matrixWorld.clone();
@@ -2710,6 +2715,7 @@ async function loadViewer(data, baseUrl) {
   window.__viewer.christmas = christmas;
   window.__viewer.wildlife = wildlife;
   window.__viewer.events = events;
+  window.__viewer.sites = sites;
   window.__viewer.radio = radioPlayer;
   window.__viewer.camera = {
     mode: surveyMode ? 'survey' : 'game',

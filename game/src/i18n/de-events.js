@@ -5,4 +5,7 @@ export default {
   'all day': 'ganztägig',
   'Source: ': 'Quelle: ',
   'Close': 'Schliessen',
+  'Construction site': 'Baustelle',
+  'Civil engineering': 'Tiefbau',
+  'Building construction': 'Hochbau',
 };

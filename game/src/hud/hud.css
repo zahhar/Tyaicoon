@@ -499,7 +499,7 @@ body.no-place-search .sbb-board { max-height: calc(100vh - 90px); }
   body.no-place-search .sbb-board, body.no-place-search .greeting { top: 12px; right: 64px; }
 }
 /* Events of the day (events/events.js): a pulsing pin above the building, and a card in the interface's own type. */
-body.no-hud .event-layer { display: none; }
+body.no-hud .event-layer, body.no-hud .event-card { display: none; }
 .game-view .event-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
 .game-view .hud .event-pin { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
   pointer-events: auto; will-change: transform; color: #3b2a0c; background: radial-gradient(circle at 35% 30%, #fff1c9, var(--ui-accent) 62%, #c99a4d);

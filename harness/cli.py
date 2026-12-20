@@ -95,6 +95,10 @@ def build(args):
         from .christmas import compile_christmas
 
         scene["christmas"] = compile_christmas(spec, config.get("bbox"))
+    if spec := config.get("construction"):
+        from .construction import compile_construction
+
+        scene["construction"] = compile_construction(spec)
     if spec := config.get("events"):
         from .events import compile_events
 

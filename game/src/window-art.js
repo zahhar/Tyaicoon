@@ -61,13 +61,13 @@ export function wallPanels({a, b, length}, outward, {storeys, storeyHeight, word
   return panels;
 }
 
-const GLASS_DAY = 0x23323f;
+const GLASS_DAY = new THREE.Color(0x5d7586), GLASS_NIGHT = new THREE.Color(0x1a2530);   // the glass of the ordinary windows: sky by day, dark by night
 
 export function createWindowArt({scene, model, streaming, data, render}) {
   const specs = data.windowArt?.entries;
   if (!specs?.length) return null;
-  const glass = new THREE.MeshStandardMaterial({color: GLASS_DAY, roughness: 0.3, metalness: 0.15, emissive: 0x000000});
-  const lamp = new THREE.MeshStandardMaterial({color: GLASS_DAY, roughness: 0.3, metalness: 0.15, emissive: 0xffd08a, emissiveIntensity: 0});
+  const glass = new THREE.MeshStandardMaterial({color: GLASS_DAY.clone(), roughness: 0.3, metalness: 0.15, emissive: 0x000000});
+  const lamp = new THREE.MeshStandardMaterial({color: GLASS_DAY.clone(), roughness: 0.3, metalness: 0.15, emissive: 0xffd08a, emissiveIntensity: 0});
   const group = new THREE.Group();
   group.name = 'Window art';
   scene.add(group);
@@ -132,7 +132,8 @@ export function createWindowArt({scene, model, streaming, data, render}) {
       if (night === shown) return false;
       shown = night;
       lamp.emissiveIntensity = night * 1.6;
-      glass.emissive.setRGB(0, 0, 0);
+      glass.color.lerpColors(GLASS_DAY, GLASS_NIGHT, Math.min(1, night * 1.4));
+      lamp.color.copy(glass.color);
       return true;
     },
     get built() { return done.size; },

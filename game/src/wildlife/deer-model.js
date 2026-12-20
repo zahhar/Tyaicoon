@@ -36,47 +36,66 @@ function part(parent, geometry, key, x = 0, y = 0, z = 0, shadow = true) {
   return mesh;
 }
 
+const unitSphere = () => {
+  if (!geometries.has('sphere')) geometries.set('sphere', new THREE.SphereGeometry(1, 12, 9));
+  return geometries.get('sphere');
+};
+function ellipsoid(parent, key, rx, ry, rz, x, y, z) {
+  const mesh = part(parent, unitSphere(), key, x, y, z);
+  mesh.scale.set(rx, ry, rz);
+  return mesh;
+}
+// A tapered cylinder hanging from its top (legs) or lying along +z from its start (the neck).
+function taper(parent, key, top, bottom, length, along, x, y, z) {
+  const id = ['taper', top, bottom, length, along].join('/');
+  if (!geometries.has(id)) {
+    const g = new THREE.CylinderGeometry(top, bottom, length, 8);
+    if (along) { g.rotateX(Math.PI / 2); g.translate(0, 0, length / 2); } else g.translate(0, -length / 2, 0);
+    geometries.set(id, g);
+  }
+  return part(parent, geometries.get(id), key, x, y, z);
+}
+
 export function createDeer({stag = false, scale = 1} = {}) {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
-  const s = stag ? 1.14 : 1;
-  body.scale.setScalar(scale * s);
-  const hip = 0.66;
-  part(body, box(0.4, 0.4, 0.62, 0, 0.3), 'coat', 0, 0.82, 0);          // chest and shoulders
-  part(body, box(0.38, 0.38, 0.6, -0.01, -0.28), 'coat', 0, 0.8, 0);   // hindquarters
-  part(body, box(0.36, 0.1, 0.9), 'belly', 0, 0.64, 0.02);
-  part(body, box(0.28, 0.07, 1.0), 'back', 0, 1.04, -0.02);
-  part(body, box(0.3, 0.3, 0.06), 'rump', 0, 0.86, -0.6);
-  const tail = part(body, box(0.05, 0.2, 0.05, -0.1, 0), 'tail', 0, 0.98, -0.62);
-  tail.rotation.x = 0.35;
+  body.scale.setScalar(scale * (stag ? 1.14 : 1));
+  const hip = 0.68;
+  ellipsoid(body, 'coat', 0.2, 0.22, 0.36, 0, 0.88, 0.26);            // chest and shoulders
+  ellipsoid(body, 'coat', 0.2, 0.21, 0.34, 0, 0.86, -0.26);           // hindquarters
+  ellipsoid(body, 'coat', 0.19, 0.2, 0.42, 0, 0.86, 0);               // the middle
+  ellipsoid(body, 'belly', 0.17, 0.1, 0.46, 0, 0.72, 0.02);
+  ellipsoid(body, 'back', 0.1, 0.05, 0.5, 0, 1.04, -0.02);
+  ellipsoid(body, 'rump', 0.15, 0.17, 0.05, 0, 0.86, -0.58);
+  const tail = taper(body, 'tail', 0.03, 0.015, 0.2, false, 0, 0.98, -0.6);
+  tail.rotation.x = -0.25;
   const legs = [];
-  for (const [x, z, front] of [[0.12, 0.38, true], [-0.12, 0.38, true], [0.12, -0.4, false], [-0.12, -0.4, false]]) {
+  for (const [x, z, front] of [[0.11, 0.34, true], [-0.11, 0.34, true], [0.11, -0.38, false], [-0.11, -0.38, false]]) {
     const joint = new THREE.Group();
     joint.position.set(x, hip, z);
-    part(joint, box(0.085, hip * 0.82, 0.085, -hip * 0.41), 'coat', 0, 0, 0);
-    part(joint, box(0.08, 0.05, 0.1, 0, 0.01), 'hoof', 0, -hip * 0.82 - 0.02, 0);
+    taper(joint, 'coat', 0.06, 0.028, hip - 0.04, false, 0, 0, 0);
+    ellipsoid(joint, 'hoof', 0.033, 0.035, 0.05, 0, -hip + 0.02, 0.01);
     body.add(joint);
     legs.push({joint, front, side: x > 0 ? 1 : -1});
   }
   const neck = new THREE.Group();
   neck.position.set(0, 0.96, 0.46);
-  part(neck, box(0.16, 0.17, 0.48, 0, 0.24), 'coat', 0, 0, 0);
+  taper(neck, 'coat', 0.065, 0.11, 0.5, true, 0, 0, 0);
   const head = new THREE.Group();
-  head.position.set(0, 0, 0.5);
-  part(head, box(0.14, 0.16, 0.3, 0, 0.08), 'head', 0, 0, 0);
-  part(head, box(0.1, 0.09, 0.1, 0, 0.0), 'hoof', 0, -0.02, 0.2);
+  head.position.set(0, 0, 0.52);
+  ellipsoid(head, 'head', 0.075, 0.085, 0.16, 0, 0, 0.08);
+  ellipsoid(head, 'hoof', 0.04, 0.035, 0.05, 0, -0.02, 0.24);
   for (const side of [-1, 1]) {
-    const ear = part(head, box(0.04, 0.15, 0.07), 'head', side * 0.1, 0.12, -0.02);
-    ear.rotation.z = -side * 0.5;
+    const ear = ellipsoid(head, 'head', 0.025, 0.09, 0.04, side * 0.09, 0.08, -0.03);
+    ear.rotation.z = -side * 0.6;
     if (stag) {
       const antler = new THREE.Group();
-      antler.position.set(side * 0.06, 0.12, -0.04);
+      antler.position.set(side * 0.06, 0.1, -0.02);
       antler.rotation.set(-0.35, 0, -side * 0.35);
       part(antler, box(0.025, 0.4, 0.025, 0.2), 'antler', 0, 0, 0);
-      const flat = part(antler, palm(), 'antler', 0, 0.38, 0);
-      flat.rotation.y = side > 0 ? 0 : Math.PI;
-      flat.scale.set(side * 1.0, 1, 1);
+      const flat = part(antler, palm(), 'antler', 0, 0.36, 0);
+      flat.scale.set(side * 1.1, 1.1, 1);
       head.add(antler);
     }
   }

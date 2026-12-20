@@ -7,5 +7,6 @@ import details from './de-details.js';
 import main from './de-main.js';
 import christmas from './de-christmas.js';
 import radio from './de-radio.js';
+import events from './de-events.js';
 
-export default {...station, ...html, ...hud, ...details, ...main, ...christmas, ...radio};
+export default {...station, ...html, ...hud, ...details, ...main, ...christmas, ...radio, ...events};

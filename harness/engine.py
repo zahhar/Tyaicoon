@@ -42,8 +42,10 @@ def compile_engine(site, folder):
 LIVE_PATH = "/live/rail-delays.json"
 
 
-def live_handler(directory, poller):
-    """Static files of the packaged site and, with a poller, the station's delays at LIVE_PATH (never cached)."""
+def live_handler(directory, poller, agenda=None):
+    """Static files of the packaged site, the station's delays at LIVE_PATH with a poller and today's events at
+    events.LIVE_PATH with an agenda (never cached)."""
+    from .events import LIVE_PATH as EVENTS_PATH
 
     class Handler(SimpleHTTPRequestHandler):
         def end_headers(self):
@@ -53,9 +55,11 @@ def live_handler(directory, poller):
             super().end_headers()
 
         def do_GET(self):
-            if poller is None or urlsplit(self.path).path != LIVE_PATH:
+            path = urlsplit(self.path).path
+            live = poller if path == LIVE_PATH else agenda if path == EVENTS_PATH else None
+            if live is None:
                 return super().do_GET()
-            body = poller.json()
+            body = live.json()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -79,6 +83,14 @@ def station_poller(bundle, environ=os.environ):
     return Poller(service["calls"], read_key(environ), url=environ.get("OPENTRANSPORTDATA_GTFSRT_URL", URL))
 
 
+def events_agenda(bundle):
+    """The agenda of the city's `events` key, or None when the profile has none."""
+    from .events import Agenda
+
+    section = json.loads((bundle / "scene.json").read_text()).get("events")
+    return Agenda(section) if section else None
+
+
 def play(config, port):
     from .package import package
 
@@ -92,12 +104,15 @@ def play(config, port):
         site = Path(work) / "site"
         package(ROOT / "generated" / (identifier + "-tiles") / "scene.json", site, engine=True)
         poller = station_poller(ROOT / "generated" / (identifier + "-tiles"))
-        handler = live_handler(site, poller)
+        agenda = events_agenda(ROOT / "generated" / (identifier + "-tiles"))
+        handler = live_handler(site, poller, agenda)
         if poller:
             from .rail_live import KEY_ENVIRONMENT
 
             print("Live train delays: " + ("on (opentransportdata.swiss, key found)" if poller.key else
                   f"off. Set {KEY_ENVIRONMENT} or ~/.config/tyaicoon/opentransportdata.key"), flush=True)
+        if agenda:
+            print("Events of the day: " + agenda.section["url"], flush=True)
         with ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
             print(
                 f"Explore {identifier} at http://127.0.0.1:{server.server_port}/  (Ctrl+C to stop)",

@@ -498,5 +498,32 @@ body.no-place-search .sbb-board { max-height: calc(100vh - 90px); }
 @media (max-width: 620px) {
   body.no-place-search .sbb-board, body.no-place-search .greeting { top: 12px; right: 64px; }
 }
+/* Events of the day (events/events.js): a pulsing pin above the building, and a card in the interface's own type. */
+body.no-hud .event-layer { display: none; }
+.game-view .event-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.game-view .hud .event-pin { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  pointer-events: auto; will-change: transform; color: #3b2a0c; background: radial-gradient(circle at 35% 30%, #fff1c9, var(--ui-accent) 62%, #c99a4d);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 14px 3px var(--ui-accent-glow), 0 2px 8px rgba(0, 0, 0, .55); text-shadow: none; -webkit-text-stroke: 0; }
+.game-view .event-pin[data-on="false"], .game-view .event-pin[data-visible="false"] { display: none; }
+.game-view .event-pin:hover, .game-view .event-pin:focus-visible, .game-view .event-pin[aria-expanded="true"] { outline: none; filter: brightness(1.12) saturate(1.1); }
+.game-view .event-pin-icon { width: 20px; height: 20px; fill: currentColor; }
+.game-view .event-pin-ring { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--ui-accent); pointer-events: none; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .game-view .event-pin-ring { animation: event-pulse 2.4s ease-out infinite; } }
+@keyframes event-pulse { from { transform: scale(1); opacity: .85; } to { transform: scale(2.3); opacity: 0; } }
+.game-view .event-pin-count { position: absolute; right: -6px; top: -6px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #1d2a3a;
+  color: #fff; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; text-shadow: none; -webkit-text-stroke: 0; }
+.game-view .event-pin-count:empty { display: none; }
+.game-view .event-card { position: absolute; left: 0; top: 0; width: min(290px, calc(100% - 24px)); box-sizing: border-box; padding: 2px 30px 4px 0; pointer-events: auto; will-change: transform; }
+.game-view .event-card[hidden] { display: none; }
+.game-view .event-card[data-on="false"] { opacity: 0; pointer-events: none; }
+.game-view .event-card .det-title { margin-top: 6px; }
+.game-view .event-card .event-title + .det-address { margin-top: 2px; }
+.game-view .event-place { margin-top: 8px; }
+.game-view .event-source { margin: 8px 0 0; font-size: 12px; letter-spacing: .06em; color: var(--ui-ink-soft); }
+.game-view .event-source-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ui-accent); }
+.game-view .event-source-link:hover { color: var(--ui-accent); }
+.game-view .hud .event-close { position: absolute; right: -2px; top: -6px; width: 32px; height: 32px; font-size: 24px; line-height: 1; cursor: pointer; color: var(--ui-ink); pointer-events: auto; }
+.game-view .event-close:hover { color: var(--ui-accent); }
+
 .game-view .det-title-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--ui-accent); }
 .game-view .det-title-link:hover { color: var(--ui-accent); }

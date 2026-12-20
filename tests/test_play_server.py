@@ -5,6 +5,7 @@ import json
 import tempfile
 import threading
 import unittest
+import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -18,10 +19,10 @@ class FakePoller:
 
 
 class PlayServer(unittest.TestCase):
-    def fetch(self, poller, path):
+    def fetch(self, poller, path, agenda=None):
         with tempfile.TemporaryDirectory() as folder:
             Path(folder, "scene.json").write_text("{}")
-            with ThreadingHTTPServer(("127.0.0.1", 0), live_handler(folder, poller)) as server:
+            with ThreadingHTTPServer(("127.0.0.1", 0), live_handler(folder, poller, agenda)) as server:
                 threading.Thread(target=server.serve_forever, daemon=True).start()
                 try:
                     with urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}{path}", timeout=10) as r:
@@ -41,6 +42,19 @@ class PlayServer(unittest.TestCase):
         self.assertEqual(headers["Content-Type"], "application/json")
         self.assertEqual(headers["Cache-Control"], "no-cache")
         self.assertEqual(json.loads(body)["status"], "ok")
+
+    def test_the_agenda_is_served_at_its_own_path_only_when_the_city_has_one(self):
+        from harness.events import LIVE_PATH as EVENTS
+
+        class Agenda:
+            def json(self):
+                return json.dumps({"date": "2026-12-20", "events": []}).encode()
+
+        status, headers, body = self.fetch(None, EVENTS, Agenda())
+        self.assertEqual((status, json.loads(body)["date"], headers["Cache-Control"]), (200, "2026-12-20", "no-cache"))
+        with self.assertRaises(urllib.error.HTTPError) as missing:
+            self.fetch(None, EVENTS)
+        self.assertEqual(missing.exception.code, 404)
 
 
 if __name__ == "__main__":

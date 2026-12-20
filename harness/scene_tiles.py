@@ -1723,6 +1723,7 @@ GLOBAL_REASONS = {
     "ui": "interface language of the city (game/src/i18n.js); not spatial",
     "radio": "local radio stations of the city for the radio button (harness/radio.py); a few URLs, not tiled",
     "christmas": "Christmas mode: radio stations and decoration places (harness/christmas.py); a few places, not tiled",
+    "events": "agenda of the day: where to ask for it and the time zone (harness/events.py); fetched live, not tiled",
     "wildlife": "herds of animals in a mapped enclosure (harness/wildlife.py); a ring of points per herd, not tiled",
     "liveTransit": "reference to a separate file copied next to the manifest",
     "railService": "reference to the dated station train calls, copied next to the manifest",

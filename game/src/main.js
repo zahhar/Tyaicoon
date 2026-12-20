@@ -54,6 +54,7 @@ import { createFacts, fetchJson as fetchFactsJson } from './hud/facts.js';
 import { streetFactsFor } from './hud/details-kinds.js';
 import { flags as perfFlags, measureStream, createPerf, runBench, readScene, sceneReady, sceneFailed, exposeViewer, random as perfRandom, firstFrame, playable } from './perf.js';
 import { createStreaming, openingTiles, sceneFrame, warmTileDownloads, wrapScene } from './tiles.js';
+import { createEvents } from './events/events.js';
 import { BEAT_COLUMNS, FLIGHT_KEY, createFlightRecorder, describeBeat, describeFlight, flightReport } from './flight-recorder.js';
 import { startWalk } from './walk-autopilot.js';
 import { installWarmup, registerWarmup, warmObjects } from './warmup.js';
@@ -1207,6 +1208,7 @@ async function loadViewer(data, baseUrl) {
   const christmas = surveyMode ? null : createChristmas({scene, camera, controls, renderer, model, streaming, data, clock, render, player: radioPlayer,
     hooks: {freeze: on => { streaming.freezeWater?.(on); fountains?.setFrozen?.(on); }}});
   const wildlife = surveyMode ? null : createWildlife({scene, camera, model, streaming, data, render});
+  const events = surveyMode ? null : createEvents({scene, camera, canvas: renderer.domElement, hud: element('hud'), model, streaming, clock, data, render});
   let fleetPreview, scheduled, displayBodies=[];
   const ride = !surveyMode && params.get('hud') !== '0' ? createRide({
     controls, camera, reducedMotion, button:element('ride-button'),
@@ -1355,6 +1357,7 @@ async function loadViewer(data, baseUrl) {
     if (fountains?.tick(time, camera)) render();
     if (christmas?.tick(time)) render();
     if (wildlife?.tick(time)) render();
+    if (events?.tick(time)) render();
     const yard=fleetPreview?.tick(time);
     let moved=false;
     // Commit both fleets together; a newly available bus pose also invalidates
@@ -2706,6 +2709,7 @@ async function loadViewer(data, baseUrl) {
   // camera-path.mjs). Coordinates are CSS pixels of the page and scene metres.
   window.__viewer.christmas = christmas;
   window.__viewer.wildlife = wildlife;
+  window.__viewer.events = events;
   window.__viewer.radio = radioPlayer;
   window.__viewer.camera = {
     mode: surveyMode ? 'survey' : 'game',

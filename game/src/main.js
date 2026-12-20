@@ -41,6 +41,7 @@ import { loadMassing } from './massing.js';
 import { prepareIntro, shotCamera, startIntro } from './intro.js';
 import './intro.css';
 import { HAZE2, haze2Length, patchFogChunk } from './haze2.js';
+import { EDGE_FADE_M, patchEdgeFade, plotBounds } from './edge-fade.js';
 import { createSkyDome } from './sky-dome.js';
 import { nearPlane } from './tiles.js';
 import { statuses } from './geometry.js';
@@ -52,7 +53,7 @@ import { createTransitLookup, matchPlatform, clockText } from './hud/transit-loo
 import { createFacts, fetchJson as fetchFactsJson } from './hud/facts.js';
 import { streetFactsFor } from './hud/details-kinds.js';
 import { flags as perfFlags, measureStream, createPerf, runBench, readScene, sceneReady, sceneFailed, exposeViewer, random as perfRandom, firstFrame, playable } from './perf.js';
-import { createStreaming, openingTiles, warmTileDownloads, wrapScene } from './tiles.js';
+import { createStreaming, openingTiles, sceneFrame, warmTileDownloads, wrapScene } from './tiles.js';
 import { BEAT_COLUMNS, FLIGHT_KEY, createFlightRecorder, describeBeat, describeFlight, flightReport } from './flight-recorder.js';
 import { startWalk } from './walk-autopilot.js';
 import { installWarmup, registerWarmup, warmObjects } from './warmup.js';
@@ -612,6 +613,11 @@ function updateInspection(feature, sources, modeledRoof, architecture, partial =
 
 async function loadViewer(data, baseUrl) {
   await applyNightLook(data, params);
+  // The plot's edge goes into the haze (edge-fade.js) in the game view; ?edgeFade=0 leaves the straight cut, ?edgeFade=METRES sets the width.
+  if (!surveyMode && data.bbox?.length === 4 && params.get('edgeFade') !== '0') {
+    const width = Number(params.get('edgeFade')) || EDGE_FADE_M;
+    patchEdgeFade(THREE.ShaderChunk, plotBounds(sceneFrame(data)), width);
+  }
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#dce5e9');
   // One fog object for the whole session (docs/MUNICIPAL.md, shader warm-up): fog is part of every

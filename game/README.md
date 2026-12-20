@@ -65,6 +65,10 @@ Drag the ground or use WASD and arrow keys. Scroll or pinch to zoom. Alt+drag or
 
 Use `?cam=longitude,latitude,distance_m,heading_deg,tilt_deg` to share a view. Combine it with `names=1` or `survey=1`. Use `time=13:30` to pause at a fixed instant or `time=13:30&speed=1` to watch vehicles move from that time. Use `traffic=0` for a comparison without traffic and `perf=1` to inspect rendering costs. Enable `ground=2` only when a near-ground index has been built and installed.
 
+## The edge of the plot
+
+Nothing is drawn beyond the district's bounding box, so the game fades everything into the haze colour over the last 100 m inside the edge ([edge-fade.js](src/edge-fade.js)). Roads, rails and water end in the sky's own haze (pale by day, dusk blue at night), and trains and cars leave the plot into it instead of stopping at a straight cut. It patches three.js's fog chunks once at load and affects every fogged material, so it costs one `min` and one `smoothstep` per fragment. `?edgeFade=METRES` changes the width and `?edgeFade=0` restores the straight cut; the Survey view is never faded.
+
 ## Traffic and public transport
 
 A district with `traffic: true` supplies the lane network. To run cars, add an area `clock` and `road_traffic_file`. The [harbor profile](../examples/harbor/area.json) connects three inputs.

@@ -17,3 +17,11 @@ test('mural authorship is visible and a secure reference can be followed', () =>
   mural.sources[1]='javascript:void(0)';
   assert.equal(get().links.length,0);
 });
+
+test('a building the profile links to Wikipedia carries that link, and only a Wikipedia address is followed', () => {
+  const get = wikipedia => buildDetails({type: 'building', title: 'Town hall', record: {properties: {wikipedia}}});
+  const model = get({title: 'Rathaus (Schaffhausen)', url: 'https://de.wikipedia.org/wiki/Rathaus_(Schaffhausen)'});
+  assert.deepEqual(model.links.map(l => [l.label, l.url]), [['Wikipedia · Rathaus (Schaffhausen)', 'https://de.wikipedia.org/wiki/Rathaus_(Schaffhausen)']]);
+  assert.equal(get({title: 'x', url: 'https://example.org/wiki/x'}).links.length, 0);
+  assert.equal(get({title: 'x', url: 'javascript:void(0)'}).links.length, 0);
+});

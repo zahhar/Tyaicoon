@@ -137,13 +137,16 @@ export function createDetails({element, nameRoot, enrich = () => ({}), onAction 
     stories.replaceChildren(...model.stories.map(storyNode));
     stories.hidden = !model.stories.length;
     note.textContent = keepAddress(model.note ?? ''); note.hidden = !model.note;
-    links.replaceChildren(...(model.links.length ? [make('span', 'det-lab', t('More')), make('span', 'det-cell')] : []));
+    const wikiFirst = model.links.length && /^Wikipedia · /.test(model.links[0].label);
+    links.replaceChildren(...(model.links.length ? [make('span', 'det-lab', wikiFirst ? 'Wikipedia' : t('More')), make('span', 'det-cell')] : []));
     if (model.links.length) model.links.forEach((l, i) => {
-      const a = make('a', 'det-link', l.label); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      const a = make('a', 'det-link', wikiFirst && i === 0 ? l.label.replace(/^Wikipedia · /, '') : l.label); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       if (i) links.lastChild.append(' · ');
       links.lastChild.append(a);
     });
     links.hidden = !model.links.length;
+    // A link to the thing's Wikipedia page stays in the short block; the other references wait under More.
+    if (model.links.some(l => /^Wikipedia/.test(l.label))) links.dataset.primary = 'true'; else delete links.dataset.primary;
     sourcesList.replaceChildren(...model.sources.map(s => { const p = make('p', 'det-source'); p.append(make('sup', 'det-mark', String(s.n)), ` ${keepAddress(s.text)}`); return p; }));
     sourcesBox.hidden = !model.sources.length;
     if (sourcesToggle) { sourcesToggle.hidden = !model.sources.length; sourcesToggle.textContent = t('Sources {n}', {n: model.sources.length}); }

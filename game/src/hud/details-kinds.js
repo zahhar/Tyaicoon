@@ -397,6 +397,10 @@ export function buildDetails(sel) {
   const wiki = val(c.thing?.wikipedia) ?? val(c.street?.wikipedia);
   const links = wiki ? Object.entries(wiki).filter(([, url]) => /^https:\/\/[a-z]+\.wikipedia\.org\//.test(url)).map(([lang, url]) => ({label: lang === 'lt' ? 'Wikipedija' : 'Wikipedia', url})) : [];
 
+  // A building the city profile links to its Wikipedia page (building_overrides `wikipedia`).
+  const own = props.wikipedia;
+  if (typeof own?.url === 'string' && /^https:\/\/[a-z]+\.wikipedia\.org\//.test(own.url) && !links.some(l => l.url === own.url)) links.unshift({label: own.title ? `Wikipedia · ${own.title}` : 'Wikipedia', url: own.url});
+
   const reference = mural?.sources?.[1];
   if (typeof reference === 'string' && reference.startsWith('https://')) links.push({label: t('Mural'), url: reference});
   let references = 0;
@@ -429,4 +433,4 @@ export function buildDetails(sel) {
 }
 
 // Whether a model has anything to open: a line, a place, a city line or a story.
-export const hasContent = model => Boolean(model && (model.lines.length || model.place.length || model.city || model.stories.length));
+export const hasContent = model => Boolean(model && (model.lines.length || model.place.length || model.city || model.stories.length || model.links?.length));

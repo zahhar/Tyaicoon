@@ -1584,6 +1584,9 @@ async function loadViewer(data, baseUrl) {
     setView: async (key, useApproach) => { setView(key, useApproach); await settleView(); await settleShadows(); },
     kindOf: view => groupOf(view)[2],
     vehiclesSettled: () => !fleetPending && (!traffic || traffic.synced?.() !== false) && (!scheduled || scheduled.synced?.() !== false)});
+  // The view turns freely all the way round (Q / E, Alt or middle-drag, two-finger twist); these buttons turn it by an eighth of a circle.
+  element('rotate-left').addEventListener('click', () => controls.flyTo({azimuth: controls.getAzimuthalAngle() - Math.PI / 4}));
+  element('rotate-right').addEventListener('click', () => controls.flyTo({azimuth: controls.getAzimuthalAngle() + Math.PI / 4}));
   element('zoom-in').addEventListener('click', () => controls.zoomBy(0.7));
   element('zoom-out').addEventListener('click', () => controls.zoomBy(1 / 0.7));
   // Compass: click turns north up, double-click returns home; the Home key also returns home.

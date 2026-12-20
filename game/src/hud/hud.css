@@ -499,7 +499,7 @@ body.no-place-search .sbb-board { max-height: calc(100vh - 90px); }
   body.no-place-search .sbb-board, body.no-place-search .greeting { top: 12px; right: 64px; }
 }
 /* Events of the day (events/events.js): a pulsing pin above the building, and a card in the interface's own type. */
-body.no-hud .event-layer, body.no-hud .event-card { display: none; }
+body.no-hud .event-layer, body.no-hud .event-card, body.no-hud .live-layer { display: none; }
 .game-view .event-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
 .game-view .hud .event-pin { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
   pointer-events: auto; will-change: transform; color: #3b2a0c; background: radial-gradient(circle at 35% 30%, #fff1c9, var(--ui-accent) 62%, #c99a4d);
@@ -524,6 +524,31 @@ body.no-hud .event-layer, body.no-hud .event-card { display: none; }
 .game-view .event-source-link:hover { color: var(--ui-accent); }
 .game-view .hud .event-close { position: absolute; right: -2px; top: -6px; width: 32px; height: 32px; font-size: 24px; line-height: 1; cursor: pointer; color: var(--ui-ink); pointer-events: auto; }
 .game-view .event-close:hover { color: var(--ui-accent); }
+
+/* Buildings that react to a click (live/live-hints.js): a small round badge above the roof that breathes slowly, and the car park card. */
+body.no-hud .live-layer { display: none; }
+.game-view .live-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.game-view .hud .live-hint { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  pointer-events: auto; will-change: transform; color: var(--ui-accent); background: rgba(22, 26, 32, .66); opacity: .88; text-shadow: none; -webkit-text-stroke: 0;
+  box-shadow: 0 0 0 1px rgba(233, 200, 138, .6), 0 1px 5px rgba(0, 0, 0, .55); transition: opacity .2s, filter .2s; }
+.game-view .live-hint[data-on="false"] { display: none; }
+.game-view .live-hint:hover, .game-view .live-hint:focus-visible { opacity: 1; filter: brightness(1.2); outline: none; }
+.game-view .live-hint-icon { width: 14px; height: 14px; fill: currentColor; }
+.game-view .live-hint-letter { font-size: 13px; font-weight: 700; line-height: 1; letter-spacing: 0; }
+.game-view .live-hint::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--ui-accent); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .game-view .live-hint::after { animation: live-breathe 3.8s ease-out infinite; } }
+@keyframes live-breathe { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+.game-view .live-status { margin-top: 3px; font-size: 18px; font-weight: 600; color: var(--ui-ink); }
+.game-view .live-status[data-tone="full"] { color: #ff8a78; }
+.game-view .live-status[data-tone="tight"] { color: #ffb36b; }
+.game-view .live-status[data-tone="unknown"] { font-size: 14px; font-weight: 500; color: var(--ui-ink-soft); }
+.game-view .live-bar { width: 100%; height: 5px; margin: 6px 0 2px; border-radius: 3px; background: rgba(255, 255, 255, .22); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); overflow: hidden; }
+.game-view .live-bar i { display: block; height: 100%; background: #7ac98a; }
+.game-view .live-bar[data-tone="busy"] i { background: #e9c88a; }
+.game-view .live-bar[data-tone="tight"] i { background: #ffa04d; }
+.game-view .live-bar[data-tone="full"] i { background: #ff6b5a; }
+.game-view .live-percent { margin-top: 0; }
+.game-view .live-address { margin-top: 6px; }
 
 .game-view .det-title-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--ui-accent); }
 .game-view .det-title-link:hover { color: var(--ui-accent); }

@@ -150,8 +150,9 @@ export function createSites({scene, camera, canvas, hud, model, streaming, clock
     addMesh(site, coneGeometry(along(ring, 12, 3).map(q => { const [ix, iz] = inward(ring, q); return {x: q.x + ix * 1.2, z: q.z + iz * 1.2}; }), {ground}));
   }
 
-  // The roads that carry traffic, as segments with half their width: a pit leaves them out, so cars never drive over a hole.
-  const HALF_WIDTH = {motorway: 9, trunk: 8, primary: 7, secondary: 6, tertiary: 5, unclassified: 4, residential: 4, living_street: 2.5, service: 3};
+  // The roads that carry through traffic, as segments with half their width: a pit leaves them out, so cars never drive over a hole. Living streets and
+  // service roads are dug up with the rest of the site: the road is closed there.
+  const HALF_WIDTH = {motorway: 9, trunk: 8, primary: 7, secondary: 6, tertiary: 5, unclassified: 4, residential: 4};
   function roadSegments() {
     const segments = [], seen = new Set();
     for (const section of ['geography', 'context']) for (const feature of model.features(section)) {
@@ -159,7 +160,7 @@ export function createSites({scene, camera, canvas, hud, model, streaming, clock
       if (feature.geometry?.type !== 'LineString' || seen.has(feature.id) || p.kind !== 'road' || !half || p.bridge || p.tunnel) continue;
       seen.add(feature.id);
       const points = feature.geometry.coordinates.map(c => model.project(c));
-      for (let i = 1; i < points.length; i++) segments.push([points[i - 1][0], points[i - 1][1], points[i][0], points[i][1], half + 1.3]);
+      for (let i = 1; i < points.length; i++) segments.push([points[i - 1][0], points[i - 1][1], points[i][0], points[i][1], half + 0.8]);
     }
     return segments;
   }

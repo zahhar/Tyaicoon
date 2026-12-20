@@ -56,6 +56,7 @@ import { flags as perfFlags, measureStream, createPerf, runBench, readScene, sce
 import { createStreaming, openingTiles, sceneFrame, warmTileDownloads, wrapScene } from './tiles.js';
 import { createEvents } from './events/events.js';
 import { createSites } from './sites/sites.js';
+import { createLiveHints } from './live/live-hints.js';
 import { BEAT_COLUMNS, FLIGHT_KEY, createFlightRecorder, describeBeat, describeFlight, flightReport } from './flight-recorder.js';
 import { startWalk } from './walk-autopilot.js';
 import { installWarmup, registerWarmup, warmObjects } from './warmup.js';
@@ -1217,6 +1218,10 @@ async function loadViewer(data, baseUrl) {
     getTransit:()=>scheduled, onStart:()=>detailsView?.close()
   }) : null;
   let traffic = null, operatingTraffic = null, farTraffic = null, lastFarFrame = 0, station = null, stationBoard = null;
+  // Buildings that react to a click are marked quietly (live/live-hints.js): the station (its departure board) and the car parks (free places).
+  const liveHints = surveyMode ? null : createLiveHints({camera, canvas: renderer.domElement, hud: element('hud'), model, streaming, data, render,
+    stationBuildings: () => station?.buildings ?? null, stationOpen: () => stationBoard?.open?.() ?? false,
+    openStation: item => { if (item) { const v = new THREE.Vector3(item.x, item.ground + item.roof - 0.4, item.z).project(camera); pickInGame(new THREE.Vector2(v.x, v.y), false, null, 0); } }});
   let discarded = false, fleetPending = Boolean(deferFleet), awaitingBus = Boolean(clock && hasService);
   // Safari can reuse WebContent on reload. Retire this view's workers and GPU resources before
   // the next view starts. Neither a background tab nor a cached page is leaving permanently.
@@ -1361,6 +1366,7 @@ async function loadViewer(data, baseUrl) {
     if (wildlife?.tick(time)) render();
     if (events?.tick(time)) render();
     if (sites?.tick(time)) render();
+    liveHints?.tick();
     const yard=fleetPreview?.tick(time);
     let moved=false;
     // Commit both fleets together; a newly available bus pose also invalidates
@@ -2119,6 +2125,8 @@ async function loadViewer(data, baseUrl) {
       return;
     }
     chosen = assistedPick(position, padding, chosen) ?? chosen;
+    // A car park's building opens its card with the live free places instead of being selected (live/live-hints.js).
+    if (chosen?.feature && !chosen.ground && liveHints?.pickBuilding(chosen.feature)) { if (selectedFeature) selectMesh(null); return; }
     // A click on a construction site (its things stand in the scene; the ray was set by the pick above) unless something nearer is in front of it.
     if (!refined && sites?.pick(ray, chosen?.hit?.distance ?? Infinity)) { if (selectedFeature) selectMesh(null); return; }
     const leaf = chosen?.refine || chosen?.feature?.inspectionLeaf;
@@ -2716,6 +2724,7 @@ async function loadViewer(data, baseUrl) {
   window.__viewer.wildlife = wildlife;
   window.__viewer.events = events;
   window.__viewer.sites = sites;
+  window.__viewer.live = liveHints;
   window.__viewer.radio = radioPlayer;
   window.__viewer.camera = {
     mode: surveyMode ? 'survey' : 'game',

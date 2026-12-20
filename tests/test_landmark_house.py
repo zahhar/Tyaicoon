@@ -170,6 +170,23 @@ class FootprintAndFacadeFeatures(unittest.TestCase):
         self.assertGreater(len(vertices(three, TRIM)), len(vertices(one, TRIM)))
 
 
+class Dormers(unittest.TestCase):
+    def test_dormers_stand_on_the_eave_slopes_below_the_ridge(self):
+        model = build(params(gable=None, belfry=None, dormers={"faces": ["v+"], "axes_m": [3, 8, 11], "width_m": 1.4, "height_m": 1.2,
+                                                               "glass": "#2b3a45", "frame": "#ece9e0"}))
+        glass = vertices(model, "#2b3a45")
+        self.assertEqual(len(glass), 3 * 4)
+        self.assertTrue(all(abs(v[0] - (-5 + 1.2 - 0.04)) < 0.05 for v in glass), "the glazing is 1.2 m in from the v+ wall (the west one at x = -5)")
+        self.assertLess(max(v[1] for v in glass), 15 + 4, "below the ridge")
+        self.assertGreater(min(v[1] for v in glass), 15, "above the eave")
+
+    def test_dormers_refuse_a_gable_end_and_a_hipped_roof(self):
+        with self.assertRaisesRegex(ValueError, "eave face"):
+            build(params(gable=None, belfry=None, dormers={"faces": ["u+"], "axes_m": [5]}))
+        with self.assertRaisesRegex(ValueError, "gable roof"):
+            build(params(gable=None, belfry=None, roof={"kind": "hip", "rise_m": 3, "color": ROOF}, dormers={"axes_m": [5]}))
+
+
 class RubbleCourses(unittest.TestCase):
     def tower(self, **tier):
         model = Model()

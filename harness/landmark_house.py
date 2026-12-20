@@ -553,6 +553,51 @@ class _House:
         ny = (z1 - z0) * (x2 - x0) - (x1 - x0) * (z2 - z0)
         return points if ny >= 0 else points[::-1]
 
+    # --- dormers on a pitched roof ---------------------------------------------------------------------------------------
+    def dormers(self):
+        """Small gabled dormers on the eave slopes of a box house: {"faces": ["v+"], "axes_m": [s, ...], "width_m": 1.4, "height_m": 1.2,
+        "inset_m": 1.2, "depth_m": 2.2, "color": roof colour, "glass": "#2b3a45", "frame": "#ece9e0"}. The front stands `inset_m` in from
+        the wall line, on the slope; its sides run back `depth_m` and end in the roof."""
+        spec = self.params.get("dormers")
+        if not spec:
+            return
+        if self.footprint or self.kind != "gable":
+            raise ValueError("dormers need a box house with a gable roof")
+        half = (self.wv if self.ridge_axis == "u" else self.wu) / 2
+        inset, depth = float(spec.get("inset_m", 1.2)), float(spec.get("depth_m", 2.2))
+        w, h = float(spec.get("width_m", 1.4)), float(spec.get("height_m", 1.2))
+        color, glass, frame = spec.get("color", self.roof_spec.get("color", "#6c4f44")), spec.get("glass", "#2b3a45"), spec.get("frame", "#ece9e0")
+        slope = self.rise / half
+        for face in spec.get("faces") or [f for f in self.planes if f not in self.ends]:
+            if face not in self.planes or face in self.ends:
+                raise ValueError(f"dormers go on an eave face, not on {face}")
+            plane = self.planes[face]
+            roof_at = lambda off: self.eave + slope * (-off) if off < 0 else self.eave        # noqa: E731  height of the slope `off` m in from the wall
+            for s in spec["axes_m"]:
+                s = float(s)
+                front, back = -inset, -inset - depth
+                y0, y1 = roof_at(front), roof_at(front) + h
+                ridge = y1 + 0.45
+                p = lambda t, y, off: plane.at(t, y, off)            # noqa: E731
+                # front wall with the glazing
+                self.surfaces.face(color, _outward([p(s - w / 2, y0, front), p(s + w / 2, y0, front), p(s + w / 2, y1, front), p(s - w / 2, y1, front)], plane.normal))
+                self.surfaces.face(frame, _outward([p(s - w / 2 + 0.12, y0 + 0.15, front + 0.02), p(s + w / 2 - 0.12, y0 + 0.15, front + 0.02),
+                                                    p(s + w / 2 - 0.12, y1 - 0.12, front + 0.02), p(s - w / 2 + 0.12, y1 - 0.12, front + 0.02)], plane.normal))
+                self.surfaces.face(glass, _outward([p(s - w / 2 + 0.2, y0 + 0.22, front + 0.04), p(s + w / 2 - 0.2, y0 + 0.22, front + 0.04),
+                                                    p(s + w / 2 - 0.2, y1 - 0.2, front + 0.04), p(s - w / 2 + 0.2, y1 - 0.2, front + 0.04)], plane.normal))
+                # gable roof back to where it meets the main slope, and the cheeks
+                yb = roof_at(back)
+                for sign in (-1, 1):
+                    t = s + sign * w / 2
+                    self.surfaces.face(color, _outward([p(t, y0, front), p(t, y1, front), p(t, y1 + 0.0, back), p(t, yb, back)], self._side_normal(plane, sign)))
+                    self.surfaces.face(color, self._up([p(t, y1, front), p(s, ridge, front), p(s, ridge + 0.0, back), p(t, y1, back)]))
+                self.surfaces.face(color, self._up([p(s - w / 2, y1, front), p(s + w / 2, y1, front), p(s, ridge, front)]))
+
+    @staticmethod
+    def _side_normal(plane, sign):
+        nx, _, nz = plane.normal
+        return (-nz * sign, 0.0, nx * sign)
+
     # --- belfry --------------------------------------------------------------------------------------------------------
     def belfry(self):
         b = self.params.get("belfry")
@@ -610,6 +655,7 @@ class _House:
         self.door()
         self.gable()
         self.roof()
+        self.dormers()
         self.belfry()
         self.surfaces.finish(self.model)
         _declare_body(self.model, self.eave, dict(kind=self.kind, height_m=self.rise))

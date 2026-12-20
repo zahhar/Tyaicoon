@@ -48,3 +48,4 @@ export class Parts {
 
 // Transparent only to be drawn in order with the pits (pit.js): nothing about it is see-through.
 export const MATERIAL = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.82, metalness: 0.08, transparent: true});
+MATERIAL.userData.snow = 0.3;   // machines and fences keep a little snow in Christmas mode, not a white blanket

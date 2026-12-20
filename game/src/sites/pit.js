@@ -19,6 +19,7 @@ const stencilDeep = new THREE.MeshBasicMaterial({transparent: true, colorWrite: 
   stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, ...stencilKeep});
 export const insideMaterial = new THREE.MeshStandardMaterial({transparent: true, vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.FrontSide,
   stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, ...stencilKeep});
+insideMaterial.userData.snow = 0;   // a dug pit holds no snow cover (christmas/snow-cover.js), or its floor would read as white as the street
 
 // Triangles (x, z points) covering the ring: whole cells where they lie inside, the cut-off part where the outline crosses them.
 export function fill(ring, cell = 3, keep = null) { return cover(ring, cell, keep).triangles; }

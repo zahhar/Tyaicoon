@@ -17,14 +17,17 @@ for a page served over https. When a stream fails, the next one is tried.
 the page is loaded again): `{"title": "…", "text": ["paragraph", …], "footer": {"text": "… jetzt auf {link}.", "link": {"label": "…",
 "url": "https://…"}}, "lang": "de"}`. The words are the city's own; `text` may be one string, the footer is shown italic and the
 link (https only) opens in a new tab. Without it there is no card.
-`places`: where the fictional decorations stand (a tree, a market of stalls around a tree, an ice rink), as longitude and
+`places`: where the fictional decorations stand (a tree, a market of stalls around a tree, an ice rink with skating children, a tower
+wrapped in lights `{"kind": "tower_lights", "width_m": 11.4, "depth_m": 10.9, "height_m": 31, "roof_m": 40}` at the tower's centre, people at a
+winter chore `{"kind": "folk", "activity": "shovel" | "snowman" | "carol"}`), as longitude and
 latitude inside the district. The game moves each place to the nearest free spot (outside buildings and carriageways) and
-leaves it out when there is none. Without `places` the mode still lights the streets.
+leaves it out when there is none; `"exact": true` keeps a place where it is (a tree or a market in the middle of a roundabout). Without `places` the mode still lights the streets.
 """
 
 from .radio import station, web_url
 
-KINDS = {"tree", "market", "rink"}
+KINDS = {"tree", "market", "rink", "tower_lights", "folk"}
+ACTIVITIES = {"shovel", "snowman", "carol"}
 LIMITS = dict(stations=8, places=24)
 
 
@@ -43,7 +46,7 @@ def compile_christmas(spec, bbox=None):
             raise ValueError(f"{where} must be an object")
         if place.get("kind") not in KINDS:
             raise ValueError(f"{where}: kind must be one of {sorted(KINDS)}")
-        extra = set(place) - {"kind", "lon", "lat", "name", "height_m", "radius_m", "depth_m", "count"}
+        extra = set(place) - {"kind", "lon", "lat", "name", "height_m", "radius_m", "depth_m", "count", "width_m", "roof_m", "activity", "exact"}
         if extra:
             raise ValueError(f"{where}: unknown keys {sorted(extra)}")
         try:
@@ -53,11 +56,15 @@ def compile_christmas(spec, bbox=None):
         if bbox is not None and not (bbox[0] <= lon <= bbox[2] and bbox[1] <= lat <= bbox[3]):
             raise ValueError(f"{where}: ({lon}, {lat}) lies outside the district")
         entry = dict(place, lon=lon, lat=lat)
-        for key in ("height_m", "radius_m", "depth_m"):
+        if "exact" in place and not isinstance(place["exact"], bool):
+            raise ValueError(f"{where}: exact must be true or false")
+        if place["kind"] == "folk" and place.get("activity") not in ACTIVITIES:
+            raise ValueError(f"{where}: a folk place needs an activity, one of {sorted(ACTIVITIES)}")
+        for key in ("height_m", "radius_m", "depth_m", "width_m", "roof_m"):
             if key in entry:
                 value = float(entry[key])
-                if not 0.5 <= value <= 60:
-                    raise ValueError(f"{where}: {key} must be between 0.5 and 60")
+                if not 0.5 <= value <= 90:
+                    raise ValueError(f"{where}: {key} must be between 0.5 and 90")
                 entry[key] = value
         if "count" in entry:
             entry["count"] = int(entry["count"])

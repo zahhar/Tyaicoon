@@ -86,7 +86,7 @@ function drawSign(kind) {
 const signTexture = kind => { if (!textures.has(kind)) textures.set(kind, drawSign(kind)); return textures.get(kind); };
 const signMaterials = new Map();
 function signMaterial(kind) {
-  if (!signMaterials.has(kind)) signMaterials.set(kind, new THREE.MeshStandardMaterial({map: signTexture(kind), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.1}));
+  if (!signMaterials.has(kind)) signMaterials.set(kind, (m => { m.userData.snow = 0; return m; })(new THREE.MeshStandardMaterial({map: signTexture(kind), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.8, metalness: 0})));
   return signMaterials.get(kind);
 }
 
@@ -154,3 +154,4 @@ export function scaffoldGeometry(a, b, out, {ground, height}) {
   return {frame: p.build(), net: net.build()};
 }
 export const netMaterial = new THREE.MeshStandardMaterial({vertexColors: true, transparent: true, opacity: 0.55, roughness: 1, side: THREE.DoubleSide, depthWrite: false});
+netMaterial.userData.snow = 0;

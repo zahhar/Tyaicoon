@@ -59,6 +59,16 @@ class ChristmasProfileTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at most 3"):
             compile_christmas({"greeting": {"title": "t", "text": ["a", "b", "c", "d"]}})
 
+    def test_winter_places_need_their_parts(self):
+        section = compile_christmas({"places": [
+            {"kind": "folk", "activity": "snowman", "lon": 8.635, "lat": 47.695, "exact": True},
+            {"kind": "tower_lights", "lon": 8.636, "lat": 47.696, "width_m": 11.4, "depth_m": 10.9, "height_m": 31.4, "roof_m": 41}]}, BBOX)
+        self.assertEqual([p["kind"] for p in section["places"]], ["folk", "tower_lights"])
+        with self.assertRaisesRegex(ValueError, "activity"):
+            compile_christmas({"places": [{"kind": "folk", "activity": "dance", "lon": 8.635, "lat": 47.695}]}, BBOX)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            compile_christmas({"places": [{"kind": "tree", "lon": 8.635, "lat": 47.695, "exact": "yes"}]}, BBOX)
+
 
 if __name__ == "__main__":
     unittest.main()

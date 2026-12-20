@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import {t} from '../i18n.js';
 import {createDecorations} from './decorations.js';
+import {createFolk} from './folk.js';
 import {createGreeting} from './greeting.js';
 import {mood} from './mood.js';
 import {snowCover} from './snow-cover.js';
@@ -31,6 +32,7 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
   const config = data.christmas ?? {};
   const button = document.getElementById('christmas-button');
   const decorations = createDecorations({scene});
+  const folk = createFolk({scene});
   const greeting = createGreeting({config});
   const snowfall = createSnowfall();
   scene.add(snowfall.points);
@@ -89,11 +91,14 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
       }
       return null;
     };
-    const places = (config.places ?? []).map(place => settle(place,
-      place.kind === 'rink' ? Math.min(place.radius_m ?? 11, place.depth_m ?? 6.5) * 0.9 : place.kind === 'market' ? 2.4 : 1.8)).filter(Boolean);
+    const exact = place => { const [x, z] = model.project([place.lon, place.lat]); return {...place, x, z}; };   // a tower stands where it stands
+    const places = (config.places ?? []).map(place => place.kind === 'tower_lights' || place.exact ? exact(place) : settle(place,
+      place.kind === 'rink' ? Math.min(place.radius_m ?? 11, place.depth_m ?? 6.5) * 0.9 : place.kind === 'market' ? 2.4 : place.kind === 'folk' ? 2.6 : 1.8)).filter(Boolean);
     const spans = findSpans({roads: lit, buildings});
     lastSpans = spans;
     stats = decorations.build({spans, places, elevation: model.elevation, clearAt});
+    folk.build({rinks: stats.sheets, places: places.filter(p => p.kind === 'folk'), elevation: model.elevation});
+    folk.setVisible(on);
     render();
   }
   const schedule = () => { if (timer === null && (on || amount > 0)) timer = setTimeout(rebuild, 350); };
@@ -111,6 +116,7 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
     remember(on);
     hooks.freeze?.(on);
     decorations.setVisible(true);
+    folk.setVisible(on);
     if (on) {
       schedule();
       greeting.show();
@@ -143,7 +149,7 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
       snowCover.value = mood.amount = amount * amount * (3 - 2 * amount);
       if (now - lastRefresh > 150 || amount === goal) { lastRefresh = now; clock?.refresh?.(); }
       changed = true;
-      if (amount === 0) decorations.setVisible(false);
+      if (amount === 0) { decorations.setVisible(false); folk.setVisible(false); }
     }
     if (amount > 0) {
       renderer.getDrawingBufferSize(size);
@@ -152,12 +158,13 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
       const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov ?? 50) / 2) / (camera.zoom || 1);
       decorations.setScale(size.y / (2 * tan));
       decorations.setNight(mood.night);
-      if (now - lastFrame >= FRAME_MS) { lastFrame = now; changed = true; }
+      if (now - lastFrame >= FRAME_MS) { lastFrame = now; changed = true; folk.update(now, model.elevation); }
     } else snowfall.points.visible = false;
     return changed;
   }
 
   decorations.setVisible(on);
+  folk.setVisible(on);
   if (on) {
     hooks.freeze?.(true);
     schedule();
@@ -168,7 +175,7 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
   paintControls();
 
   return {
-    tick, set, greeting,
+    tick, set, greeting, folk,
     get on() { return on; },
     stats: () => stats,
     spans: () => lastSpans,

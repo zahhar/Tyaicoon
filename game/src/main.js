@@ -57,6 +57,7 @@ import { createStreaming, openingTiles, sceneFrame, warmTileDownloads, wrapScene
 import { createEvents } from './events/events.js';
 import { createSites } from './sites/sites.js';
 import { createLiveHints } from './live/live-hints.js';
+import { createWindowArt } from './window-art.js';
 import { BEAT_COLUMNS, FLIGHT_KEY, createFlightRecorder, describeBeat, describeFlight, flightReport } from './flight-recorder.js';
 import { startWalk } from './walk-autopilot.js';
 import { installWarmup, registerWarmup, warmObjects } from './warmup.js';
@@ -1218,6 +1219,7 @@ async function loadViewer(data, baseUrl) {
     getTransit:()=>scheduled, onStart:()=>detailsView?.close()
   }) : null;
   let traffic = null, operatingTraffic = null, farTraffic = null, lastFarFrame = 0, station = null, stationBoard = null;
+  const windowArt = surveyMode ? null : createWindowArt({scene, model, streaming, data, render});
   // Buildings that react to a click are marked quietly (live/live-hints.js): the station (its departure board) and the car parks (free places).
   const liveHints = surveyMode ? null : createLiveHints({camera, canvas: renderer.domElement, hud: element('hud'), model, streaming, data, render,
     stationBuildings: () => station?.buildings ?? null, stationOpen: () => stationBoard?.open?.() ?? false,
@@ -1367,6 +1369,7 @@ async function loadViewer(data, baseUrl) {
     if (events?.tick(time)) render();
     if (sites?.tick(time)) render();
     liveHints?.tick();
+    if (windowArt?.tick()) render();
     const yard=fleetPreview?.tick(time);
     let moved=false;
     // Commit both fleets together; a newly available bus pose also invalidates
@@ -2725,6 +2728,7 @@ async function loadViewer(data, baseUrl) {
   window.__viewer.events = events;
   window.__viewer.sites = sites;
   window.__viewer.live = liveHints;
+  window.__viewer.windowArt = windowArt;
   window.__viewer.radio = radioPlayer;
   window.__viewer.camera = {
     mode: surveyMode ? 'survey' : 'game',

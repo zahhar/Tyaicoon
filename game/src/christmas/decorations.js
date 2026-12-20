@@ -277,6 +277,35 @@ export function createDecorations({scene}) {
           }
         }
       }
+      if (place.kind === 'tower_lights') {
+        // A tower wrapped in lights: a rectangle of bulbs every few metres up the walls, a string down each corner, a crown and a star on the roof.
+        const hw = (place.width_m ?? 10) / 2 + 0.35, hd = (place.depth_m ?? 10) / 2 + 0.35, top = place.height_m ?? 25, roof = place.roof_m ?? top + 8;
+        const cos = Math.cos(place.yaw ?? 0), sin = Math.sin(place.yaw ?? 0);
+        const corner = (i, y) => {
+          const sx = (i === 0 || i === 3) ? -1 : 1, sz = i < 2 ? -1 : 1, lx = sx * hw, lz = sz * hd;
+          return [place.x + lx * cos - lz * sin, y, place.z + lx * sin + lz * cos];
+        };
+        const string = (a, b, color, step = 0.85, sag = 0) => {
+          const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(length / step));
+          let previous = a;
+          for (let k = 1; k <= n; k++) {
+            const f = k / n, point = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - sag * Math.sin(Math.PI * f), a[2] + (b[2] - a[2]) * f];
+            segments.push(...previous, ...point);
+            if (k < n) bulb(point[0], point[1], point[2], color(k), 0.8);
+            previous = point;
+          }
+        };
+        const warm = k => WARM[k % WARM.length];
+        for (let h = 4.5; h <= top - 1; h += 5.5) for (let i = 0; i < 4; i++) {
+          const a = corner(i, ground + h), b = corner((i + 1) % 4, ground + h);
+          string(a, b, k => (k % 6 === 0 ? PARTY[(k + i) % PARTY.length] : warm(k)), 0.85, 0.35);
+        }
+        for (let i = 0; i < 4; i++) string(corner(i, ground + 2.6), corner(i, ground + top), k => (k % 5 === 0 ? PARTY[(k + i) % PARTY.length] : warm(k)), 0.9);
+        for (let i = 0; i < 4; i++) string(corner(i, ground + top), [place.x, ground + roof, place.z], warm, 0.9, 0);   // from the parapet up to the finial
+        stars.push({x: place.x, y: ground + roof + 1.3, z: place.z, yaw: place.yaw ?? 0, s: 1.4});
+        bulb(place.x, ground + roof + 1.3, place.z, '#fff0c0', 7);
+        bulb(place.x, ground + roof + 1.3, place.z, '#ffd27a', 3.5);
+      }
       if (place.kind === 'rink') {
         const rx = place.radius_m ?? 14, rz = (place.depth_m ?? rx * 0.6);
         let low = Infinity, high = -Infinity;
@@ -284,7 +313,7 @@ export function createDecorations({scene}) {
           const e = elevation(place.x + Math.cos(i / 12 * 6.283) * rx, place.z + Math.sin(i / 12 * 6.283) * rz);
           low = Math.min(low, e); high = Math.max(high, e);
         }
-        if (high - low < 1.2 && (!clearAt || clearAt(place.x, place.z, Math.min(rx, rz)))) {
+        if (high - low < 1.6 && (!clearAt || place.exact || clearAt(place.x, place.z, Math.min(rx, rz)))) {
           ice.push({x: place.x, y: Math.max(ground, high) + 0.1, z: place.z, rx, rz});
           const posts = Math.round(Math.PI * 2 * Math.max(rx, rz) / 1.4);
           for (let i = 0; i < posts; i++) {
@@ -337,7 +366,8 @@ export function createDecorations({scene}) {
       const points = keep(new THREE.Points(geometry, glowMaterial));
       points.renderOrder = 19;
     }
-    return {spans: spans.length, lights: lights.length, trees: trees.length, stalls: stalls.length, snowmen: snowmen.length, rinks: ice.length, stars: stars.length};
+    return {spans: spans.length, lights: lights.length, trees: trees.length, stalls: stalls.length, snowmen: snowmen.length, rinks: ice.length, stars: stars.length,
+      sheets: ice.map(sheet => ({x: sheet.x, y: sheet.y, z: sheet.z, rx: sheet.rx, rz: sheet.rz}))};
   }
 
   return {

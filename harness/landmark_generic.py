@@ -853,7 +853,7 @@ from .landmark_church import gothic_church  # noqa: E402
 from .landmark_sections import sectioned_hall  # noqa: E402
 from .landmark_house import town_house  # noqa: E402
 from .landmark_tower import gate_tower  # noqa: E402
-from .landmark_works import arcaded_walkway, composite, curtain_wall, vine_rows  # noqa: E402
+from .landmark_works import arcaded_walkway, composite, curtain_wall, river_vessel, vine_rows  # noqa: E402
 
 GENERIC = {
     "gabled_hall": hall_recipe,
@@ -872,6 +872,7 @@ GENERIC = {
     "vine_rows": vine_rows,
     "curtain_wall": curtain_wall,
     "arcaded_walkway": arcaded_walkway,
+    "river_vessel": river_vessel,
 }
 
 

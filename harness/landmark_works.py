@@ -312,3 +312,132 @@ def arcaded_walkway(model, frame):
     from .landmark_generic import _declare_body
 
     _declare_body(model, 4.0, dict(kind="flat", height_m=0))
+
+
+# --- a vessel on the water -------------------------------------------------------------------------------------------------
+def river_vessel(model, frame):
+    """A passenger boat floating at a mapped water level: a lofted hull with a coloured gunwale stripe and, from `saloon`, `upper`
+    and `wheelhouse`, the white deckhouses of a river cruise ship. Everything is metres in the boat's own frame, s from midships
+    towards the bow, c to starboard, y up from the waterline.
+
+        {"level_m": 391.43 (the water surface, same datum as the terrain), "heading_deg": 80 (compass bearing of the bow),
+         "length_m": 44, "beam_m": 6.8, "freeboard_m": 1.1, "draft_m": 1.0,
+         "hull": "#f3f1ec", "stripe": "#c8352b", "bottom": "#6e2a24", "deck": "#b8b2a4", "glass": "#26323b", "roof": "#f6f4ef",
+         "saloon": {"from": -0.36, "to": 0.26, "height_m": 2.3, "width_m": 5.2},          (fractions of the length from midships)
+         "upper": {"from": -0.36, "to": 0.06, "canopy_height_m": 2.1},                   an open deck under a canopy on the saloon roof
+         "wheelhouse": {"from": 0.12, "to": 0.27, "height_m": 2.3, "width_m": 3.6},
+         "mast": {"height_m": 2.8, "flag": "#2f6fb0"}}
+    """
+    where = f"river_vessel {frame['id']}"
+    p = frame.get("params") or {}
+    if frame.get("ground_level_m") is None:
+        raise ValueError(f"{where}: needs the scene's terrain")
+    length, beam = float(_require(p, "length_m", where)), float(_require(p, "beam_m", where))
+    free, draft = float(p.get("freeboard_m", 1.1)), float(p.get("draft_m", 1.0))
+    water = float(_require(p, "level_m", where)) - float(frame["ground_level_m"])
+    from math import radians
+
+    heading = radians(float(p.get("heading_deg", 90)))
+    bow = (sin(heading), -cos(heading))
+    star = (cos(heading), sin(heading))
+    hull, stripe, bottom, deck = p.get("hull", "#f3f1ec"), p.get("stripe", "#c8352b"), p.get("bottom", "#6e2a24"), p.get("deck", "#b8b2a4")
+    glass, roof = p.get("glass", "#26323b"), p.get("roof", "#f6f4ef")
+    ax = az = 0.0
+    surfaces = _Surfaces()
+
+    def P(s, c, y):
+        return (ax + bow[0] * s + star[0] * c, water + y, az + bow[1] * s + star[1] * c)
+
+    def quad(color, a, b, c, d):
+        surfaces.face(color, [a, b, c, d])
+
+    def half(t):
+        if t < 0.10:
+            return beam / 2 * (0.78 + 0.22 * t / 0.10)
+        if t < 0.70:
+            return beam / 2
+        u = (t - 0.70) / 0.30
+        return beam / 2 * max(0.03, max(0.0, 1 - u * u) ** 0.55)
+
+    def sheer(t):
+        return free + 0.55 * (max(0.0, t - 0.55) / 0.45) ** 2 + 0.2 * (max(0.0, 0.15 - t) / 0.15) ** 2
+
+    n = 16
+    ts = [i / (n - 1) for i in range(n)]
+    for i in range(n - 1):
+        t0, t1 = ts[i], ts[i + 1]
+        s0, s1 = length * (t0 - 0.5), length * (t1 - 0.5)
+        for side in (-1, 1):
+            b0, b1 = side * half(t0), side * half(t1)
+            k0, k1 = b0 * 0.55, b1 * 0.55
+            f0, f1 = sheer(t0), sheer(t1)
+            quad(bottom, P(s0, k0, -draft), P(s1, k1, -draft), P(s1, b1, 0.0), P(s0, b0, 0.0))                      # below the waterline
+            quad(hull, P(s0, b0, 0.0), P(s1, b1, 0.0), P(s1, b1, f1), P(s0, b0, f0))                                # topsides
+            out0, out1 = side * 0.02, side * 0.02
+            quad(stripe, P(s0, b0 + out0, f0 - 0.34), P(s1, b1 + out1, f1 - 0.34), P(s1, b1 + out1, f1 - 0.12), P(s0, b0 + out0, f0 - 0.12))   # gunwale stripe
+            quad(stripe, P(s0, b0 + out0, -0.05), P(s1, b1 + out1, -0.05), P(s1, b1 + out1, 0.16), P(s0, b0 + out0, 0.16))                     # waterline stripe
+        quad(deck, P(s0, -half(t0), sheer(t0)), P(s1, -half(t1), sheer(t1)), P(s1, half(t1), sheer(t1)), P(s0, half(t0), sheer(t0)))
+        quad(bottom, P(s0, -half(t0) * 0.55, -draft), P(s1, -half(t1) * 0.55, -draft), P(s1, half(t1) * 0.55, -draft), P(s0, half(t0) * 0.55, -draft))
+
+    def box(color, s0, s1, c0, c1, y0, y1, top=True):
+        quad(color, P(s0, c0, y0), P(s1, c0, y0), P(s1, c0, y1), P(s0, c0, y1))
+        quad(color, P(s0, c1, y0), P(s1, c1, y0), P(s1, c1, y1), P(s0, c1, y1))
+        quad(color, P(s0, c0, y0), P(s0, c1, y0), P(s0, c1, y1), P(s0, c0, y1))
+        quad(color, P(s1, c0, y0), P(s1, c1, y0), P(s1, c1, y1), P(s1, c0, y1))
+        if top:
+            quad(color, P(s0, c0, y1), P(s1, c0, y1), P(s1, c1, y1), P(s0, c1, y1))
+
+    def windows(s0, s1, w, y0, y1, pane, gap):
+        """A row of panes along both sides and a pane on each end face of a box."""
+        count = max(1, int((s1 - s0) // (pane + gap)))
+        step = (s1 - s0) / count
+        for side in (-1, 1):
+            c = side * (w + 0.02)
+            for k in range(count):
+                a = s0 + k * step + gap / 2
+                quad(glass, P(a, c, y0), P(a + step - gap, c, y0), P(a + step - gap, c, y1), P(a, c, y1))
+        for s_end, off in ((s1, 0.02), (s0, -0.02)):
+            quad(glass, P(s_end + off, -w * 0.8, y0), P(s_end + off, w * 0.8, y0), P(s_end + off, w * 0.8, y1), P(s_end + off, -w * 0.8, y1))
+
+    f_mid = sheer(0.5)
+    saloon = p.get("saloon")
+    roof_y = f_mid
+    if saloon:
+        s0, s1, h, w = length * float(saloon["from"]), length * float(saloon["to"]), float(saloon.get("height_m", 2.3)), float(saloon.get("width_m", beam * 0.75)) / 2
+        box(hull, s0, s1, -w, w, f_mid, f_mid + h, top=False)
+        windows(s0 + 0.5, s1 - 0.5, w, f_mid + 0.55, f_mid + h - 0.45, 1.5, 0.3)
+        quad(roof, P(s0 - 0.2, -w - 0.25, f_mid + h), P(s1 + 0.2, -w - 0.25, f_mid + h), P(s1 + 0.2, w + 0.25, f_mid + h), P(s0 - 0.2, w + 0.25, f_mid + h))
+        for side in (-1, 1):
+            quad(stripe, P(s0 - 0.2, side * (w + 0.25), f_mid + h), P(s1 + 0.2, side * (w + 0.25), f_mid + h), P(s1 + 0.2, side * (w + 0.25), f_mid + h + 0.22), P(s0 - 0.2, side * (w + 0.25), f_mid + h + 0.22))
+        roof_y = f_mid + h
+        upper = p.get("upper")
+        if upper:
+            u0, u1, ch = length * float(upper["from"]), length * float(upper["to"]), float(upper.get("canopy_height_m", 2.1))
+            for s_post in (u0 + 0.4, (u0 + u1) / 2, u1 - 0.4):
+                for side in (-1, 1):
+                    box(roof, s_post - 0.05, s_post + 0.05, side * (w + 0.1) - 0.05, side * (w + 0.1) + 0.05, roof_y + 0.22, roof_y + ch, top=False)
+            quad(roof, P(u0, -w - 0.3, roof_y + ch), P(u1, -w - 0.3, roof_y + ch), P(u1, w + 0.3, roof_y + ch), P(u0, w + 0.3, roof_y + ch))
+    house = p.get("wheelhouse")
+    if house:
+        s0, s1, h, w = length * float(house["from"]), length * float(house["to"]), float(house.get("height_m", 2.3)), float(house.get("width_m", beam * 0.5)) / 2
+        base = roof_y + (0.22 if saloon else 0.0)
+        box(hull, s0, s1, -w, w, base, base + h, top=False)
+        windows(s0 + 0.3, s1 - 0.3, w, base + 0.7, base + h - 0.35, 1.1, 0.25)
+        quad(roof, P(s0 - 0.25, -w - 0.2, base + h), P(s1 + 0.25, -w - 0.2, base + h), P(s1 + 0.25, w + 0.2, base + h), P(s0 - 0.25, w + 0.2, base + h))
+        for side in (-1, 1):
+            quad(stripe, P(s0 - 0.25, side * (w + 0.2), base + h), P(s1 + 0.25, side * (w + 0.2), base + h), P(s1 + 0.25, side * (w + 0.2), base + h + 0.18), P(s0 - 0.25, side * (w + 0.2), base + h + 0.18))
+        quad(stripe, P(s1 + 0.25, -w - 0.2, base + h), P(s1 + 0.25, w + 0.2, base + h), P(s1 + 0.25, w + 0.2, base + h + 0.18), P(s1 + 0.25, -w - 0.2, base + h + 0.18))
+        mast = p.get("mast")
+        if mast:
+            top = base + h + float(mast.get("height_m", 2.8))
+            m = (s0 + s1) / 2
+            box("#7d8083", m - 0.04, m + 0.04, -0.04, 0.04, base + h, top, top=False)
+            quad(mast.get("flag", "#2f6fb0"), P(m, 0.0, top - 0.7), P(m - 0.9, 0.0, top - 0.55), P(m - 0.9, 0.0, top - 0.05), P(m, 0.0, top))
+    if p.get("bow_staff", True):
+        s = length * 0.5 - 1.6
+        box("#d4d4d0", s - 0.03, s + 0.03, -0.03, 0.03, sheer(0.97), sheer(0.97) + 1.9, top=False)
+    for color, (vertices, triangles) in surfaces.batches.items():
+        model.mesh([[_r(v[0]), _r(v[1]), _r(v[2])] for v in vertices], triangles, color)
+    from .landmark_generic import _declare_body
+
+    _declare_body(model, 4.0, dict(kind="flat", height_m=0))

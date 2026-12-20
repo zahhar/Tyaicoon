@@ -92,6 +92,7 @@
 .game-view .map-tools .zoom-controls button::after { content: ''; width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) center / 20px 2.6px no-repeat; border-radius: 1px; }
 .game-view .map-tools .rotate-controls button { font-size: 0; }
 .game-view .map-tools .rotate-controls button::after { content: none; }
+.game-view .map-tools .rotate-controls .icon { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: var(--ui-stroke); stroke-linecap: round; stroke-linejoin: round; filter: var(--ui-icon-shadow); }
 .game-view .map-tools .zoom-controls #zoom-in::after { background: linear-gradient(currentColor, currentColor) center / 20px 2.6px no-repeat, linear-gradient(currentColor, currentColor) center / 2.6px 20px no-repeat; }
 .game-view .map-tools .zoom-controls button + button { border: 0; }
 .game-view .map-tools .compass > svg:not(.compass-rose) { display: none; }

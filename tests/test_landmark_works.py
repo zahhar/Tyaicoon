@@ -26,6 +26,7 @@ class GroundSampler(unittest.TestCase):
         # row 0 is the north edge: heights grow towards the south, 10 m per 0.005 degrees of latitude
         at = ground_sampler(self.TERRAIN, 8.005, 47.005, 111320 * 0.68)
         self.assertAlmostEqual(at(0, 0), 0.0)
+        self.assertAlmostEqual(at.base, 20.0, msg="the absolute terrain height at the origin")
         self.assertAlmostEqual(at(0, 0.0025 * 111132), 5.0, delta=0.05)     # south of the origin: higher
         self.assertAlmostEqual(at(0, -0.0025 * 111132), -5.0, delta=0.05)
         self.assertAlmostEqual(at(0, 1e6), 10.0, delta=0.01)                 # outside the grid: the nearest edge
@@ -103,6 +104,42 @@ class Walkway(unittest.TestCase):
         GENERIC["arcaded_walkway"](model, frame({"line": ["a", "b"], "eave_m": [[0, 3.0]], "roof": {"rise_m": 1.0, "half_width_m": 2.0}},
                                                 {"a": [0, 0], "b": [20, 0]}, ground=lambda x, z: 0.0))
         self.assertEqual(verts(model, "#dcd7c6"), [], "no arch soffit under a wall that is too low")
+
+
+class RiverVessel(unittest.TestCase):
+    PARAMS = {"length_m": 40, "beam_m": 7, "freeboard_m": 1.1, "draft_m": 1.0, "level_m": 391.5, "heading_deg": 90,
+              "saloon": {"from": -0.36, "to": 0.24, "height_m": 2.3, "width_m": 5.4}, "upper": {"from": -0.36, "to": 0.04, "canopy_height_m": 2.1},
+              "wheelhouse": {"from": 0.1, "to": 0.25, "height_m": 2.3, "width_m": 3.6}, "mast": {"height_m": 2.8, "flag": "#2f6fb0"}}
+
+    def build(self, **override):
+        model = Model()
+        f = dict(frame({**self.PARAMS, **override}), ground_level_m=390.2)
+        GENERIC["river_vessel"](model, f)
+        return model
+
+    def test_the_boat_floats_at_the_given_water_level_and_points_its_bow_along_the_heading(self):
+        vs = verts(self.build())
+        water = 391.5 - 390.2
+        self.assertAlmostEqual(min(v[1] for v in vs), water - 1.0, delta=0.01)
+        self.assertGreater(max(v[1] for v in vs), water + 1.1 + 2.3 + 2.8, msg="the mast stands above the wheelhouse")
+        # heading 90 is east: the long axis is x, and the bow end (a point) is at +x
+        xs, zs = [v[0] for v in vs], [v[2] for v in vs]
+        self.assertAlmostEqual(max(xs) - min(xs), 40, delta=1.0)
+        self.assertLess(max(zs) - min(zs), 8.0)
+        hull = [v for v in verts(self.build(), "#f3f1ec") if abs(v[1] - water) < 0.01]
+        bow = max(hull, key=lambda v: v[0])
+        self.assertLess(abs(bow[2]), 0.5, "the stem is on the centre line")
+
+    def test_a_different_heading_turns_the_boat(self):
+        vs = verts(self.build(heading_deg=0))
+        self.assertAlmostEqual(max(v[2] for v in vs) - min(v[2] for v in vs), 40, delta=1.0)
+
+    def test_it_needs_the_terrain_level_and_a_size(self):
+        with self.assertRaisesRegex(ValueError, "terrain"):
+            GENERIC["river_vessel"](Model(), frame(self.PARAMS))
+        bad = dict(self.PARAMS); bad.pop("level_m")
+        with self.assertRaisesRegex(ValueError, "level_m"):
+            GENERIC["river_vessel"](Model(), dict(frame(bad), ground_level_m=390.0))
 
 
 class Composite(unittest.TestCase):

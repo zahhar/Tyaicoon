@@ -109,7 +109,9 @@ def ground_sampler(terrain, lon, lat, metres_lon):
         return (h(r0, c0) * (1 - fu) + h(r0, c0 + 1) * fu) * (1 - fv) + (h(r0 + 1, c0) * (1 - fu) + h(r0 + 1, c0 + 1) * fu) * fv
 
     base = at(0.0, 0.0)
-    return lambda x, z: at(x, z) - base
+    height = lambda x, z: at(x, z) - base  # noqa: E731
+    height.base = base
+    return height
 
 
 def compile_architecture(context, buildings, geography, terrain=None):
@@ -135,6 +137,14 @@ def compile_architecture(context, buildings, geography, terrain=None):
     catalogs = architecture_catalogs(context.config, context.reference)
     for spec in (entry for _, entries in catalogs for entry in entries):
         target = spec["target"]
+        if place := spec.get("place"):
+            # A model that hangs on a point of its own (a vessel on the river): the point is a mapped-memorial feature of the scene.
+            if target in features:
+                raise ValueError(f"Landmark place {target} is already a mapped object.")
+            point = dict(type="Feature", id=target, geometry=dict(type="Point", coordinates=[float(place["lon"]), float(place["lat"])]),
+                         properties=dict(kind="memorial", name=spec.get("name") or place.get("name") or target))
+            geography["features"].append(point)
+            features[target] = point
         if target in targets or target not in features:
             raise ValueError(f"Expected exactly one mapped object for landmark target {target}.")
         targets.add(target)
@@ -164,6 +174,7 @@ def compile_architecture(context, buildings, geography, terrain=None):
         frame["anchors"] = {name: local([coords])[0] for name, coords in spec.get("anchors", {}).items()}
         if terrain:
             frame["ground"] = ground_sampler(terrain, lon, lat, metres_lon)
+            frame["ground_level_m"] = frame["ground"].base
         if "params" in spec:
             frame["params"] = spec["params"]
         if spec.get("mapped_paths"):

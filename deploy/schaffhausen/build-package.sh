@@ -33,7 +33,8 @@ if grep -rIlE "127\.0\.0\.1|localhost:[0-9]+" "dist/${name}/assets" "dist/${name
   echo "the build refers to a development server" >&2; exit 1
 fi
 
-tar -C dist -czf "dist/${name}.tar.gz" "${name}"
+# no macOS attributes in the archive (GNU tar on the server would warn about them)
+COPYFILE_DISABLE=1 tar --no-xattrs -C dist -czf "dist/${name}.tar.gz" "${name}" 2>/dev/null || COPYFILE_DISABLE=1 tar -C dist -czf "dist/${name}.tar.gz" "${name}"
 ( cd dist && { sha256sum "${name}.tar.gz" 2>/dev/null || shasum -a 256 "${name}.tar.gz"; } > "${name}.tar.gz.sha256" )
 echo
 echo "Package: dist/${name}.tar.gz ($(du -h "dist/${name}.tar.gz" | cut -f1))"

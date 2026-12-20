@@ -16,7 +16,7 @@ actual="$( { sha256sum "$tarball" 2>/dev/null || shasum -a 256 "$tarball"; } | c
 if [[ -n "$expected" && "$expected" != "$actual" ]]; then echo "checksum differs: $actual" >&2; exit 1; fi
 echo "package sha256 $actual"
 
-name="$(tar -tzf "$tarball" | head -1 | cut -d/ -f1)"
+name="$(tar -tzf "$tarball" | sed -n 1p | cut -d/ -f1)"   # sed reads it all: head would end tar early and `pipefail` would stop the script
 [[ "$name" == schaffhausen.live-* ]] || { echo "not a Schaffhausen package" >&2; exit 1; }
 mkdir -p "$root/releases"
 [[ -e "$root/releases/$name" ]] && { echo "$name is already on the server" >&2; exit 1; }

@@ -21,7 +21,7 @@ The delay feed of the railway (it needs a private API key, so only a server can 
 
 Ubuntu 22.04 or 24.04, 1 vCPU and 1 GB RAM are plenty (the site is 21 MB, 9 MB packed). Open ports 80 and 443. Point `schaffhausen.live` (and, if you want it, `www`) at the server with an A (and AAAA) record.
 
-If the machine is reachable **only through a VPN** (no public port 80), Caddy cannot get a Let's Encrypt certificate by itself. Choose one: a DNS-challenge build of Caddy (`caddy add-package github.com/caddy-dns/<your-dns-provider>`, then `tls { dns <provider> {env.TOKEN} }` in the site block), a certificate you provide (`tls /etc/ssl/schaffhausen.live.crt /etc/ssl/schaffhausen.live.key`), or `tls internal` (Caddy's own CA; browsers must trust its root).
+This guide assumes a public server with ports 80 and 443 open: Caddy then gets and renews its Let's Encrypt certificate by itself, with no setting beyond the domain name. If the machine is reachable **only through a VPN** (no public port 80), Caddy cannot prove the domain that way. Choose one: a DNS-challenge build of Caddy (`caddy add-package github.com/caddy-dns/<your-dns-provider>`, then `tls { dns <provider> {env.TOKEN} }` in the site block), a certificate you provide (`tls /etc/ssl/schaffhausen.live.crt /etc/ssl/schaffhausen.live.key`), or `tls internal` (Caddy's own CA; browsers must trust its root).
 
 ## 2. Install Caddy
 
@@ -61,6 +61,10 @@ deploy/schaffhausen/verify-site.sh https://schaffhausen.live
 ```
 
 It checks the page, the manifest, caching, compression, the agenda path (answers, refuses POST, no other `/api` path) and that the two data sources allow your site to read them. Then open https://schaffhausen.live in a browser: the opening view, the clock, buildings you can click, the star marks of today's events (only at times when an event runs), the "P" badges on the three car parks, construction sites with people on weekdays from 8:00 to 17:00. `?theme=winter` switches Christmas mode on, `?radio=schaffhuuse` selects a radio station ([BUILD.md](BUILD.md)).
+
+### Tried on Ubuntu 24.04
+
+The whole procedure (steps 2 to 5: Caddy 2.11 from the apt repository above, `caddy validate` of the production Caddyfile, `deploy-release.sh`, `rollback.sh`, `verify-site.sh`, a reload) was run on a clean Ubuntu 24.04 in a container with [deploy/schaffhausen/test-on-ubuntu.sh](../deploy/schaffhausen/test-on-ubuntu.sh); all 12 checks passed and the headers (HSTS, `nosniff`, `no-cache` on the manifest) came as set. What it cannot try is your DNS name and Let's Encrypt, so run `verify-site.sh https://schaffhausen.live` once after the first deploy.
 
 ## 6. Build a package yourself
 

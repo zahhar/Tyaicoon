@@ -457,5 +457,38 @@
   .sbb-cols, .sbb-row { column-gap: 6px; }
 }
 
+/* The season's greeting (christmas/greeting.js): the size and place of the station board, in the colours of the winter theme:
+   night-blue ice with a candy-cane edge, snow falling over it, a drift of snow under the closing line, Christmas red and a pine green. */
+.greeting { position: fixed; z-index: 39; left: 16px; top: 76px; width: min(560px, calc(100vw - 32px)); box-sizing: border-box; overflow: hidden;
+  padding: 26px 24px 0; border-radius: 10px; color: #dcecf7; font-family: var(--ui-font, system-ui, sans-serif); font-weight: 500; font-size: 17px; line-height: 1.35;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(196, 232, 255, .42), rgba(196, 232, 255, 0) 55%), linear-gradient(165deg, #0e2745 0%, #174669 58%, #1f6a8d 100%);
+  text-shadow: none; -webkit-text-stroke: 0; box-shadow: 0 10px 34px rgba(0, 0, 0, .55), 0 0 0 1px rgba(214, 240, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.greeting[hidden], body.no-hud .greeting { display: none; }
+.greeting::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px;
+  background: repeating-linear-gradient(-45deg, #c8102e 0 11px, #fff 11px 22px); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.greeting-title { position: relative; margin: 0 34px 0 0; font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: .01em; color: #fff;
+  text-shadow: 0 0 14px rgba(190, 228, 255, .75), 0 1px 0 rgba(10, 30, 60, .5); }
+.greeting-title::after { content: ''; display: block; width: 76px; height: 3px; margin: 9px 0 2px; border-radius: 2px; background: linear-gradient(90deg, #e0293f 0 40%, #fff 40% 60%, #3da76f 60%); }
+.greeting-text { position: relative; margin: 10px 0 0; color: #dcecf7; }
+.greeting-foot { position: relative; margin: 20px -24px 0; padding: 20px 24px 15px; background: #f2f9fd; color: #17476b; font-style: italic; font-size: 16px; }
+.greeting-foot::before { content: ''; position: absolute; left: 0; right: 0; top: -11px; height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V8Q7.5 0 15 7T30 7T45 7T60 8V12Z' fill='%23f2f9fd'/%3E%3C/svg%3E") repeat-x 0 0 / 60px 12px; }
+.greeting-link { color: #c8102e; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.greeting-link:hover, .greeting-link:focus-visible { color: #9d0c24; outline: none; }
+.greeting-close { position: absolute; z-index: 2; right: 8px; top: 14px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #fff;
+  font-size: 26px; line-height: 1; cursor: pointer; }
+.greeting-close:hover, .greeting-close:focus-visible { background: rgba(255, 255, 255, .2); outline: none; }
+.greeting-flakes { position: absolute; inset: 0; pointer-events: none; }
+.greeting-flake { position: absolute; border-radius: 50%; background: radial-gradient(circle, #fff 45%, rgba(255, 255, 255, 0) 78%); box-shadow: 0 0 7px rgba(214, 240, 255, .9); opacity: .9; }
+@media (prefers-reduced-motion: no-preference) {
+  .greeting-flake { animation: greeting-fall 10s linear infinite; }
+}
+@keyframes greeting-fall { from { transform: translate(0, -24px); opacity: 0; } 15% { opacity: .95; } 50% { transform: translate(8px, 70px); } to { transform: translate(-6px, 170px); opacity: 0; } }
+@media (max-width: 620px) {
+  .greeting { left: 8px; right: 8px; top: 56px; width: auto; padding: 24px 16px 0; font-size: 15px; }
+  .greeting-title { font-size: 22px; }
+  .greeting-foot { margin: 16px -16px 0; padding: 18px 16px 12px; font-size: 14px; }
+}
+
 .game-view .det-title-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--ui-accent); }
 .game-view .det-title-link:hover { color: var(--ui-accent); }

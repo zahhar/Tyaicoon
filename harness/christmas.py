@@ -13,12 +13,16 @@ loaded tiles. Two things belong to the city and are given here:
 `stations`: live internet radio streams in order of preference. The page plays the broadcaster's own stream; no music
 file is served by the game, and the profile names no file. Only http(s) URLs are accepted, and https ones are expected
 for a page served over https. When a stream fails, the next one is tried.
+`greeting`: the season's greeting card the game shows in the top-left corner when the winter theme is on (closed for good until
+the page is loaded again): `{"title": "…", "text": ["paragraph", …], "footer": {"text": "… jetzt auf {link}.", "link": {"label": "…",
+"url": "https://…"}}, "lang": "de"}`. The words are the city's own; `text` may be one string, the footer is shown italic and the
+link (https only) opens in a new tab. Without it there is no card.
 `places`: where the fictional decorations stand (a tree, a market of stalls around a tree, an ice rink), as longitude and
 latitude inside the district. The game moves each place to the nearest free spot (outside buildings and carriageways) and
 leaves it out when there is none. Without `places` the mode still lights the streets.
 """
 
-from .radio import station
+from .radio import station, web_url
 
 KINDS = {"tree", "market", "rink"}
 LIMITS = dict(stations=8, places=24)
@@ -28,7 +32,7 @@ def compile_christmas(spec, bbox=None):
     """The scene's `christmas` section from the profile value; validated, with unknown keys rejected."""
     if not isinstance(spec, dict):
         raise ValueError("christmas must be an object with stations and places")
-    unknown = set(spec) - {"stations", "places"}
+    unknown = set(spec) - {"stations", "places", "greeting"}
     if unknown:
         raise ValueError(f"christmas: unknown keys {sorted(unknown)}")
     stations = [station(item, f"christmas.stations[{i}]") for i, item in enumerate(spec.get("stations", []))]
@@ -63,4 +67,47 @@ def compile_christmas(spec, bbox=None):
     for key, limit in LIMITS.items():
         if len({"stations": stations, "places": places}[key]) > limit:
             raise ValueError(f"christmas.{key}: at most {limit}")
-    return dict(version=1, stations=stations, places=places)
+    section = dict(version=1, stations=stations, places=places)
+    if "greeting" in spec:
+        section["greeting"] = compile_greeting(spec["greeting"])
+    return section
+
+
+def _words(value, where, limit):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{where} must be a non-empty string")
+    if len(value) > limit:
+        raise ValueError(f"{where}: at most {limit} characters")
+    return value.strip()
+
+
+def compile_greeting(spec):
+    """The greeting card of the winter theme: a title, up to three paragraphs and a closing line with an https link."""
+    where = "christmas.greeting"
+    if not isinstance(spec, dict):
+        raise ValueError(f"{where} must be an object")
+    extra = set(spec) - {"title", "text", "footer", "lang"}
+    if extra:
+        raise ValueError(f"{where}: unknown keys {sorted(extra)}")
+    entry = dict(title=_words(spec.get("title"), f"{where}.title", 120))
+    text = spec.get("text", [])
+    paragraphs = [text] if isinstance(text, str) else text
+    if not isinstance(paragraphs, list) or len(paragraphs) > 3:
+        raise ValueError(f"{where}.text must be a string or a list of at most 3 paragraphs")
+    entry["text"] = [_words(p, f"{where}.text[{i}]", 600) for i, p in enumerate(paragraphs)]
+    if "footer" in spec:
+        footer = spec["footer"]
+        if not isinstance(footer, dict) or set(footer) - {"text", "link"}:
+            raise ValueError(f"{where}.footer must be an object with text and link")
+        entry["footer"] = dict(text=_words(footer.get("text"), f"{where}.footer.text", 240))
+        if "link" in footer:
+            link = footer["link"]
+            if not isinstance(link, dict) or set(link) - {"label", "url"}:
+                raise ValueError(f"{where}.footer.link must be an object with label and url")
+            url = web_url(link.get("url"), f"{where}.footer.link.url")
+            if not url.startswith("https://"):
+                raise ValueError(f"{where}.footer.link.url must be an https URL")
+            entry["footer"]["link"] = dict(label=_words(link.get("label"), f"{where}.footer.link.label", 80), url=url)
+    if "lang" in spec:
+        entry["lang"] = _words(spec["lang"], f"{where}.lang", 8)
+    return entry

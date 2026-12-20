@@ -4,6 +4,7 @@ export default {
   'Arrivals': 'Ankunft',
   'Departure board {title}': 'Abfahrtstafel {title}',
   'Close the board': 'Tafel schliessen',
+  'Close the greeting': 'Gruss schliessen',
   'Time': 'Zeit',
   'Line': 'Linie',
   'To': 'Nach',

@@ -41,6 +41,24 @@ class ChristmasProfileTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown keys"):
             compile_christmas({"music_file": "song.mp3"})
 
+    def test_a_greeting_card_has_a_title_paragraphs_and_a_closing_link(self):
+        card = {"title": "Happy holidays", "text": ["Thank you.", "See you."],
+                "footer": {"text": "News on {link}.", "link": {"label": "news.example", "url": "https://news.example"}}}
+        section = compile_christmas({"greeting": card})
+        self.assertEqual(section["greeting"], card)
+        self.assertEqual(compile_christmas({"greeting": {"title": "Hi", "text": "One"}})["greeting"]["text"], ["One"])
+        self.assertNotIn("greeting", compile_christmas({}))
+
+    def test_a_greeting_without_a_title_or_with_an_insecure_link_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "title"):
+            compile_christmas({"greeting": {"text": "x"}})
+        with self.assertRaisesRegex(ValueError, "https"):
+            compile_christmas({"greeting": {"title": "t", "footer": {"text": "{link}", "link": {"label": "l", "url": "http://x.example"}}}})
+        with self.assertRaisesRegex(ValueError, "unknown keys"):
+            compile_christmas({"greeting": {"title": "t", "html": "<b>"}})
+        with self.assertRaisesRegex(ValueError, "at most 3"):
+            compile_christmas({"greeting": {"title": "t", "text": ["a", "b", "c", "d"]}})
+
 
 if __name__ == "__main__":
     unittest.main()

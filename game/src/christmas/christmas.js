@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import {t} from '../i18n.js';
 import {createDecorations} from './decorations.js';
+import {createGreeting} from './greeting.js';
 import {mood} from './mood.js';
 import {snowCover} from './snow-cover.js';
 import {createSnowfall} from './snowfall.js';
@@ -30,6 +31,7 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
   const config = data.christmas ?? {};
   const button = document.getElementById('christmas-button');
   const decorations = createDecorations({scene});
+  const greeting = createGreeting({config});
   const snowfall = createSnowfall();
   scene.add(snowfall.points);
 
@@ -111,9 +113,13 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
     decorations.setVisible(true);
     if (on) {
       schedule();
+      greeting.show();
       // the Christmas radio starts with the mode: at once from a click, else at the first click or key press
       if (player?.channels.some(c => c.christmas)) { if (fromUser) player.play('christmas'); else if (!player.silent) player.armGesture(player.preset?.id ?? 'christmas'); }
-    } else if (player?.current?.christmas && player.playing) player.stop();
+    } else {
+      greeting.hide();
+      if (player?.current?.christmas && player.playing) player.stop();
+    }
     paintControls();
     render();
   }
@@ -155,13 +161,14 @@ export function createChristmas({scene, camera, controls, renderer, model, strea
   if (on) {
     hooks.freeze?.(true);
     schedule();
+    greeting.show();
     // an address that names a station (?radio=…) or the silence (?radio=off) wins over the Christmas radio
     if (player?.channels.some(c => c.christmas) && !player.silent) player.armGesture(player.preset?.id ?? 'christmas');
   }
   paintControls();
 
   return {
-    tick, set,
+    tick, set, greeting,
     get on() { return on; },
     stats: () => stats,
     spans: () => lastSpans,

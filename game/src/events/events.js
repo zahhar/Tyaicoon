@@ -1,10 +1,10 @@
-// Events of the day on the map. The city profile's `events` key names an agenda (harness/events.py); the server that serves the game
-// hands out today's list at /live/events.json. Every event that has coordinates inside the plot and is on at the time the timeline shows
+// Events of the day on the map. The city profile's `events` key names an agenda (harness/events.py); the browser asks for today's list
+// itself, from the agenda's own address or from a same-origin path that passes the request on (`events.proxy`). Every event that has coordinates inside the plot and is on at the time the timeline shows
 // gets a mark on the place: a column of light from the ground to the roof of the building there, and a pulsing pin above it. A click on the
 // pin opens a small card in the interface's own type with the event's title, a link to its page, the time and the organizer. Several events at one place share one pin.
 import * as THREE from 'three';
 import {t} from '../i18n.js';
-import {activeAt, buildingAt, parseAgenda, timeSpan} from './agenda.js';
+import {activeAt, agendaUrl, buildingAt, parseAgenda, timeSpan, todayIn} from './agenda.js';
 
 const REFRESH_MS = 10 * 60 * 1000;
 const RESOLVE_MS = 700;
@@ -89,11 +89,12 @@ export function createEvents({scene, camera, canvas, hud, model, streaming, cloc
 
   async function load() {
     try {
-      const response = await fetcher(new URL('live/events.json', doc.baseURI).href, {cache: 'no-store'});
+      const date = todayIn(config.timezone);
+      const response = await fetcher(agendaUrl(config, date, doc.baseURI), {cache: 'no-store'});
       if (!response.ok) throw Error('HTTP ' + response.status);
       const body = await response.json();
       const bbox = data.bbox;
-      const next = parseAgenda(body, {bbox, timeZone: config.timezone});
+      const next = parseAgenda({date, events: body?.events}, {bbox, timeZone: config.timezone});
       closeCard();
       for (const place of places) dispose(place);
       places = next;

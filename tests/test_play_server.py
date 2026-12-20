@@ -43,17 +43,26 @@ class PlayServer(unittest.TestCase):
         self.assertEqual(headers["Cache-Control"], "no-cache")
         self.assertEqual(json.loads(body)["status"], "ok")
 
-    def test_the_agenda_is_served_at_its_own_path_only_when_the_city_has_one(self):
-        from harness.events import LIVE_PATH as EVENTS
+    def test_the_agenda_is_passed_on_at_the_profile_proxy_path_only(self):
+        from harness.events import Forward, compile_events
 
-        class Agenda:
-            def json(self):
-                return json.dumps({"date": "2026-12-20", "events": []}).encode()
+        section = compile_events({"url": "https://agenda.example/api/", "query": {"lang": "de"}, "timezone": "Europe/Zurich", "proxy": "/api/events/"})
+        seen = []
 
-        status, headers, body = self.fetch(None, EVENTS, Agenda())
-        self.assertEqual((status, json.loads(body)["date"], headers["Cache-Control"]), (200, "2026-12-20", "no-cache"))
+        def fetch(url):
+            seen.append(url)
+            return b'{"events": []}'
+
+        forward = Forward(section, fetch=fetch)
+        status, headers, body = self.fetch(None, "/api/events/?from_date=2026-12-20&to_date=2026-12-20&lang=de&evil=1", forward)
+        self.assertEqual((status, json.loads(body)), (200, {"events": []}))
+        self.assertEqual(headers["Content-Type"], "application/json")
+        self.assertEqual(seen, ["https://agenda.example/api/?from_date=2026-12-20&lang=de&to_date=2026-12-20"], "only the profile's own parameters go on")
+        with self.assertRaises(urllib.error.HTTPError) as other:
+            self.fetch(None, "/api/other/", forward)
+        self.assertEqual(other.exception.code, 404)
         with self.assertRaises(urllib.error.HTTPError) as missing:
-            self.fetch(None, EVENTS)
+            self.fetch(None, "/api/events/")
         self.assertEqual(missing.exception.code, 404)
 
 

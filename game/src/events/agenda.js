@@ -1,8 +1,21 @@
-// The agenda of the day as the game uses it (harness/events.py serves it at /live/events.json): events with coordinates inside the
+// The agenda of the day as the game uses it (harness/events.py; the browser asks for it itself): events with coordinates inside the
 // plot, grouped by place, each with its start and end as seconds of the city's local day so that the timeline can say which ones are on.
 // Everything here is plain data in and out; the page text of an event is never treated as markup.
 
 const WHOLE_DAY = 86400;
+
+// Today's date (YYYY-MM-DD) in the city's time zone.
+export const todayIn = (timeZone, now = new Date()) => new Intl.DateTimeFormat('en-CA', {timeZone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(now);
+
+// The request the browser makes: the profile's `proxy` (a path on the page's own host) or else its `url`, with the profile's parameters and
+// today's date for both ends of the range. Nothing here passes through an application server of ours.
+export function agendaUrl(config, date, base) {
+  const url = new URL(config.proxy ?? config.url, base);
+  for (const [key, value] of Object.entries(config.query ?? {})) url.searchParams.set(key, value);
+  url.searchParams.set('from_date', date);
+  url.searchParams.set('to_date', date);
+  return url.href;
+}
 
 // Seconds of the local day `date` ("YYYY-MM-DD") at which the UTC instant `iso` falls in `timeZone`: 0 for an earlier day, 86400 for a later one.
 export function localSeconds(iso, timeZone, date) {

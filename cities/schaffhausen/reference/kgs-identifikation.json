@@ -1,0 +1,732 @@
+{
+ "stand": "2026-12-19",
+ "hinweis": "Quelle: KGS-Inventar A-Objekte Schaffhausen (Liste des Benutzers). Das Gebiet wird nicht erweitert: Objekte ausserhalb sind übersprungen.",
+ "gebiet": [
+  8.63,
+  47.6912,
+  8.643,
+  47.7002
+ ],
+ "objekte": [
+  {
+   "kgs": 10160,
+   "objekt": "Stadtbefestigung: Obertorturm",
+   "anzeige": "Obertorturm",
+   "osm": [
+    "building-osm-way-25783729"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name, Wikidata Q2011336",
+   "gruppe": "Turm",
+   "adresse": "",
+   "hoehe_m": 47.0,
+   "grundflaeche_m2": 124,
+   "status": "erledigt",
+   "rang": 1,
+   "wikipedia": {
+    "title": "Obertorturm",
+    "url": "https://de.wikipedia.org/wiki/Obertorturm"
+   }
+  },
+  {
+   "kgs": 4385,
+   "objekt": "Kirche St. Johann",
+   "anzeige": "Kirche St. Johann",
+   "osm": [
+    "building-osm-way-159312646"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name St. Johann, Punkt im Grundriss, Kirche mit 46 m Turm",
+   "gruppe": "Kirche",
+   "adresse": "Vordergasse 42",
+   "hoehe_m": 46.1,
+   "grundflaeche_m2": 1634,
+   "status": "erledigt",
+   "rang": 2,
+   "wikipedia": {
+    "title": "Kirche St. Johann (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Kirche_St._Johann_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 10160,
+   "objekt": "Stadtbefestigung: Schwabentor",
+   "anzeige": "Schwabentor",
+   "osm": [
+    "building-osm-way-25783730"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name, Wikidata Q1396832",
+   "gruppe": "Turm",
+   "adresse": "",
+   "hoehe_m": 32.0,
+   "grundflaeche_m2": 112,
+   "status": "erledigt",
+   "rang": 3,
+   "wikipedia": {
+    "title": "Schwabentor (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Schwabentor_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 10160,
+   "objekt": "Stadtbefestigung: Römerturm",
+   "anzeige": "Römerturm",
+   "osm": [
+    "building-osm-way-192606470"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "unbenannter Turm östlich des Munots am Rhein; die Stadtbefestigung nennt «Munot mit östlichem Wehrgang und Römerturm»",
+   "gruppe": "Turm",
+   "adresse": "",
+   "hoehe_m": 25.1,
+   "grundflaeche_m2": 27,
+   "status": "erledigt",
+   "rang": 4,
+   "wikipedia": null
+  },
+  {
+   "kgs": 10160,
+   "objekt": "Stadtbefestigung: Unterer Diebsturm",
+   "anzeige": "Unterer Diebsturm",
+   "osm": [
+    "building-osm-way-25783981"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name, Wikidata Q1220108 (KGS: «Under Diebsturm»)",
+   "gruppe": "Turm",
+   "adresse": "",
+   "hoehe_m": 24.8,
+   "grundflaeche_m2": 36,
+   "status": "erledigt",
+   "rang": 5,
+   "wikipedia": {
+    "title": "Diebsturm (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Diebsturm_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 4373,
+   "objekt": "Ehemalige Benediktinerabtei Allerheiligen",
+   "anzeige": "Münster Schaffhausen",
+   "osm": [
+    "building-osm-way-25463272",
+    "building-osm-relation-5856244"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "Münster (Klosterkirche) und Klosteranlage/Museum nach OSM-Namen; Kapellen, Infirmerie, Beginenhaus nicht einzeln erfasst",
+   "gruppe": "Kirche",
+   "adresse": "Münsterplatz",
+   "hoehe_m": 24.0,
+   "grundflaeche_m2": 3838,
+   "status": "erledigt",
+   "rang": 6,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4374,
+   "objekt": "Fronwagturm mit astronomischer Uhr",
+   "anzeige": "Fronwagturm mit astronomischer Uhr",
+   "osm": [
+    "building-osm-way-159312644"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Fronwagturm, Adresse Fronwagplatz 4, Wikidata Q29524838",
+   "gruppe": "Turm",
+   "adresse": "Fronwagplatz 4",
+   "hoehe_m": 23.8,
+   "grundflaeche_m2": 130,
+   "status": "erledigt",
+   "rang": 7,
+   "wikipedia": null
+  },
+  {
+   "kgs": 10160,
+   "objekt": "Stadtbefestigung: Munot",
+   "anzeige": "Munot",
+   "osm": [
+    "building-osm-way-4812268"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "bereits modelliert (architecture.json)",
+   "gruppe": "Turm",
+   "adresse": "",
+   "hoehe_m": 18.0,
+   "grundflaeche_m2": 2369,
+   "status": "erledigt",
+   "rang": 8,
+   "wikipedia": {
+    "title": "Munot",
+    "url": "https://de.wikipedia.org/wiki/Munot"
+   }
+  },
+  {
+   "kgs": 10160,
+   "objekt": "Stadtbefestigung: Finstertorturm",
+   "anzeige": "Finstertorturm",
+   "osm": [
+    "building-osm-way-187486699"
+   ],
+   "sicherheit": "niedrig",
+   "grundlage": "OSM-Name Finstertorturm (1350); ob das der «Finsterwaldturm» der KGS-Liste ist, ist nicht belegt, Name bleibt wie in OSM",
+   "gruppe": "Turm",
+   "adresse": "",
+   "hoehe_m": 3.2,
+   "grundflaeche_m2": 18,
+   "status": "erledigt",
+   "rang": 9,
+   "wikipedia": null
+  },
+  {
+   "kgs": 8503,
+   "objekt": "Museum zu Allerheiligen",
+   "anzeige": "Museum zu Allerheiligen",
+   "osm": [
+    "building-osm-relation-5856244"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Museum zu Allerheiligen; der KGS-Punkt liegt 200 m westlich des Klosters, der Name entscheidet",
+   "gruppe": "Museum",
+   "adresse": "Klosterstrasse 16",
+   "hoehe_m": 18.6,
+   "grundflaeche_m2": 2057,
+   "status": "erledigt",
+   "rang": 10,
+   "wikipedia": {
+    "title": "Museum zu Allerheiligen",
+    "url": "https://de.wikipedia.org/wiki/Museum_zu_Allerheiligen"
+   }
+  },
+  {
+   "kgs": 4383,
+   "objekt": "Korn- und Kaufhaus",
+   "anzeige": "Korn- und Kaufhaus",
+   "osm": [
+    "building-osm-way-313613897"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Herrenacker 15 (heute Haus der Wirtschaft)",
+   "gruppe": "Behörde",
+   "adresse": "Herrenacker 15",
+   "hoehe_m": 25.2,
+   "grundflaeche_m2": 468,
+   "status": "erledigt",
+   "rang": 11,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4392,
+   "objekt": "Stadthaus (Haus zur Freudenquelle)",
+   "anzeige": "Stadthaus (Haus zur Freudenquelle)",
+   "osm": [
+    "building-osm-way-775617976"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Stadthaus, Punkt im Grundriss",
+   "gruppe": "Behörde",
+   "adresse": "Krummgasse 2",
+   "hoehe_m": 21.2,
+   "grundflaeche_m2": 425,
+   "status": "erledigt",
+   "rang": 12,
+   "wikipedia": {
+    "title": "Stadthaus (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Stadthaus_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 4369,
+   "objekt": "Altes Zeughaus (Regierungsgebäude)",
+   "anzeige": "Altes Zeughaus (Regierungsgebäude)",
+   "osm": [
+    "building-osm-way-192118660"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Beckenstube 7, Wikidata Q1460172 am Objekt",
+   "gruppe": "Behörde",
+   "adresse": "Beckenstube 7",
+   "hoehe_m": 20.6,
+   "grundflaeche_m2": 365,
+   "status": "erledigt",
+   "rang": 13,
+   "wikipedia": {
+    "title": "Regierungsgebäude (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Regierungsgebäude_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 11703,
+   "objekt": "Archive und Sammlungen der Kantonsarchäologie Schaffhausen",
+   "anzeige": "Kantonsarchäologie Schaffhausen (Haus zum Rosenberg)",
+   "osm": [
+    "building-osm-way-525406694"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Herrenacker 3, Name Zum Rosenberg",
+   "gruppe": "Behörde",
+   "adresse": "Herrenacker 3",
+   "hoehe_m": 20.6,
+   "grundflaeche_m2": 174,
+   "status": "erledigt",
+   "rang": 14,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4376,
+   "objekt": "Grosses Haus",
+   "anzeige": "Grosses Haus (Stadtarchiv Schaffhausen)",
+   "osm": [
+    "building-osm-way-758209267"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Fronwagplatz 24 (zugleich Stadtarchiv, KGS 8878)",
+   "gruppe": "Behörde",
+   "adresse": "Fronwagplatz 24",
+   "hoehe_m": 19.6,
+   "grundflaeche_m2": 660,
+   "status": "erledigt",
+   "rang": 15,
+   "wikipedia": {
+    "title": "Grosses Haus",
+    "url": "https://de.wikipedia.org/wiki/Grosses_Haus"
+   }
+  },
+  {
+   "kgs": 8878,
+   "objekt": "Stadtarchiv Schaffhausen",
+   "anzeige": "Grosses Haus (Stadtarchiv Schaffhausen)",
+   "osm": [
+    "building-osm-way-758209267"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "gleiche Adresse wie Grosses Haus, Fronwagplatz 24",
+   "gruppe": "Behörde",
+   "adresse": "Fronwagplatz 24",
+   "hoehe_m": 19.6,
+   "grundflaeche_m2": 660,
+   "status": "erledigt",
+   "rang": 16,
+   "wikipedia": {
+    "title": "Stadtarchiv Schaffhausen",
+    "url": "https://de.wikipedia.org/wiki/Stadtarchiv_Schaffhausen"
+   }
+  },
+  {
+   "kgs": 4387,
+   "objekt": "Rathaus und Archiv mit Schatzgewölbe",
+   "anzeige": "Rathaus",
+   "osm": [
+    "building-osm-way-766171206"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM townhall Rathauslaube, Punkt im Grundriss, Vordergasse 73",
+   "gruppe": "Behörde",
+   "adresse": "Vordergasse 73",
+   "hoehe_m": 18.9,
+   "grundflaeche_m2": 604,
+   "status": "erledigt",
+   "rang": 17,
+   "wikipedia": {
+    "title": "Rathaus (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Rathaus_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 8817,
+   "objekt": "Staatsarchiv Schaffhausen",
+   "anzeige": "Staatsarchiv Schaffhausen",
+   "osm": [
+    "building-osm-way-904853121"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Rathausbogen 4",
+   "gruppe": "Behörde",
+   "adresse": "Rathausbogen 4",
+   "hoehe_m": 18.0,
+   "grundflaeche_m2": 215,
+   "status": "erledigt",
+   "rang": 18,
+   "wikipedia": {
+    "title": "Staatsarchiv Schaffhausen",
+    "url": "https://de.wikipedia.org/wiki/Staatsarchiv_Schaffhausen"
+   }
+  },
+  {
+   "kgs": 9344,
+   "objekt": "Stadtbibliothek",
+   "anzeige": "Stadtbibliothek (ehemalige Kornschütte)",
+   "osm": [
+    "building-osm-way-159297832"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss, Münsterplatz 1 (öffentliches Gebäude)",
+   "gruppe": "Behörde",
+   "adresse": "Münsterplatz 1",
+   "hoehe_m": 15.9,
+   "grundflaeche_m2": 501,
+   "status": "erledigt",
+   "rang": 19,
+   "wikipedia": {
+    "title": "Stadtbibliothek Schaffhausen",
+    "url": "https://de.wikipedia.org/wiki/Stadtbibliothek_Schaffhausen"
+   }
+  },
+  {
+   "kgs": 4433,
+   "objekt": "Zunfthaus zum Rüden",
+   "anzeige": "Zunfthaus zum Rüden",
+   "osm": [
+    "building-osm-way-1163028406"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Zunfthaus zum Rüden",
+   "gruppe": "Zunfthaus",
+   "adresse": "Oberstadt 20",
+   "hoehe_m": 28.4,
+   "grundflaeche_m2": 393,
+   "status": "erledigt",
+   "rang": 20,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4394,
+   "objekt": "Zunfthaus Schmiedstube",
+   "anzeige": "Zunfthaus Schmiedstube",
+   "osm": [
+    "building-osm-way-775100460"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Vordergasse 61, Südseite); keine Adresse in OSM",
+   "gruppe": "Zunfthaus",
+   "adresse": "Vordergasse 61",
+   "hoehe_m": 23.4,
+   "grundflaeche_m2": 181,
+   "status": "erledigt",
+   "rang": 21,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4393,
+   "objekt": "Zunfthaus zur Gerberstube",
+   "anzeige": "Zunfthaus zur Gerberstube",
+   "osm": [
+    "building-osm-way-193312868"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Bachstrasse 8, Name Gerberstube, Wikidata Q29524988",
+   "gruppe": "Zunfthaus",
+   "adresse": "Bachstrasse 8",
+   "hoehe_m": 22.5,
+   "grundflaeche_m2": 176,
+   "status": "erledigt",
+   "rang": 22,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4375,
+   "objekt": "Zunfthaus Herrenstube",
+   "anzeige": "Zunfthaus Herrenstube",
+   "osm": [
+    "building-osm-way-192085612"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Fronwagplatz 3, Name Herrenstube",
+   "gruppe": "Zunfthaus",
+   "adresse": "Fronwagplatz 3",
+   "hoehe_m": 21.7,
+   "grundflaeche_m2": 103,
+   "status": "erledigt",
+   "rang": 23,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4434,
+   "objekt": "Kaufleutstube",
+   "anzeige": "Kaufleutstube",
+   "osm": [
+    "building-osm-way-758220755"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Vordergasse 58, Nordseite), der Grundriss ist ein ganzer Block von 1197 m²",
+   "gruppe": "Zunfthaus",
+   "adresse": "Vordergasse 58",
+   "hoehe_m": 19.9,
+   "grundflaeche_m2": 1197,
+   "status": "erledigt",
+   "rang": 24,
+   "wikipedia": {
+    "title": "Kaufleutstube",
+    "url": "https://de.wikipedia.org/wiki/Kaufleutstube"
+   }
+  },
+  {
+   "kgs": 4395,
+   "objekt": "Bachschulhaus",
+   "anzeige": "Bachschulhaus",
+   "osm": [
+    "building-osm-way-172344915"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Bachstrasse 62, Schulhaus Bach",
+   "gruppe": "Schule",
+   "adresse": "Bachstrasse 62",
+   "hoehe_m": 19.2,
+   "grundflaeche_m2": 1162,
+   "status": "erledigt",
+   "rang": 25,
+   "wikipedia": {
+    "title": "Bachschulhaus",
+    "url": "https://de.wikipedia.org/wiki/Bachschulhaus"
+   }
+  },
+  {
+   "kgs": 10872,
+   "objekt": "Kindergarten Munothalde",
+   "anzeige": "Kindergarten Munothalde",
+   "osm": [
+    "building-osm-way-172344943"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Munothaldenweg 1",
+   "gruppe": "Schule",
+   "adresse": "Munothaldenweg 1",
+   "hoehe_m": 7.0,
+   "grundflaeche_m2": 280,
+   "status": "erledigt",
+   "rang": 26,
+   "wikipedia": null
+  },
+  {
+   "kgs": 9286,
+   "objekt": "Ehemalige Kammgarnspinnerei (Produktions- und Verwaltungsgebäude)",
+   "anzeige": "Ehemalige Kammgarnspinnerei",
+   "osm": [
+    "building-osm-way-98091086"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss, Industriebau Baumgartenstrasse",
+   "gruppe": "Industrie",
+   "adresse": "Baumgartenstrasse 19, 23",
+   "hoehe_m": 24.3,
+   "grundflaeche_m2": 1365,
+   "status": "erledigt",
+   "rang": 27,
+   "wikipedia": {
+    "title": "Kammgarnspinnerei (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Kammgarnspinnerei_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 4377,
+   "objekt": "Haus zum Goldenen Ochsen",
+   "anzeige": "Haus zum Goldenen Ochsen",
+   "osm": [
+    "building-osm-way-193285925"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Zum Goldenen Ochsen, nächstes Haus zum Punkt",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 17",
+   "hoehe_m": 24.8,
+   "grundflaeche_m2": 413,
+   "status": "erledigt",
+   "rang": 28,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4379,
+   "objekt": "Haus zum Luchs",
+   "anzeige": "Haus zum Luchs",
+   "osm": [
+    "building-osm-way-526021592"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Herrenacker 9, Name Zum Luchs",
+   "gruppe": "Wohnhaus",
+   "adresse": "Herrenacker 9",
+   "hoehe_m": 24.6,
+   "grundflaeche_m2": 252,
+   "status": "erledigt",
+   "rang": 29,
+   "wikipedia": {
+    "title": "Haus zum Luchs",
+    "url": "https://de.wikipedia.org/wiki/Haus_zum_Luchs"
+   }
+  },
+  {
+   "kgs": 4372,
+   "objekt": "Doppelhaus Wasserquelle und Zieglerburg",
+   "anzeige": "Doppelhaus Wasserquelle und Zieglerburg",
+   "osm": [
+    "building-osm-way-193305289",
+    "building-osm-way-193305287"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Vordergasse, beide Häuser nebeneinander; welches Haus welcher Name ist, ist offen",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordergasse 26, 28",
+   "hoehe_m": 22.4,
+   "grundflaeche_m2": 345,
+   "status": "erledigt",
+   "rang": 30,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4381,
+   "objekt": "Haus zum Steinbock",
+   "anzeige": "Haus zum Steinbock",
+   "osm": [
+    "building-osm-way-193278839"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Oberstadt 16, Name Zum Steinbock",
+   "gruppe": "Wohnhaus",
+   "adresse": "Oberstadt 16",
+   "hoehe_m": 22.1,
+   "grundflaeche_m2": 103,
+   "status": "erledigt",
+   "rang": 31,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4378,
+   "objekt": "Haus zum Korallenbaum (mit Haus zur Münz)",
+   "anzeige": "Haus zum Korallenbaum",
+   "osm": [
+    "building-osm-way-192118658"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Herrenacker 2; das Haus zur Münz daneben ist nicht einzeln zugeordnet",
+   "gruppe": "Wohnhaus",
+   "adresse": "Herrenacker 2",
+   "hoehe_m": 21.1,
+   "grundflaeche_m2": 158,
+   "status": "erledigt",
+   "rang": 32,
+   "wikipedia": null
+  },
+  {
+   "kgs": 4404,
+   "objekt": "Haberhaus",
+   "anzeige": "Haberhaus",
+   "osm": [
+    "building-osm-way-192996567"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Neustadt 51, Name Haberhaus",
+   "gruppe": "Wohnhaus",
+   "adresse": "Neustadt 51",
+   "hoehe_m": 19.4,
+   "grundflaeche_m2": 275,
+   "status": "erledigt",
+   "rang": 33,
+   "wikipedia": {
+    "title": "Haberhaus (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Haberhaus_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 4380,
+   "objekt": "Haus zum Ritter",
+   "anzeige": "Haus zum Ritter",
+   "osm": [
+    "building-osm-way-192794253"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Haus zum Ritter, Punkt im Grundriss",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordergasse 65",
+   "hoehe_m": 18.3,
+   "grundflaeche_m2": 219,
+   "status": "erledigt",
+   "rang": 34,
+   "wikipedia": {
+    "title": "Haus zum Ritter (Schaffhausen)",
+    "url": "https://de.wikipedia.org/wiki/Haus_zum_Ritter_(Schaffhausen)"
+   }
+  },
+  {
+   "kgs": 4407,
+   "objekt": "Haus zum Freudenfels",
+   "anzeige": "Haus zum Freudenfels",
+   "osm": [
+    "building-osm-way-775384299"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Safrangasse 8",
+   "gruppe": "Wohnhaus",
+   "adresse": "Safrangasse 8",
+   "hoehe_m": 18.3,
+   "grundflaeche_m2": 524,
+   "status": "erledigt",
+   "rang": 35,
+   "wikipedia": null
+  },
+  {
+   "kgs": 9661,
+   "objekt": "Schaffhausen, mittelalterlich-neuzeitliche Stadt",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "kein einzelnes Gebäude: Gesamtanlage (Altstadt als Fläche)",
+   "gruppe": "Gesamtanlage",
+   "adresse": "",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "rang": 36,
+   "wikipedia": null
+  }
+ ],
+ "ausserhalb": [
+  {
+   "kgs": 4382,
+   "objekt": "Grüthalde, neolithische Landsiedlung",
+   "adresse": "Herblingen",
+   "lon": 8.677225,
+   "lat": 47.734639
+  },
+  {
+   "kgs": 4388,
+   "objekt": "Schweizersbild, paläolithische Wohnhöhle",
+   "adresse": "Herblingen, Schweizersbild",
+   "lon": 8.639917,
+   "lat": 47.723877
+  },
+  {
+   "kgs": 4389,
+   "objekt": "Sonnenburggut (Haupthaus, Pächterhaus, Wirtschaftsgebäude)",
+   "adresse": "Sonnenburggutstrasse 53",
+   "lon": 8.619358,
+   "lat": 47.69975
+  },
+  {
+   "kgs": 4425,
+   "objekt": "Katholische Kirche St. Maria",
+   "adresse": "Promenadenstrasse 27.1",
+   "lon": 8.628162,
+   "lat": 47.695469
+  },
+  {
+   "kgs": 8800,
+   "objekt": "Konzernarchiv der Georg Fischer AG",
+   "adresse": "Amsler-Laffon-Strasse 9",
+   "lon": 8.643777,
+   "lat": 47.708403
+  },
+  {
+   "kgs": 9040,
+   "objekt": "Giesserei +GF+, Werk I",
+   "adresse": "Mühlentalstrasse 78",
+   "lon": 8.62987,
+   "lat": 47.703906
+  },
+  {
+   "kgs": 10450,
+   "objekt": "Waldfriedhof (Friedhofanlage und Abdankungshalle)",
+   "adresse": "Rheinhardstrasse 1",
+   "lon": 8.651368,
+   "lat": 47.708199
+  }
+ ]
+}

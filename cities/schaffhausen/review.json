@@ -1,0 +1,1180 @@
+{
+  "version": 1,
+  "register_sha256": "efe3b28594e3844221f17935e92a35054ba06a478aa293d843dd4509fdc12e0c",
+  "counts": {
+    "input": 8,
+    "reference": 2,
+    "lead": 8
+  },
+  "topics_without_input_or_reference": [
+    "imagery",
+    "landscape",
+    "lighting",
+    "places",
+    "public_art",
+    "road_fleet",
+    "stories",
+    "structures"
+  ],
+  "notice": "Only the recorded fields were checked. Source accuracy and reuse rights require review.",
+  "extract": {
+    "area": "schaffhausen-altstadt",
+    "osm_base": null,
+    "source": {
+      "name": "OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright",
+      "license": "ODbL 1.0",
+      "date": "2026-12-16",
+      "status": "Observed"
+    },
+    "bbox": [
+      8.63,
+      47.6912,
+      8.643,
+      47.7002
+    ],
+    "scope": "Raw XML objects before clipping, matching or applying overrides. Missing tags do not establish absence.",
+    "sha256": "ad89679a878aed94faf5439ab051819189391be7a872e2ce1d27bb08dc5587a4",
+    "counts": {
+      "college": 2,
+      "public_art": 14,
+      "fountain": 12,
+      "shop": 177,
+      "stop_or_platform": 70,
+      "ferry_terminal_or_pier": 6,
+      "tree": 251,
+      "school": 14,
+      "street_lamp": 140,
+      "highway_ways": 1047,
+      "bridges": 20,
+      "buildings": 1172,
+      "no_supported_height": 1036,
+      "no_supported_roof_shape": 983,
+      "underground_channel": 4,
+      "surface_channel": 4,
+      "no_height_or_levels": 960,
+      "building_school": 13,
+      "kindergarten": 1,
+      "building_kindergarten": 2,
+      "fuel": 1,
+      "water_area_tags": 8,
+      "water_type_pond": 3,
+      "water_type_basin": 1,
+      "water_type_unclassified": 1,
+      "water_type_weir": 1,
+      "water_type_river": 2
+    },
+    "fuel_networks": {
+      "SOCAR": 1
+    },
+    "named_building_checks": [
+      {
+        "id": "way/25462955",
+        "name": "Landhaus",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/25463272",
+        "name": "Münster Schaffhausen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/151298327",
+        "name": "Turnhalle",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/151298330",
+        "name": "Schulhaus Spilbrett",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/159297830",
+        "name": "St. Anna-Kapelle",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/159297831",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/159297832",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/159312643",
+        "name": "Stadttheater Schaffhausen",
+        "check": [
+          "roof"
+        ]
+      },
+      {
+        "id": "way/159312646",
+        "name": "St. Johann",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/161746216",
+        "name": "Zentrum Spilbrett",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172233122",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172233123",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172233158",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172233192",
+        "name": "Schlemmersberg",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172233194",
+        "name": "Spielhuus Emmersberg",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172340886",
+        "name": "Wirtschaft zum alten Emmersberg",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172340913",
+        "name": "Huus Emmersberg",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172340932",
+        "name": "Sporthalle Munot (Bau F)",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172340937",
+        "name": "Sporthalle Munot",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/172344914",
+        "name": "Villa Freiburg",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344915",
+        "name": "Schulhaus Bach",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344916",
+        "name": "Schulhaus Emmersberg",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344933",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344943",
+        "name": "Kindergarten Munothalde",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/172344944",
+        "name": "Emmersberg Turnhalle",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344945",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344949",
+        "name": "Bach Turnhalle",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344953",
+        "name": "Schulhaus Gega (Gelbhausgarten)",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344954",
+        "name": "Bau G",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344955",
+        "name": "Bau C",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344956",
+        "name": "Bau A",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344957",
+        "name": "Sporthalle (Bau E)",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344958",
+        "name": "Bau B",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172344959",
+        "name": "Sporthalle (Bau D)",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172521270",
+        "name": "HKV Schaffhausen",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/172526997",
+        "name": "Diana Schaffhausen City",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172527001",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172527002",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172527003",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172527008",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/172527021",
+        "name": "Velostation",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/173222568",
+        "name": "BBZ Schaffhausen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/173222569",
+        "name": "BBZ Schaffhausen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/173222596",
+        "name": "Kirche an der Hintersteig",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/187486693",
+        "name": "City Parking",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/187486699",
+        "name": "Finstertorturm",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/187486701",
+        "name": "SOCAR Schaffhausen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/187486702",
+        "name": "City Pop 2Night Schaffhausen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/187486708",
+        "name": "Schaffhauser Kantonalbank",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/187486732",
+        "name": "8200 Schaffhausen 1",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192118657",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192118658",
+        "name": null,
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/192118660",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192186896",
+        "name": "Zum Guldenen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192212341",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192234241",
+        "name": "Zum Thiergarten",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/192244566",
+        "name": "Polizeistation Schaffhausen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192704208",
+        "name": "Alterszentrum am Kirchhofplatz",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192794253",
+        "name": "Haus zum Ritter",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192794543",
+        "name": "Haus zu den drei Bergen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/192996567",
+        "name": "Haberhaus",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/193027835",
+        "name": "Rheinschulhaus",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/193207442",
+        "name": "EKS: Elektrizitätswerk des Kantons Schaffhausen",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/193278839",
+        "name": "Zum Steinbock",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/193285924",
+        "name": "Zum Grossen Käfig",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/193285925",
+        "name": "Zum Goldenen Ochsen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/193305285",
+        "name": "Zu den Drei Königen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/193312868",
+        "name": "Gerberstube",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/218003749",
+        "name": "Pavillon im Park",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/218003762",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/218004641",
+        "name": "SH Power",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/218004642",
+        "name": "SH Power",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/218004644",
+        "name": "SH Power",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/218007125",
+        "name": "altra Ausbildungszentrum+Holzwerk",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/218007151",
+        "name": "Fröbel’scher Kindergarten",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/237358924",
+        "name": "Alterszentrum Emmersberg, Künzleheim",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/291306355",
+        "name": null,
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/297379476",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/310513578",
+        "name": "Rheinschulhaus",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/313613896",
+        "name": "Haus zur Glocke",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/313613897",
+        "name": "Haus der Wirtschaft",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/416469882",
+        "name": "Fischerzunft",
+        "check": [
+          "roof"
+        ]
+      },
+      {
+        "id": "way/491837431",
+        "name": "Fass-Beiz",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/524779943",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/524779944",
+        "name": "Untersuchungsgefängnis",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/525406691",
+        "name": "Drei Eidgenossen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/525406693",
+        "name": "Zum Grüt",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/525406694",
+        "name": "Zum Rosenberg",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/526021591",
+        "name": "Zum Frieden",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/526021592",
+        "name": "Zum Luchs",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/526021593",
+        "name": "Zur Hoffnungsburg",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/766171206",
+        "name": "Rathauslaube",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/768686318",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775100406",
+        "name": "Zur Hinteren Glocke",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775100413",
+        "name": "Zum Hinteren Zitronenbaum",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775100439",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775100443",
+        "name": "Samson Haus",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775100444",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775100448",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775100460",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775100463",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775377718",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775377722",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775384293",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775384297",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775384299",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775384300",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775384305",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775384310",
+        "name": "Ochseschüür",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775613144",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775613148",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775613150",
+        "name": "Zum Hinteren Schild",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775615956",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775615976",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775617971",
+        "name": "Eckstein",
+        "check": [
+          "height"
+        ]
+      },
+      {
+        "id": "way/775617976",
+        "name": "Stadthaus",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775702809",
+        "name": "Dankbarbeit",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775702810",
+        "name": "Zum weissen Schäflein",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775702826",
+        "name": "Zur Landkutsche",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/775702839",
+        "name": "Zum Stadthof",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/776071970",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/776071986",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/776309127",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/776309151",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/776309155",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/778655183",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/802595263",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/802595264",
+        "name": "BAZG",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/806365956",
+        "name": "Zum Hagelstein",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/894394897",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/894711210",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/894711222",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/895723172",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/895723176",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/895723181",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/895723182",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/904853121",
+        "name": null,
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "way/1065739592",
+        "name": "Zum Rheinfels",
+        "check": [
+          "roof"
+        ]
+      },
+      {
+        "id": "way/1163028406",
+        "name": "Zunfthaus zum Rüden",
+        "check": [
+          "height",
+          "roof"
+        ]
+      },
+      {
+        "id": "relation/5856244",
+        "name": "Museum zu Allerheiligen",
+        "check": [
+          "height",
+          "roof"
+        ]
+      }
+    ]
+  },
+  "map_input_recorded": true
+}

@@ -1,0 +1,62 @@
+# Caddy configuration for the Schaffhausen game on schaffhausen.live.
+#
+# The game is a folder of static files: Caddy serves them and, for the one agenda that does not allow browsers to read it directly,
+# passes the browser's request on unchanged. There is no application server, no database and no secret on this machine. Every other
+# call of the game (car park places, construction sites, radio streams) goes from the visitor's browser to the data source itself.
+#
+# Install as /etc/caddy/Caddyfile (docs/DEPLOY-SCHAFFHAUSEN.md). The two variables let the same file run for a local check:
+#   SITE_ADDRESS=http://:8080 SITE_ROOT=/path/to/unpacked/site caddy run --config deploy/schaffhausen/Caddyfile
+
+{$SITE_ADDRESS:schaffhausen.live} {
+	root * {$SITE_ROOT:/var/www/schaffhausen.live/current}
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(), camera=(), microphone=(), payment=()"
+		-Server
+	}
+
+	# The agenda of the day (bff.brifli.ch sends no cross-origin permission, so a browser cannot read it from another site).
+	# The browser asks https://schaffhausen.live/api/events/?from_date=...&to_date=...&lang=de&region=schaffhausen and gets
+	# the answer of https://bff.brifli.ch/api/agenda/ with the same parameters. Only this one URL and only GET are passed on.
+	handle /api/events/ {
+		@read method GET HEAD
+		handle @read {
+			rewrite * /api/agenda/
+			reverse_proxy https://bff.brifli.ch {
+				header_up Host bff.brifli.ch
+				header_up -Cookie
+				header_up -Authorization
+				transport http {
+					dial_timeout 5s
+					response_header_timeout 15s
+				}
+			}
+			header Cache-Control "public, max-age=300"
+		}
+		respond "Method not allowed" 405
+	}
+
+	# Files whose names carry a content hash never change: keep them for a year. The scene manifest, the page and the
+	# version file are checked again at every visit, so a new release shows at once.
+	@hashed path_regexp hashed ^/(assets|generated)/.*-[0-9a-f]{8,}\.(js|css|json|woff2|svg|png|webp|jpg)$
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@revalidate {
+		path / /index.html /map.html /version.json /generated/*/scene.json
+	}
+	header @revalidate Cache-Control "no-cache"
+
+	file_server {
+		precompressed gzip
+	}
+
+	handle_errors {
+		respond "{err.status_code} {err.status_text}" {err.status_code}
+	}
+
+	# Access log to the journal: journalctl -u caddy
+	log
+}

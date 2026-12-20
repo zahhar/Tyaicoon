@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {activeAt, buildingAt, localSeconds, parseAgenda, timeSpan} from '../src/events/agenda.js';
+import {activeAt, agendaUrl, buildingAt, localSeconds, parseAgenda, timeSpan, todayIn} from '../src/events/agenda.js';
 
 const bbox = [8.63, 47.6912, 8.643, 47.7002], timeZone = 'Europe/Zurich';
 const event = (over = {}) => ({id: 'a', title: 'Glühweinstand', start_time: '2026-12-20T11:00:00Z', end_time: '2026-12-20T21:00:00Z', lat: 47.6969, lng: 8.6335,
@@ -64,4 +64,16 @@ test('a point is matched to the building around it, else to the nearest outline 
   assert.equal(out.feature.id, 'near');
   assert.equal(out.inside, false);
   assert.equal(buildingAt(features, 8.64, 47.7), null);
+});
+
+test('the browser asks for today only, from the agenda itself or from the path that passes the request on', () => {
+  const config = {url: 'https://agenda.example/api/agenda/', query: {lang: 'de', region: 'town'}, timezone: 'Europe/Zurich'};
+  assert.equal(todayIn('Europe/Zurich', new Date('2026-12-20T23:30:00Z')), '2026-12-21', 'already tomorrow in Zurich');
+  assert.equal(todayIn('Europe/Zurich', new Date('2026-12-20T10:00:00Z')), '2026-12-20');
+  const direct = new URL(agendaUrl(config, '2026-12-20', 'https://game.example/'));
+  assert.equal(direct.origin + direct.pathname, 'https://agenda.example/api/agenda/');
+  assert.deepEqual([...direct.searchParams], [['lang', 'de'], ['region', 'town'], ['from_date', '2026-12-20'], ['to_date', '2026-12-20']]);
+  const proxied = new URL(agendaUrl({...config, proxy: '/api/events/'}, '2026-12-20', 'https://game.example/some/page'));
+  assert.equal(proxied.origin + proxied.pathname, 'https://game.example/api/events/', 'a path on the page\'s own host');
+  assert.equal(proxied.searchParams.get('to_date'), '2026-12-20');
 });

@@ -25,3 +25,10 @@ build/
 *.laz
 *.osm
 !examples/**/*.osm
+
+# Cities studied with the engine (cities/NAME): the profile and its small inputs are kept; downloads and results are not
+!cities/**/*.osm
+cities/*/measured/
+cities/*/raw/*/*
+!cities/*/raw/*/SHA256SUMS
+cities/*/views/

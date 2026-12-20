@@ -1,0 +1,619 @@
+{
+ "source": "KGS-Inventar, A-Objekte der Stadt Schaffhausen (Liste vom Benutzer, 2026-12-19); Koordinaten LV03 (EPSG:21781)",
+ "bbox": [
+  8.63,
+  47.6912,
+  8.643,
+  47.7002
+ ],
+ "objects": [
+  {
+   "kgs": 4369,
+   "name": "Altes Zeughaus (Regierungsgebäude)",
+   "category": "A",
+   "type": "G",
+   "address": "Beckenstube 7",
+   "lv03": [
+    689774,
+    283417
+   ],
+   "lon": 8.634524,
+   "lat": 47.695214,
+   "wikidata": "Q1460172",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4372,
+   "name": "Doppelhaus Wasserquelle und Zieglerburg",
+   "category": "A",
+   "type": "G",
+   "address": "Vordergasse 26, 28",
+   "lv03": [
+    689966,
+    283534
+   ],
+   "lon": 8.637105,
+   "lat": 47.69624,
+   "wikidata": "Q29524815",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4373,
+   "name": "Ehemalige Benediktinerabtei Allerheiligen",
+   "category": "A",
+   "type": "G",
+   "address": "Münsterplatz",
+   "lv03": [
+    689900,
+    283400
+   ],
+   "lon": 8.636199,
+   "lat": 47.695044,
+   "wikidata": "Q323537",
+   "note": "Umfasst Kloster, Klosterkirche, Erhard- und Michaeliskapelle, Infirmerie und Noviziat, Beginenhaus, Vorgängerbauten I-III.",
+   "in_district": true
+  },
+  {
+   "kgs": 4374,
+   "name": "Fronwagturm mit astronomischer Uhr",
+   "category": "A",
+   "type": "G",
+   "address": "Fronwagplatz 4",
+   "lv03": [
+    689682,
+    283543
+   ],
+   "lon": 8.633324,
+   "lat": 47.69636,
+   "wikidata": "Q29524838",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4375,
+   "name": "Zunfthaus Herrenstube",
+   "category": "A",
+   "type": "G",
+   "address": "Fronwagplatz 3",
+   "lv03": [
+    689690,
+    283539
+   ],
+   "lon": 8.63343,
+   "lat": 47.696323,
+   "wikidata": "Q29524956",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4376,
+   "name": "Grosses Haus",
+   "category": "A",
+   "type": "G",
+   "address": "Fronwagplatz 24",
+   "lv03": [
+    689709,
+    283643
+   ],
+   "lon": 8.633704,
+   "lat": 47.697256,
+   "wikidata": "Q29524866",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4377,
+   "name": "Haus zum Goldenen Ochsen",
+   "category": "A",
+   "type": "G",
+   "address": "Vorstadt 17",
+   "lv03": [
+    689722,
+    283732
+   ],
+   "lon": 8.633895,
+   "lat": 47.698054,
+   "wikidata": "Q29524874",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4378,
+   "name": "Haus zum Korallenbaum (mit Haus zur Münz)",
+   "category": "A",
+   "type": "G",
+   "address": "Herrenacker 2",
+   "lv03": [
+    689740,
+    283430
+   ],
+   "lon": 8.634074,
+   "lat": 47.695336,
+   "wikidata": "Q29524886",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4379,
+   "name": "Haus zum Luchs",
+   "category": "A",
+   "type": "G",
+   "address": "Herrenacker 9",
+   "lv03": [
+    689654,
+    283415
+   ],
+   "lon": 8.632925,
+   "lat": 47.695213,
+   "wikidata": "Q29524896",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4380,
+   "name": "Haus zum Ritter",
+   "category": "A",
+   "type": "G",
+   "address": "Vordergasse 65",
+   "lv03": [
+    689797,
+    283526
+   ],
+   "lon": 8.634852,
+   "lat": 47.696191,
+   "wikidata": "Q1375438",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4381,
+   "name": "Haus zum Steinbock",
+   "category": "A",
+   "type": "G",
+   "address": "Oberstadt 16",
+   "lv03": [
+    689622,
+    283578
+   ],
+   "lon": 8.632532,
+   "lat": 47.696683,
+   "wikidata": "Q29524909",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4382,
+   "name": "Grüthalde, neolithische Landsiedlung",
+   "category": "A",
+   "type": "F",
+   "address": "Herblingen",
+   "lv03": [
+    692910,
+    287850
+   ],
+   "lon": 8.677225,
+   "lat": 47.734639,
+   "wikidata": "Q29524934",
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4383,
+   "name": "Korn- und Kaufhaus",
+   "category": "A",
+   "type": "G",
+   "address": "Herrenacker 15",
+   "lv03": [
+    689621,
+    283450
+   ],
+   "lon": 8.632493,
+   "lat": 47.695532,
+   "wikidata": "Q29524925",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4385,
+   "name": "Kirche St. Johann",
+   "category": "A",
+   "type": "G",
+   "address": "Vordergasse 42",
+   "lv03": [
+    689890,
+    283560
+   ],
+   "lon": 8.636098,
+   "lat": 47.696484,
+   "wikidata": "Q27682306",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4387,
+   "name": "Rathaus und Archiv mit Schatzgewölbe",
+   "category": "A",
+   "type": "G",
+   "address": "Vordergasse 73",
+   "lv03": [
+    689752,
+    283513
+   ],
+   "lon": 8.63425,
+   "lat": 47.696081,
+   "wikidata": "Q2132483",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4388,
+   "name": "Schweizersbild, paläolithische Wohnhöhle",
+   "category": "A",
+   "type": "F",
+   "address": "Herblingen, Schweizersbild",
+   "lv03": [
+    690130,
+    286610
+   ],
+   "lon": 8.639917,
+   "lat": 47.723877,
+   "wikidata": "Q2256725",
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4389,
+   "name": "Sonnenburggut (Haupthaus, Pächterhaus, Wirtschaftsgebäude)",
+   "category": "A",
+   "type": "G",
+   "address": "Sonnenburggutstrasse 53",
+   "lv03": [
+    688628,
+    283904
+   ],
+   "lon": 8.619358,
+   "lat": 47.69975,
+   "wikidata": "Q1475540",
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4392,
+   "name": "Stadthaus (Haus zur Freudenquelle)",
+   "category": "A",
+   "type": "G",
+   "address": "Krummgasse 2",
+   "lv03": [
+    689765,
+    283616
+   ],
+   "lon": 8.634444,
+   "lat": 47.697005,
+   "wikidata": "Q2327286",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4393,
+   "name": "Zunfthaus zur Gerberstube",
+   "category": "A",
+   "type": "G",
+   "address": "Bachstrasse 8",
+   "lv03": [
+    690067,
+    283514
+   ],
+   "lon": 8.638446,
+   "lat": 47.696046,
+   "wikidata": "Q29524988",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4394,
+   "name": "Zunfthaus Schmiedstube",
+   "category": "A",
+   "type": "G",
+   "address": "Vordergasse 61",
+   "lv03": [
+    689821,
+    283525
+   ],
+   "lon": 8.635172,
+   "lat": 47.696179,
+   "wikidata": "Q29524969",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4395,
+   "name": "Bachschulhaus",
+   "category": "A",
+   "type": "G",
+   "address": "Bachstrasse 62",
+   "lv03": [
+    689918,
+    283851
+   ],
+   "lon": 8.63653,
+   "lat": 47.699097,
+   "wikidata": "Q29524805",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4404,
+   "name": "Haberhaus",
+   "category": "A",
+   "type": "G",
+   "address": "Neustadt 51",
+   "lv03": [
+    689588,
+    283430
+   ],
+   "lon": 8.632049,
+   "lat": 47.695357,
+   "wikidata": "Q1566766",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4407,
+   "name": "Haus zum Freudenfels",
+   "category": "A",
+   "type": "G",
+   "address": "Safrangasse 8",
+   "lv03": [
+    689825,
+    283659
+   ],
+   "lon": 8.635252,
+   "lat": 47.697384,
+   "wikidata": "Q29787518",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4425,
+   "name": "Katholische Kirche St. Maria",
+   "category": "A",
+   "type": "G",
+   "address": "Promenadenstrasse 27.1",
+   "lv03": [
+    689296,
+    283438
+   ],
+   "lon": 8.628162,
+   "lat": 47.695469,
+   "wikidata": "Q2223011",
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4433,
+   "name": "Zunfthaus zum Rüden",
+   "category": "A",
+   "type": "G",
+   "address": "Oberstadt 20",
+   "lv03": [
+    689597,
+    283581
+   ],
+   "lon": 8.6322,
+   "lat": 47.696713,
+   "wikidata": "Q29524977",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4434,
+   "name": "Kaufleutstube",
+   "category": "A",
+   "type": "G",
+   "address": "Vordergasse 58",
+   "lv03": [
+    689815,
+    283544
+   ],
+   "lon": 8.635096,
+   "lat": 47.696351,
+   "wikidata": "Q1259928",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 8503,
+   "name": "Museum zu Allerheiligen",
+   "category": "A",
+   "type": "S",
+   "address": "Klosterstrasse 16",
+   "lv03": [
+    689681,
+    283390
+   ],
+   "lon": 8.63328,
+   "lat": 47.694984,
+   "wikidata": "Q1954786",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 8800,
+   "name": "Konzernarchiv der Georg Fischer AG",
+   "category": "A",
+   "type": "S",
+   "address": "Amsler-Laffon-Strasse 9",
+   "lv03": [
+    690446,
+    284894
+   ],
+   "lon": 8.643777,
+   "lat": 47.708403,
+   "wikidata": "Q27488766",
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 8817,
+   "name": "Staatsarchiv Schaffhausen",
+   "category": "A",
+   "type": "S",
+   "address": "Rathausbogen 4",
+   "lv03": [
+    689750,
+    283480
+   ],
+   "lon": 8.634217,
+   "lat": 47.695784,
+   "wikidata": "Q14848078",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 8878,
+   "name": "Stadtarchiv Schaffhausen",
+   "category": "A",
+   "type": "S",
+   "address": "Fronwagplatz 24",
+   "lv03": [
+    689715,
+    283641
+   ],
+   "lon": 8.633784,
+   "lat": 47.697237,
+   "wikidata": "Q18028114",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 9040,
+   "name": "Giesserei +GF+, Werk I",
+   "category": "A",
+   "type": "G",
+   "address": "Mühlentalstrasse 78",
+   "lv03": [
+    689410,
+    284378
+   ],
+   "lon": 8.62987,
+   "lat": 47.703906,
+   "wikidata": "Q29524850",
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 9286,
+   "name": "Ehemalige Kammgarnspinnerei (Produktions- und Verwaltungsgebäude)",
+   "category": "A",
+   "type": "G",
+   "address": "Baumgartenstrasse 19, 23",
+   "lv03": [
+    689898,
+    283345
+   ],
+   "lon": 8.636161,
+   "lat": 47.69455,
+   "wikidata": "Q29524829",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 9344,
+   "name": "Stadtbibliothek",
+   "category": "A",
+   "type": "S",
+   "address": "Münsterplatz 1",
+   "lv03": [
+    689962,
+    283440
+   ],
+   "lon": 8.637033,
+   "lat": 47.695395,
+   "wikidata": "Q2326916",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 9661,
+   "name": "Schaffhausen, mittelalterlich-neuzeitliche Stadt",
+   "category": "A",
+   "type": "F",
+   "address": "",
+   "lv03": [
+    689800,
+    283550
+   ],
+   "lon": 8.634897,
+   "lat": 47.696407,
+   "wikidata": "Q29524796",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 10160,
+   "name": "Stadtbefestigung",
+   "category": "A",
+   "type": "G",
+   "address": "",
+   "lv03": [
+    690162,
+    283615
+   ],
+   "lon": 8.639732,
+   "lat": 47.696942,
+   "wikidata": "Q18004954",
+   "note": "Umfasst Stadtmauer, Schwabentor, Finsterwaldturm, Under Diebsturm, Munot, Römerturm, Obertorturm und Schanze.",
+   "in_district": true
+  },
+  {
+   "kgs": 10450,
+   "name": "Waldfriedhof (Friedhofanlage und Abdankungshalle)",
+   "category": "A",
+   "type": "G",
+   "address": "Rheinhardstrasse 1",
+   "lv03": [
+    691016,
+    284880
+   ],
+   "lon": 8.651368,
+   "lat": 47.708199,
+   "wikidata": "Q2541524",
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10872,
+   "name": "Kindergarten Munothalde",
+   "category": "A",
+   "type": "G",
+   "address": "Munothaldenweg 1",
+   "lv03": [
+    690066,
+    283650
+   ],
+   "lon": 8.638461,
+   "lat": 47.69727,
+   "wikidata": "Q29787619",
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 11703,
+   "name": "Archive und Sammlungen der Kantonsarchäologie Schaffhausen",
+   "category": "A",
+   "type": "S",
+   "address": "Herrenacker 3",
+   "lv03": [
+    689722,
+    283421
+   ],
+   "lon": 8.633832,
+   "lat": 47.695258,
+   "wikidata": "Q29524948",
+   "note": "",
+   "in_district": true
+  }
+ ]
+}

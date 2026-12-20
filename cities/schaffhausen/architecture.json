@@ -1,0 +1,8420 @@
+[
+ {
+  "target": "building-osm-way-23792130",
+  "recipe": "sectioned_hall",
+  "name": "Bahnhof Schaffhausen",
+  "anchors": {
+   "south_end": [
+    8.63226,
+    47.69766
+   ]
+  },
+  "params": {
+   "start_at": "south_end",
+   "street_bearing_deg": 123,
+   "sections": [
+    {
+     "from_m": 0,
+     "to_m": 36,
+     "height_m": 8.2,
+     "wall": "#a09d99",
+     "trim": "#bdb9b3",
+     "plinth": {
+      "height_m": 0.9,
+      "color": "#8e8a80"
+     },
+     "cornice": {
+      "height_m": 0.9,
+      "overhang_m": 0.8,
+      "color": "#9b968c"
+     },
+     "roof": {
+      "kind": "gable",
+      "rise_m": 2.0,
+      "overhang_m": 0.9,
+      "color": "#98583f"
+     },
+     "street": {
+      "windows": [
+       {
+        "sill_m": 0.6,
+        "height_m": 3.8,
+        "width_m": 2.3,
+        "bay_m": 3.9,
+        "margin_m": 6.0,
+        "color": "#3c4349",
+        "frame": {
+         "color": "#8f8a80",
+         "width_m": 0.18
+        }
+       },
+       {
+        "sill_m": 5.0,
+        "height_m": 1.9,
+        "width_m": 1.5,
+        "bay_m": 3.0,
+        "margin_m": 3.0,
+        "color": "#3c4349",
+        "frame": {
+         "color": "#8f8a80",
+         "width_m": 0.2
+        }
+       }
+      ]
+     },
+     "rail": {
+      "windows": [
+       {
+        "sill_m": 0.6,
+        "height_m": 3.4,
+        "width_m": 2.0,
+        "bay_m": 3.9,
+        "margin_m": 2.0,
+        "color": "#3c4349",
+        "frame": {
+         "color": "#8f8a80",
+         "width_m": 0.18
+        }
+       },
+       {
+        "sill_m": 5.0,
+        "height_m": 1.9,
+        "width_m": 1.5,
+        "bay_m": 3.0,
+        "margin_m": 2.0,
+        "color": "#3c4349",
+        "frame": {
+         "color": "#8f8a80",
+         "width_m": 0.2
+        }
+       }
+      ]
+     }
+    },
+    {
+     "from_m": 36,
+     "to_m": 50,
+     "height_m": 13.2,
+     "wall": "#b9baa6",
+     "trim": "#c7c8b5",
+     "plinth": {
+      "height_m": 1.0,
+      "color": "#8f907e"
+     },
+     "cornice": {
+      "height_m": 1.2,
+      "overhang_m": 0.9,
+      "color": "#bfc0ad",
+      "dentils": {
+       "every_m": 0.8,
+       "size_m": 0.4,
+       "drop_m": 0.45,
+       "color": "#7c7d6b"
+      }
+     },
+     "quoins": {
+      "width_m": 0.95,
+      "color": "#a7a894",
+      "step_m": 0.8
+     },
+     "roof": {
+      "kind": "hip",
+      "rise_m": 2.3,
+      "overhang_m": 0.55,
+      "color": "#a9654a"
+     },
+     "street": {
+      "arcade": {
+       "bay_m": 4.0,
+       "width_m": 2.8,
+       "height_m": 6.4,
+       "margin_m": 1.0,
+       "color": "#2d2a25",
+       "surround": "#c7c8b5",
+       "surround_m": 0.38,
+       "keystone": true
+      },
+      "bands": [
+       {
+        "from_y_m": 7.0,
+        "to_y_m": 8.2,
+        "color": "#c2c3b0",
+        "height_m": 0.62,
+        "text": {
+         "value": "SCHWEIZERISCHE BUNDESBAHNEN",
+         "color": "#4b4a40"
+        }
+       }
+      ],
+      "windows": [
+       {
+        "sill_m": 9.3,
+        "height_m": 2.7,
+        "width_m": 1.3,
+        "bay_m": 4.0,
+        "margin_m": 1.0,
+        "color": "#33383c",
+        "hood": {
+         "color": "#d4d5c3"
+        },
+        "frame": {
+         "color": "#c7c8b5",
+         "width_m": 0.2
+        }
+       }
+      ]
+     },
+     "rail": {
+      "windows": [
+       {
+        "sill_m": 0.9,
+        "height_m": 3.4,
+        "width_m": 1.5,
+        "bay_m": 3.2,
+        "margin_m": 2.0,
+        "arched": true,
+        "color": "#3c4349"
+       },
+       {
+        "sill_m": 5.0,
+        "height_m": 2.9,
+        "width_m": 1.3,
+        "bay_m": 3.2,
+        "margin_m": 2.0,
+        "color": "#3c4349"
+       },
+       {
+        "sill_m": 8.9,
+        "height_m": 2.6,
+        "width_m": 1.2,
+        "bay_m": 3.2,
+        "margin_m": 2.0,
+        "color": "#3c4349"
+       }
+      ]
+     }
+    },
+    {
+     "from_m": 50,
+     "to_m": 98,
+     "height_m": 8.0,
+     "wall": "#b9baa6",
+     "trim": "#c7c8b5",
+     "plinth": {
+      "height_m": 0.8,
+      "color": "#8f907e"
+     },
+     "cornice": {
+      "height_m": 0.9,
+      "overhang_m": 0.6,
+      "color": "#bfc0ad",
+      "dentils": {
+       "every_m": 0.75,
+       "size_m": 0.32,
+       "drop_m": 0.36,
+       "color": "#989985"
+      }
+     },
+     "roof": {
+      "kind": "gable",
+      "rise_m": 2.6,
+      "overhang_m": 0.6,
+      "color": "#a9654a"
+     },
+     "street": {
+      "arcade": {
+       "bay_m": 3.9,
+       "width_m": 2.7,
+       "height_m": 5.4,
+       "margin_m": 2.0,
+       "color": "#2d2a25",
+       "surround": "#c7c8b5",
+       "surround_m": 0.35,
+       "keystone": true
+      },
+      "bands": [
+       {
+        "from_y_m": 5.9,
+        "to_y_m": 6.3,
+        "color": "#a7a894"
+       }
+      ]
+     },
+     "rail": {
+      "windows": [
+       {
+        "sill_m": 0.6,
+        "height_m": 3.4,
+        "width_m": 2.0,
+        "bay_m": 3.9,
+        "margin_m": 2.0,
+        "color": "#3c4349"
+       },
+       {
+        "sill_m": 5.2,
+        "height_m": 2.0,
+        "width_m": 1.3,
+        "bay_m": 3.9,
+        "margin_m": 2.0,
+        "color": "#3c4349"
+       }
+      ]
+     }
+    },
+    {
+     "from_m": 98,
+     "to_m": 116,
+     "height_m": 13.2,
+     "wall": "#b9baa6",
+     "trim": "#c7c8b5",
+     "plinth": {
+      "height_m": 1.0,
+      "color": "#8f907e"
+     },
+     "cornice": {
+      "height_m": 1.2,
+      "overhang_m": 0.9,
+      "color": "#bfc0ad",
+      "dentils": {
+       "every_m": 0.8,
+       "size_m": 0.4,
+       "drop_m": 0.45,
+       "color": "#7c7d6b"
+      }
+     },
+     "quoins": {
+      "width_m": 0.95,
+      "color": "#a7a894",
+      "step_m": 0.8
+     },
+     "roof": {
+      "kind": "hip",
+      "rise_m": 2.3,
+      "overhang_m": 0.55,
+      "color": "#a9654a"
+     },
+     "street": {
+      "arcade": {
+       "bay_m": 5.0,
+       "width_m": 3.4,
+       "height_m": 6.4,
+       "margin_m": 1.5,
+       "color": "#2d2a25",
+       "surround": "#c7c8b5",
+       "surround_m": 0.38,
+       "keystone": true
+      },
+      "bands": [
+       {
+        "from_y_m": 7.0,
+        "to_y_m": 8.2,
+        "color": "#c2c3b0",
+        "height_m": 0.62,
+        "text": {
+         "value": "DEUTSCHE BUNDESBAHN",
+         "color": "#4b4a40"
+        }
+       }
+      ],
+      "windows": [
+       {
+        "sill_m": 9.3,
+        "height_m": 2.7,
+        "width_m": 1.3,
+        "bay_m": 5.0,
+        "margin_m": 1.5,
+        "color": "#33383c",
+        "hood": {
+         "color": "#d4d5c3"
+        },
+        "frame": {
+         "color": "#c7c8b5",
+         "width_m": 0.2
+        }
+       }
+      ]
+     },
+     "rail": {
+      "windows": [
+       {
+        "sill_m": 0.9,
+        "height_m": 3.4,
+        "width_m": 1.5,
+        "bay_m": 3.2,
+        "margin_m": 2.0,
+        "arched": true,
+        "color": "#3c4349"
+       },
+       {
+        "sill_m": 5.0,
+        "height_m": 2.9,
+        "width_m": 1.3,
+        "bay_m": 3.2,
+        "margin_m": 2.0,
+        "color": "#3c4349"
+       },
+       {
+        "sill_m": 8.9,
+        "height_m": 2.6,
+        "width_m": 1.2,
+        "bay_m": 3.2,
+        "margin_m": 2.0,
+        "color": "#3c4349"
+       }
+      ]
+     },
+     "end_wall": {
+      "windows": [
+       {
+        "sill_m": 8.4,
+        "height_m": 2.4,
+        "width_m": 1.3,
+        "bay_m": 4.2,
+        "margin_m": 2.0,
+        "color": "#33383c",
+        "hood": true,
+        "frame": {
+         "color": "#c7c8b5",
+         "width_m": 0.2
+        }
+       }
+      ],
+      "bands": [
+       {
+        "from_y_m": 10.9,
+        "to_y_m": 11.4,
+        "color": "#b9baa6",
+        "height_m": 0.5,
+        "text": {
+         "value": "SCHAFFHAUSEN",
+         "color": "#4b4a40"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "from_m": 116,
+     "to_m": 134,
+     "extension": true,
+     "height_m": 7.7,
+     "wall": "#b9baa6",
+     "trim": "#c7c8b5",
+     "plinth": {
+      "height_m": 0.9,
+      "color": "#8f907e"
+     },
+     "cornice": {
+      "height_m": 0.7,
+      "overhang_m": 0.5,
+      "color": "#bfc0ad"
+     },
+     "quoins": {
+      "width_m": 0.8,
+      "color": "#a7a894",
+      "step_m": 0.75
+     },
+     "roof": {
+      "kind": "flat",
+      "color": "#8a877f"
+     },
+     "balustrade": {
+      "height_m": 1.15,
+      "color": "#c9cab8",
+      "pitch_m": 0.42,
+      "edges": "long"
+     },
+     "street": {
+      "windows": [
+       {
+        "sill_m": 1.1,
+        "height_m": 3.2,
+        "width_m": 1.6,
+        "bay_m": 4.2,
+        "margin_m": 2.0,
+        "color": "#33383c",
+        "frame": {
+         "color": "#c7c8b5",
+         "width_m": 0.22
+        }
+       },
+       {
+        "sill_m": 5.0,
+        "height_m": 1.9,
+        "width_m": 1.3,
+        "bay_m": 4.2,
+        "margin_m": 2.0,
+        "color": "#33383c",
+        "frame": {
+         "color": "#c7c8b5",
+         "width_m": 0.2
+        }
+       }
+      ]
+     },
+     "rail": {
+      "windows": [
+       {
+        "sill_m": 1.1,
+        "height_m": 3.2,
+        "width_m": 1.6,
+        "bay_m": 4.2,
+        "margin_m": 2.0,
+        "color": "#33383c"
+       },
+       {
+        "sill_m": 5.0,
+        "height_m": 1.9,
+        "width_m": 1.3,
+        "bay_m": 4.2,
+        "margin_m": 2.0,
+        "color": "#33383c"
+       }
+      ]
+     },
+     "end_wall": {
+      "windows": [
+       {
+        "sill_m": 1.1,
+        "height_m": 3.2,
+        "width_m": 1.6,
+        "bay_m": 4.4,
+        "margin_m": 2.0,
+        "color": "#33383c"
+       },
+       {
+        "sill_m": 5.0,
+        "height_m": 1.9,
+        "width_m": 1.3,
+        "bay_m": 4.4,
+        "margin_m": 2.0,
+        "color": "#33383c"
+       }
+      ]
+     }
+    }
+   ],
+   "clocks": [
+    {
+     "s_m": 1.2,
+     "side": "street",
+     "from_y_m": 3.7,
+     "to_y_m": 8.7,
+     "width_m": 3.6,
+     "depth_m": 3.4,
+     "color": "#aaa598",
+     "dial_m": 2.4,
+     "hands": [
+      10,
+      9
+     ],
+     "dial_face": "start"
+    }
+   ],
+   "porticos": [
+    {
+     "side": "street",
+     "s_m": 74.5,
+     "width_m": 6.6,
+     "depth_m": 1.6,
+     "height_m": 8.5,
+     "color": "#b9baa6",
+     "trim": "#c7c8b5",
+     "top_color": "#8a877f",
+     "door": {
+      "width_m": 2.9,
+      "height_m": 5.3,
+      "color": "#2d2a25",
+      "surround": "#c7c8b5",
+      "surround_m": 0.32
+     },
+     "pediment": {
+      "rise_m": 2.4,
+      "overhang_m": 0.3,
+      "color": "#a9654a",
+      "gable_color": "#b9baa6",
+      "clock": {
+       "dial_m": 1.7,
+       "hands": [
+        10,
+        9
+       ],
+       "dial": "#f3f1ea",
+       "rim": "#3a3b3d",
+       "y_m": 0.95
+      }
+     }
+    }
+   ]
+  },
+  "evidence": "Abgeleitet. Gliederung und Höhen aus swissSURFACE3D 2024 (Dachfirst 10.6 m, Traufe 8 m im Langbau, Pavillons Traufe 13 m, Firsthöhe 16.4 m) und dem Orthofoto SWISSIMAGE; Fassaden nach zwei Fotos (Studienordner refs/Bahnhof_Schaffhausen_Vorderseite.jpg und refs/Bahnhof_Schaffhausen_DB.jpg): Wand mit Uhrenwürfel im Süden, Pavillon mit dem Schriftzug «Schweizerische Bundesbahnen», Arkadenflügel mit Rundbögen und kleinem Portikus mit Dreiecksgiebel und Uhr in der Mitte, Pavillon mit dem Schriftzug «Deutsche Bundesbahn» und «Schaffhausen» an der Stirnseite, dahinter ein niedrigerer Flügel mit Balustrade (gegenüber dem Orthofoto geschätzt, 18 m lang, nicht als eigener Grundriss kartiert). Anzahl der Arkaden, Fensterachsen, Farben und Masse des Flügels geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "SWISSIMAGE, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/orthobild-swissimage-10",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2026-12-19",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-159312646",
+  "recipe": "gothic_church",
+  "name": "Kirche St. Johann",
+  "params": {
+   "wall": "#ebe8de",
+   "roof": "#725749",
+   "stone": "#9a9993",
+   "glass": "#364048",
+   "bars": "#cfcabd",
+   "nave": {
+    "from_m": -26.5,
+    "to_m": 14.6,
+    "centre_m": -0.2,
+    "half_width_m": 6.6,
+    "eave_m": 16.9,
+    "ridge_m": 24.4,
+    "overhang_m": 0.35,
+    "windows": {
+     "every_m": 7.0,
+     "margin_m": 4.0,
+     "sill_m": 13.2,
+     "height_m": 3.0,
+     "width_m": 1.3
+    },
+    "west_window": {
+     "sill_m": 10.0,
+     "height_m": 9.5,
+     "width_m": 2.2
+    }
+   },
+   "aisles": [
+    {
+     "side": "south",
+     "from_m": -26.8,
+     "to_m": 21.3,
+     "wall_m": -16.0,
+     "eave_m": 7.5,
+     "top_m": 12.4,
+     "windows": {
+      "every_m": 6.0,
+      "margin_m": 3.0,
+      "sill_m": 2.8,
+      "height_m": 3.2,
+      "width_m": 1.3,
+      "skip_u_m": [
+       -9.0
+      ]
+     }
+    },
+    {
+     "side": "north",
+     "from_m": -25.0,
+     "to_m": 13.8,
+     "wall_m": 15.8,
+     "eave_m": 6.0,
+     "top_m": 12.5,
+     "windows": {
+      "every_m": 6.0,
+      "margin_m": 3.0,
+      "sill_m": 2.8,
+      "height_m": 3.0,
+      "width_m": 1.3
+     }
+    }
+   ],
+   "choir": {
+    "from_m": 14.6,
+    "to_m": 24.1,
+    "centre_m": 0.9,
+    "half_width_m": 5.4,
+    "apse_centre_m": 26.3,
+    "apse_faces": 5,
+    "eave_m": 15.2,
+    "ridge_m": 20.4,
+    "ridge_end_m": 27.8,
+    "windows": {
+     "faces": [
+      1,
+      2,
+      3
+     ],
+     "sill_m": 3.0,
+     "height_m": 8.6,
+     "width_m": 2.5,
+     "mullions": 2
+    },
+    "buttress": {
+     "width_m": 0.9,
+     "depth_m": 1.3,
+     "height_m": 13.2
+    }
+   },
+   "porch": {
+    "side": "south",
+    "u_m": -9.0,
+    "width_m": 4.4,
+    "depth_m": 2.4,
+    "height_m": 4.6,
+    "door_width_m": 2.4,
+    "door_height_m": 3.8
+   },
+   "tower": {
+    "u_m": 18.9,
+    "v_m": 9.75,
+    "width_m": 11.6,
+    "wall_top_m": 44.8,
+    "stone": "#bdb9ac",
+    "band": "#a9a59a",
+    "string_courses_m": [
+     37.4,
+     27.8
+    ],
+    "belfry": {
+     "sill_m": 37.8,
+     "height_m": 5.6,
+     "width_m": 1.7
+    },
+    "clocks": [
+     {
+      "face": "south",
+      "y_m": 33.2,
+      "dial_m": 4.8,
+      "hands": [
+       10,
+       9
+      ]
+     },
+     {
+      "face": "west",
+      "y_m": 33.2,
+      "dial_m": 4.8,
+      "hands": [
+       10,
+       9
+      ]
+     }
+    ],
+    "slits": [
+     {
+      "face": "south",
+      "y_m": 24.5
+     },
+     {
+      "face": "west",
+      "y_m": 24.5
+     }
+    ],
+    "corbel_band": {
+     "height_m": 1.3,
+     "projection_m": 0.8,
+     "color": "#a9a59a",
+     "recess": "#3a3733",
+     "arch_m": 1.0
+    },
+    "parapet": {
+     "height_m": 1.4,
+     "merlon_m": 1.0,
+     "gap_m": 0.7
+    },
+    "roof": {
+     "half_base_m": 5.4,
+     "rise_m": 10.65,
+     "top_half_m": 0.9,
+     "color": "#6c4f44"
+    },
+    "lantern": {
+     "height_m": 1.8,
+     "cap_m": 1.6,
+     "color": "#2e302f"
+    },
+    "spire_height_m": 5.4,
+    "copper": "#6f9a8c",
+    "gold": "#c9a42c",
+    "turrets": [
+     "south-west",
+     "north-east"
+    ],
+    "turret_radius_m": 0.95,
+    "turret_roof": "#59606a"
+   }
+  },
+  "evidence": "Abgeleitet. Masse aus swissSURFACE3D 2024 (klassifizierte Punkte, 0.5 m Raster über dem Boden, ausgewertet in diag/stjohann): Firsthöhe Schiff 24.4 m, Traufe 16.9 m, Seitenschiffe Traufe 6.0 bis 7.5 m und Pultdach bis 12.4 m an der Schiffswand, Chorfirst 20.4 m, Turm 11.6 m im Quadrat bis 44.8 m, Zinnenkranz bis 47.5 m, Pyramidendach bis 56.9 m, Spitze 65.9 m; Grundriss aus OpenStreetMap (der Turm liegt ausserhalb des gemappten Grundrisses, nordöstlich des Chors). Aussehen nach Fotos in refs/Schaffhausen_St_Johann_1.jpg und _2.jpg: weisser Putz, Ziegeldach, Chor mit fünf Seiten und Strebepfeilern, Turm aus hellem Bruchstein mit Zinnenkranz auf Bogenfries, zwei Eckerkern, Uhren auf Süd- und Westseite, Pyramidendach mit grüner Laterne und Spitze. Die Westfassade, die Zahl der Fenster, der Vorbau und die Lage der beiden Eckerker sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/159312646",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-25783729",
+  "recipe": "gate_tower",
+  "name": "Obertorturm",
+  "params": {
+   "width_u_m": 11.4,
+   "width_v_m": 10.9,
+   "wall_top_m": 31.4,
+   "bearing_deg": 0,
+   "seed": 11,
+   "stone": [
+    "#b3ab9a",
+    "#c2baa8",
+    "#a39b8a",
+    "#8e8779",
+    "#b8b09c"
+   ],
+   "quoins": {
+    "color": "#a1503b",
+    "width_m": 0.7,
+    "step_m": 0.55
+   },
+   "windows": [
+    {
+     "face": "v+",
+     "s_m": 3.4,
+     "y_m": 29.3,
+     "width_m": 0.5,
+     "height_m": 0.9,
+     "lintel": "#8e8779"
+    },
+    {
+     "face": "v+",
+     "s_m": 7.8,
+     "y_m": 29.3,
+     "width_m": 0.5,
+     "height_m": 0.9,
+     "lintel": "#8e8779"
+    },
+    {
+     "face": "v+",
+     "s_m": 4.6,
+     "y_m": 21.3,
+     "width_m": 0.45,
+     "height_m": 0.8
+    },
+    {
+     "face": "v+",
+     "s_m": 4.4,
+     "y_m": 16.9,
+     "width_m": 0.45,
+     "height_m": 0.8
+    },
+    {
+     "face": "v+",
+     "s_m": 4.6,
+     "y_m": 8.6,
+     "width_m": 0.5,
+     "height_m": 0.9
+    },
+    {
+     "face": "u-",
+     "s_m": 5.0,
+     "y_m": 28.8,
+     "width_m": 0.5,
+     "height_m": 0.9,
+     "lintel": "#8e8779"
+    },
+    {
+     "face": "u-",
+     "s_m": 5.2,
+     "y_m": 21.0,
+     "width_m": 0.45,
+     "height_m": 0.8
+    },
+    {
+     "face": "u-",
+     "s_m": 5.0,
+     "y_m": 16.5,
+     "width_m": 0.45,
+     "height_m": 0.8
+    },
+    {
+     "face": "u-",
+     "s_m": 5.2,
+     "y_m": 12.3,
+     "width_m": 0.5,
+     "height_m": 0.9,
+     "lintel": "#a1503b"
+    },
+    {
+     "face": "u+",
+     "s_m": 5.2,
+     "y_m": 24.0,
+     "width_m": 0.45,
+     "height_m": 0.8
+    },
+    {
+     "face": "v-",
+     "s_m": 5.4,
+     "y_m": 24.0,
+     "width_m": 0.45,
+     "height_m": 0.8
+    }
+   ],
+   "door": {
+    "face": "u-",
+    "s_m": 2.6,
+    "width_m": 1.3,
+    "height_m": 2.4,
+    "surround": "#a1503b"
+   },
+   "gallery": {
+    "height_m": 1.6,
+    "projection_m": 0.35,
+    "color": "#6a5648",
+    "openings": 3
+   },
+   "roof": {
+    "overhang_m": 0.8,
+    "rise_m": 8.3,
+    "top_half_m": 0.8,
+    "color": "#6a4a3c",
+    "lower": {
+     "to_half_m": 2.6,
+     "rise_m": 3.7
+    }
+   },
+   "apex_offset_m": [
+    -1.4,
+    -0.7
+   ],
+   "lantern": {
+    "half_m": 0.75,
+    "height_m": 3.0,
+    "cap_m": 2.0,
+    "spire_m": 2.2,
+    "color": "#3a3b3a",
+    "copper": "#6f9a8c",
+    "gold": "#c9a42c"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (10.9 × 11.4 m); Höhen aus swissSURFACE3D 2024 (klassifizierte Punkte, 0.5 m Raster über dem Boden, diag/gates): Traufe etwa 31.4 m, Dach mit zwei Stufen bis etwa 39.7 m, Laterne und Spitze bis 47.2 m, Spitze nicht in der Mitte (um 1.4 m nach Süden, 0.7 m nach Osten versetzt). Aussehen nach refs/obertorturm1.jpeg: Bruchsteinmauerwerk mit roten Eckquadern, kleine Schlitzfenster, kleines Rundbogentor am Fuss, Holzgeschoss unter dem Dach, steiles Walmdach mit Laterne. Die Verteilung der Fenster und die Lage des Tors sind geschätzt; der kleine Dacherker am Dach ist nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/25783729",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-25783730",
+  "recipe": "gate_tower",
+  "name": "Schwabentor",
+  "params": {
+   "width_u_m": 11.5,
+   "width_v_m": 10.3,
+   "wall_top_m": 26.2,
+   "seed": 5,
+   "stone": [
+    "#a79f8e",
+    "#bdb5a2",
+    "#a49d8d",
+    "#8e897d",
+    "#cfc8b4"
+   ],
+   "quoins": {
+    "color": "#8c918c",
+    "width_m": 1.0,
+    "step_m": 0.55
+   },
+   "passage": {
+    "axis": "v",
+    "width_m": 5.4,
+    "spring_m": 2.9,
+    "crown_m": 5.6,
+    "surround": "#d9d4c6",
+    "surround_m": 0.5,
+    "wall": "#6f6a60"
+   },
+   "windows": [
+    {
+     "face": "v+",
+     "s_m": 5.75,
+     "y_m": 8.8,
+     "width_m": 0.35,
+     "height_m": 1.5,
+     "lintel": "#8c918c",
+     "fan": "#9a9484"
+    },
+    {
+     "face": "v+",
+     "s_m": 5.75,
+     "y_m": 13.3,
+     "width_m": 0.75,
+     "height_m": 0.85,
+     "lintel": "#8c918c",
+     "fan": "#9a9484"
+    },
+    {
+     "face": "v+",
+     "s_m": 5.75,
+     "y_m": 18.1,
+     "width_m": 0.75,
+     "height_m": 0.85,
+     "lintel": "#8c918c",
+     "fan": "#9a9484"
+    },
+    {
+     "face": "v-",
+     "s_m": 5.75,
+     "y_m": 8.8,
+     "width_m": 0.35,
+     "height_m": 1.5,
+     "lintel": "#8c918c",
+     "fan": "#9a9484"
+    },
+    {
+     "face": "v-",
+     "s_m": 5.75,
+     "y_m": 13.3,
+     "width_m": 0.75,
+     "height_m": 0.85,
+     "lintel": "#8c918c",
+     "fan": "#9a9484"
+    },
+    {
+     "face": "v-",
+     "s_m": 5.75,
+     "y_m": 18.1,
+     "width_m": 0.75,
+     "height_m": 0.85,
+     "lintel": "#8c918c",
+     "fan": "#9a9484"
+    }
+   ],
+   "panel": {
+    "face": "v+",
+    "from_y_m": 21.0,
+    "to_y_m": 24.9,
+    "width_m": 7.9,
+    "color": "#b4604c",
+    "frame": "#8c918c",
+    "clock": {
+     "y_m": 22.95,
+     "dial_m": 3.2,
+     "hands": [
+      10,
+      9
+     ],
+     "rim": "#5d6b73",
+     "dial": "#d7cfb8"
+    },
+    "frieze": {
+     "height_m": 0.75,
+     "color": "#8c918c",
+     "bracket": "#6f6b62"
+    }
+   },
+   "roof": {
+    "overhang_m": 1.3,
+    "rise_m": 5.6,
+    "top_half_m": 0.3,
+    "color": "#5d5850",
+    "soffit": "#3b2e27"
+   },
+   "vane": {
+    "height_m": 3.7,
+    "color": "#2b2b2b"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (10.3 × 11.5 m, die Durchfahrt verläuft nach NNO); Höhen aus swissSURFACE3D 2024 (diag/gates): Traufe etwa 26.2 m, Walmdach bis etwa 31.8 m, Wetterfahne bis 35.7 m. Aussehen nach refs/schwabentor.jpg: Bruchstein mit grauen Eckquadern, Rundbogendurchfahrt mit heller Einfassung, drei Schlitzfenster mit Entlastungsbögen, Wandbild mit Uhr unter einem Konsolfries, flaches Walmdach. Das Wandbild mit der Uhr ist auf der Aussenseite (NNO) gezeichnet, ihre Fenster sind auf der Innenseite gespiegelt geschätzt; der angebaute Holzvorbau links und die Nachbarhäuser sind nicht Teil des Modells.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/25783730",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-25783981",
+  "recipe": "tiered_tower",
+  "name": "Unterer Diebsturm",
+  "params": {
+   "round_sides": 28,
+   "towers": [
+    {
+     "tiers": [
+      {
+       "plan": "round",
+       "width_m": 7.2,
+       "top_width_m": 6.9,
+       "height_m": 8.5,
+       "color": "#bdb4a2",
+       "openings": {
+        "count": 1,
+        "width_m": 0.35,
+        "height_m": 0.8,
+        "sill_m": 4.2,
+        "color": "#2a2623"
+       },
+       "courses": {
+        "colors": [
+         "#c6bdaa",
+         "#bab09d",
+         "#b0a691",
+         "#c0b6a2",
+         "#b5ab97"
+        ],
+        "seed": 21,
+        "min_m": 0.3,
+        "max_m": 0.7
+       }
+      },
+      {
+       "plan": "round",
+       "width_m": 6.9,
+       "height_m": 8.6,
+       "color": "#b5ab99",
+       "openings": {
+        "count": 2,
+        "width_m": 0.4,
+        "height_m": 0.8,
+        "sill_m": 4.6,
+        "color": "#2a2623"
+       },
+       "courses": {
+        "colors": [
+         "#c6bdaa",
+         "#bab09d",
+         "#b0a691",
+         "#c0b6a2",
+         "#b5ab97"
+        ],
+        "seed": 22,
+        "min_m": 0.3,
+        "max_m": 0.7
+       }
+      },
+      {
+       "plan": "round",
+       "width_m": 6.9,
+       "height_m": 5.4,
+       "color": "#bdb4a2",
+       "openings": {
+        "count": 3,
+        "width_m": 0.55,
+        "height_m": 0.9,
+        "sill_m": 2.0,
+        "color": "#2a2623"
+       },
+       "cornice": {
+        "height_m": 0.5,
+        "overhang_m": 0.3,
+        "color": "#8d8473"
+       },
+       "courses": {
+        "colors": [
+         "#c6bdaa",
+         "#bab09d",
+         "#b0a691",
+         "#c0b6a2",
+         "#b5ab97"
+        ],
+        "seed": 23,
+        "min_m": 0.3,
+        "max_m": 0.7
+       }
+      }
+     ],
+     "cap": {
+      "kind": "cone",
+      "sides": 28,
+      "width_m": 8.2,
+      "height_m": 3.9,
+      "color": "#6d5546"
+     },
+     "finial": {
+      "height_m": 1.6,
+      "color": "#2b2b2b"
+     }
+    }
+   ]
+  },
+  "evidence": "Abgeleitet. Rundturm mit 6.9 m Durchmesser (OpenStreetMap-Grundriss). Höhen aus swissSURFACE3D 2024 (klassifizierte Punkte, 0.5 m Raster über dem Boden, diag/diebsturm.npz): Traufe etwa 22.8 m, Dachspitze 26.4 m über der Strasse (397.9 m). Aussehen nach Wikimedia Commons «Diebsturm-Schaffhausen.JPG» (refs/commons/diebsturm_0.jpg): helles Bruchsteinmauerwerk, wenige kleine Fenster im oberen Drittel, flacher Kegelhelm mit weitem Dachvorsprung. Die Zahl und Lage der Fenster sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Diebsturm-Schaffhausen.JPG",
+    "url": "https://commons.wikimedia.org/wiki/File:Diebsturm-Schaffhausen.JPG",
+    "license": "siehe refs/commons/diebsturm.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-159312644",
+  "recipe": "town_house",
+  "name": "Fronwagturm mit astronomischer Uhr",
+  "params": {
+   "bearing_deg": 13,
+   "centre_m": [
+    -0.2,
+    -0.65
+   ],
+   "width_u_m": 14.0,
+   "width_v_m": 9.9,
+   "eave_m": 17.0,
+   "wall": "#e2cc92",
+   "trim": "#aaa9a2",
+   "plinth": {
+    "height_m": 0.8,
+    "color": "#8d8a82"
+   },
+   "corners": {
+    "kind": "pilaster",
+    "width_m": 0.9,
+    "color": "#aaa9a2",
+    "faces": [
+     "u+"
+    ],
+    "capital_m": 0.7,
+    "capital": "#b9b8b0"
+   },
+   "cornice": {
+    "height_m": 0.9,
+    "projection_m": 0.55,
+    "color": "#aaa9a2",
+    "faces": [
+     "u+",
+     "v+"
+    ]
+   },
+   "windows": [
+    {
+     "face": "u+",
+     "sill_m": 5.0,
+     "height_m": 2.4,
+     "width_m": 1.15,
+     "axes_m": [
+      2.9,
+      7.0
+     ],
+     "frame": {
+      "color": "#aaa9a2",
+      "width_m": 0.22
+     },
+     "glass": "#44545e",
+     "bars": {
+      "color": "#f1efe8",
+      "rows": 3,
+      "width_m": 0.05
+     },
+     "ledge": "#aaa9a2",
+     "hood": {
+      "height_m": 0.6,
+      "color": "#aaa9a2"
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 9.0,
+     "height_m": 2.4,
+     "width_m": 1.15,
+     "axes_m": [
+      2.9,
+      7.0
+     ],
+     "frame": {
+      "color": "#aaa9a2",
+      "width_m": 0.22
+     },
+     "glass": "#44545e",
+     "bars": {
+      "color": "#f1efe8",
+      "rows": 3,
+      "width_m": 0.05
+     },
+     "ledge": "#aaa9a2",
+     "hood": {
+      "height_m": 0.6,
+      "color": "#aaa9a2"
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 12.7,
+     "height_m": 2.4,
+     "width_m": 1.15,
+     "axes_m": [
+      2.9,
+      7.0
+     ],
+     "frame": {
+      "color": "#aaa9a2",
+      "width_m": 0.22
+     },
+     "glass": "#44545e",
+     "bars": {
+      "color": "#f1efe8",
+      "rows": 3,
+      "width_m": 0.05
+     },
+     "ledge": "#aaa9a2"
+    },
+    {
+     "face": "v+",
+     "sill_m": 5.0,
+     "height_m": 2.2,
+     "width_m": 1.0,
+     "axes_m": [
+      2.0,
+      4.4,
+      6.8,
+      9.2,
+      11.6
+     ],
+     "frame": {
+      "color": "#aaa9a2",
+      "width_m": 0.18
+     },
+     "glass": "#44545e",
+     "bars": {
+      "color": "#f1efe8",
+      "rows": 3,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": "v+",
+     "sill_m": 9.0,
+     "height_m": 2.2,
+     "width_m": 1.0,
+     "axes_m": [
+      2.0,
+      4.4,
+      6.8,
+      9.2,
+      11.6
+     ],
+     "frame": {
+      "color": "#aaa9a2",
+      "width_m": 0.18
+     },
+     "glass": "#44545e",
+     "bars": {
+      "color": "#f1efe8",
+      "rows": 3,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": "v+",
+     "sill_m": 12.7,
+     "height_m": 2.2,
+     "width_m": 1.0,
+     "axes_m": [
+      2.0,
+      4.4,
+      6.8,
+      9.2,
+      11.6
+     ],
+     "frame": {
+      "color": "#aaa9a2",
+      "width_m": 0.18
+     },
+     "glass": "#44545e",
+     "bars": {
+      "color": "#f1efe8",
+      "rows": 3,
+      "width_m": 0.05
+     }
+    }
+   ],
+   "door": {
+    "face": "u+",
+    "s_m": 5.6,
+    "width_m": 1.5,
+    "height_m": 2.8,
+    "arch": true,
+    "surround": "#aaa9a2",
+    "color": "#33291f",
+    "cartouche": {
+     "height_m": 1.0,
+     "width_m": 3.2,
+     "color": "#b9b8b0"
+    }
+   },
+   "roof": {
+    "kind": "gable",
+    "ridge_axis": "u",
+    "rise_m": 5.3,
+    "overhang_m": 0.4,
+    "color": "#5a504b",
+    "alt": "#665b56"
+   },
+   "gable": {
+    "face": "u+",
+    "baroque": {
+     "foot_h_m": 0.5,
+     "shoulder_s_m": 2.2,
+     "shoulder_h_m": 3.2,
+     "peak_h_m": 5.1
+    },
+    "trim": "#aaa9a2",
+    "trim_m": 0.4,
+    "thickness_m": 0.5,
+    "windows": [
+     {
+      "s_m": 2.9,
+      "y_m": 0.5,
+      "width_m": 0.9,
+      "height_m": 1.5,
+      "bars": {
+       "color": "#f1efe8",
+       "rows": 2
+      }
+     },
+     {
+      "s_m": 7.0,
+      "y_m": 0.5,
+      "width_m": 0.9,
+      "height_m": 1.5,
+      "bars": {
+       "color": "#f1efe8",
+       "rows": 2
+      }
+     }
+    ],
+    "clock": {
+     "s_m": 4.95,
+     "y_m": 2.7,
+     "dial_m": 2.9,
+     "dial": "#e7dcc0",
+     "rim": "#26262a",
+     "inner": "#34566f",
+     "gold": "#d8b24c",
+     "hands": [
+      10,
+      9
+     ],
+     "ball": "#d8b24c"
+    },
+    "finial": {
+     "height_m": 1.3,
+     "color": "#aaa9a2"
+    }
+   },
+   "belfry": {
+    "at_m": [
+     -1.5,
+     -0.2
+    ],
+    "half_m": 0.8,
+    "height_m": 2.0,
+    "color": "#d9d2c2",
+    "cap": {
+     "kind": "onion",
+     "height_m": 2.3,
+     "color": "#5f8f80"
+    },
+    "ball": "#d8b24c"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap, Fassade 9.9 m breit, nach Nord-Nordost (13°) zum Fronwagplatz gerichtet (dort liegt in swissSURFACE3D die freie Fläche). Höhen aus swissSURFACE3D 2024 (klassifizierte Punkte, 0.5 m Raster über dem Boden, diag/fronwagturm.npz): Traufe etwa 17 m, First 22.3 m (Satteldach, First in Längsrichtung), Dachreiter bis etwa 26 m. Aussehen nach den Wikimedia-Commons-Fotos refs/commons/fronwagturm_0..3.jpg: ockergelb verputztes Barockhaus mit grauen Eckpilastern und Fenstereinfassungen, drei Fensterreihen, Schweifgiebel mit astronomischer Uhr (Zifferblatt etwa 3 m, Tierkreis in Blau und Gold) und Urne, Dachreiter mit grüner Haube. Fensterzahl der Seitenfassade, Lage der Tür und der Dachreiter-Standort sind geschätzt; die Rückseite und die Westseite sind schmucklos gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Schaffhausen Fronwagplatz 1-4 (Ymblanter), Astronomische Uhr Fronwaagturm und Fronwaagturm mit Uhr und Glockenturm (Buchstapler), Fronwagplatz Schaffhausen (Hauserphoton)",
+    "url": "https://commons.wikimedia.org/wiki/Category:Fronwagturm",
+    "license": "CC BY-SA 4.0, siehe refs/commons/fronwagturm.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/159312644",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-192606470",
+  "recipe": "gate_tower",
+  "name": "Römerturm",
+  "params": {
+   "width_u_m": 6.8,
+   "width_v_m": 4.4,
+   "wall_top_m": 21.0,
+   "seed": 31,
+   "stone": [
+    "#a9a9a2"
+   ],
+   "windows": [
+    {
+     "face": "v+",
+     "s_m": 2.1,
+     "y_m": 18.6,
+     "width_m": 0.9,
+     "height_m": 0.8,
+     "lintel": "#7b7b75"
+    },
+    {
+     "face": "v+",
+     "s_m": 3.2,
+     "y_m": 13.5,
+     "width_m": 0.35,
+     "height_m": 0.95
+    },
+    {
+     "face": "v+",
+     "s_m": 2.4,
+     "y_m": 8.0,
+     "width_m": 0.35,
+     "height_m": 0.95
+    },
+    {
+     "face": "v+",
+     "s_m": 3.3,
+     "y_m": 3.6,
+     "width_m": 0.35,
+     "height_m": 0.95
+    },
+    {
+     "face": "v-",
+     "s_m": 2.2,
+     "y_m": 17.2,
+     "width_m": 0.35,
+     "height_m": 0.95
+    },
+    {
+     "face": "v-",
+     "s_m": 3.4,
+     "y_m": 11.0,
+     "width_m": 0.35,
+     "height_m": 0.95
+    },
+    {
+     "face": "v-",
+     "s_m": 2.0,
+     "y_m": 5.5,
+     "width_m": 0.35,
+     "height_m": 0.95
+    },
+    {
+     "face": "u+",
+     "s_m": 2.2,
+     "y_m": 15.5,
+     "width_m": 0.35,
+     "height_m": 0.95
+    },
+    {
+     "face": "u+",
+     "s_m": 2.0,
+     "y_m": 8.5,
+     "width_m": 0.35,
+     "height_m": 0.95
+    },
+    {
+     "face": "u-",
+     "s_m": 2.2,
+     "y_m": 12.5,
+     "width_m": 0.35,
+     "height_m": 0.95
+    }
+   ],
+   "roof": {
+    "overhang_m": 0.6,
+    "rise_m": 2.5,
+    "top_half_m": 0.15,
+    "color": "#8d5a47",
+    "alt": "#9a6650",
+    "course_m": 0.45
+   },
+   "vane": {
+    "height_m": 2.0,
+    "color": "#2b2b2b"
+   },
+   "rubble": false
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (7.2 × 3.8 m, der Turm steht am östlichen Ende des gedeckten Wehrgangs des Munots); Höhen aus swissSURFACE3D 2024 (klassifizierte Punkte, 0.5 m Raster, diag/roemerturm.npz): Traufe etwa 21 m, First etwa 23.4 m über dem Gelände am Turm (Hanglage, das Gelände steigt nach Westen). Aussehen nach Wikimedia Commons (refs/commons/roemerturm_0.jpg, roemerturm_1.jpg): hellgrau verputzter Turm mit Schlitzfenstern, einem kleinen quadratischen Fenster unter dem Dach und einem flachen Walmdach mit Ziegeln und Wetterfahne. Breite und Tiefe der Schäfte sind aus dem Dach abgeleitet (der OSM-Grundriss ist schmaler als der Turm im Foto), die Lage der Fenster geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Schaffhausen Römerturm Rebberg (Andreas Praefcke, CC BY 3.0); KG, Munot, Römerturm Schaffhausen (Tilman2007, CC BY-SA 4.0)",
+    "url": "https://commons.wikimedia.org/wiki/Category:Römerturm_(Schaffhausen)",
+    "license": "siehe refs/commons/roemerturm.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/192606470",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-758209267",
+  "recipe": "town_house",
+  "name": "Grosses Haus (Stadtarchiv Schaffhausen)",
+  "params": {
+   "footprint": true,
+   "eave_m": 15.0,
+   "wall": "#e0c486",
+   "trim": "#aeb0a8",
+   "plinth": {
+    "height_m": 0.6,
+    "color": "#8d8a82"
+   },
+   "cornice": {
+    "height_m": 0.5,
+    "projection_m": 0.5,
+    "color": "#aeb0a8",
+    "faces": [
+     "e8",
+     "e1",
+     "e2",
+     "e3"
+    ]
+   },
+   "arcade": {
+    "face": "e8",
+    "count": 4,
+    "pier_m": 1.2,
+    "height_m": 4.4,
+    "color": "#a9aaa3",
+    "arch_color": "#b7b8b0",
+    "opening": "#5a6c77",
+    "ring_m": 0.22
+   },
+   "oriel": {
+    "face": "e8",
+    "s_m": 7.7,
+    "width_m": 3.3,
+    "from_y_m": 5.2,
+    "to_y_m": 8.3,
+    "projection_m": 0.9,
+    "color": "#8e8f89",
+    "base_color": "#7f807a",
+    "base_m": 1.0,
+    "roof_rise_m": 1.3,
+    "roof_color": "#55705f",
+    "windows": {
+     "axes_m": [
+      7.7
+     ],
+     "sill_m": 0.35,
+     "width_m": 2.5,
+     "height_m": 2.3,
+     "lights": 3,
+     "glass": "#4a5a66",
+     "frame": "#8e8f89",
+     "bars": {
+      "color": "#d8dad6",
+      "rows": 2
+     }
+    }
+   },
+   "windows": [
+    {
+     "face": "e8",
+     "sill_m": 5.4,
+     "height_m": 2.0,
+     "width_m": 2.1,
+     "axes_m": [
+      2.4,
+      10.5,
+      13.0
+     ],
+     "lights": 3,
+     "mullion_m": 0.14,
+     "frame": {
+      "color": "#aeb0a8",
+      "width_m": 0.22
+     },
+     "glass": "#4a5a66",
+     "bars": {
+      "color": "#d8dad6",
+      "rows": 2,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "e8",
+     "sill_m": 9.0,
+     "height_m": 2.0,
+     "width_m": 2.1,
+     "axes_m": [
+      2.4,
+      5.9,
+      9.5,
+      13.0
+     ],
+     "lights": 3,
+     "mullion_m": 0.14,
+     "frame": {
+      "color": "#aeb0a8",
+      "width_m": 0.22
+     },
+     "glass": "#4a5a66",
+     "bars": {
+      "color": "#d8dad6",
+      "rows": 2,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "e8",
+     "sill_m": 12.3,
+     "height_m": 1.8,
+     "width_m": 2.1,
+     "axes_m": [
+      2.4,
+      5.9,
+      9.5,
+      13.0
+     ],
+     "lights": 3,
+     "mullion_m": 0.14,
+     "frame": {
+      "color": "#aeb0a8",
+      "width_m": 0.22
+     },
+     "glass": "#4a5a66",
+     "bars": {
+      "color": "#d8dad6",
+      "rows": 2,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": [
+      "e1",
+      "e2",
+      "e3"
+     ],
+     "sill_m": 5.4,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "bay_m": 3.4,
+     "frame": {
+      "color": "#aeb0a8",
+      "width_m": 0.2
+     },
+     "glass": "#4a5a66",
+     "bars": {
+      "color": "#d8dad6",
+      "rows": 3
+     }
+    },
+    {
+     "face": [
+      "e1",
+      "e2",
+      "e3"
+     ],
+     "sill_m": 9.0,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "bay_m": 3.4,
+     "frame": {
+      "color": "#aeb0a8",
+      "width_m": 0.2
+     },
+     "glass": "#4a5a66",
+     "bars": {
+      "color": "#d8dad6",
+      "rows": 3
+     }
+    },
+    {
+     "face": [
+      "e1",
+      "e2",
+      "e3"
+     ],
+     "sill_m": 12.3,
+     "height_m": 1.7,
+     "width_m": 1.2,
+     "bay_m": 3.4,
+     "frame": {
+      "color": "#aeb0a8",
+      "width_m": 0.2
+     },
+     "glass": "#4a5a66",
+     "bars": {
+      "color": "#d8dad6",
+      "rows": 3
+     }
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 28,
+    "max_rise_m": 4.6,
+    "color": "#7d4a3b",
+    "top_color": "#7d4a3b"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (9 Ecken, 662 m²); die Arkadenfront (15.4 m) liegt am Fronwagplatz nach Westen zum Mohrenbrunnen (die offene Seite der swissSURFACE3D-Punkte). Traufe etwa 15 m, Dach bis etwa 19 m (diag/grosseshaus.npz). Aussehen nach Wikimedia Commons (refs/commons/grosseshaus_0.jpg, grosseshaus_3.jpg): gelb verputzte Fassade mit grauen Fenstergewänden, Erdgeschoss mit vier Rundbogen auf Pfeilern, ein dreiseitiger Erker aus Stein über dem Mittelpfeiler, dreiteilige Fenstergruppen in drei Reihen und weit vorstehende Traufe. Zahl und Lage der Fenster, die Ausbildung der übrigen Seiten und die Dachform (Walm über dem Grundriss) sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Grosses Haus, Fronwagplatz 24, Schaffhausen; Schaffhausen Fronwagplatz mit Mohrenbrunnen und Stadtarchiv",
+    "url": "https://commons.wikimedia.org/wiki/Category:Grosses_Haus_(Schaffhausen)",
+    "license": "CC BY-SA 4.0 / 3.0, siehe refs/commons/grosseshaus.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/758209267",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-25463272",
+  "recipe": "composite",
+  "name": "Münster zu Allerheiligen",
+  "anchors": {
+   "tower": [
+    8.6367975,
+    47.6953764
+   ]
+  },
+  "params": {
+   "parts": [
+    {
+     "recipe": "tiered_tower",
+     "params": {
+      "body": {
+       "height_m": 17.7,
+       "color": "#d3ccb7",
+       "roof": {
+        "kind": "gable",
+        "height_m": 6.4,
+        "color": "#5a463b",
+        "gable_color": "#d3ccb7",
+        "start_m": 18,
+        "end_m": 0,
+        "width_m": 14.2
+       },
+       "wings": {
+        "height_m": 9.8,
+        "color": "#d9d1bb",
+        "roof": {
+         "kind": "gable",
+         "height_m": 2.6,
+         "color": "#6a4c3e",
+         "gable_color": "#d9d1bb"
+        }
+       }
+      },
+      "towers": [
+       {
+        "at": "tower",
+        "tiers": [
+         {
+          "plan": "square",
+          "width_m": 9.2,
+          "height_m": 20,
+          "color": "#ebe7dc",
+          "openings": {
+           "width_m": 0.5,
+           "height_m": 1.3,
+           "sill_m": 7,
+           "color": "#3a3a3a"
+          },
+          "cornice": {
+           "height_m": 0.5,
+           "overhang_m": 0.2,
+           "color": "#b9806a"
+          }
+         },
+         {
+          "plan": "square",
+          "width_m": 9.0,
+          "height_m": 6.5,
+          "color": "#efebe0",
+          "openings": {
+           "width_m": 3.4,
+           "height_m": 2.6,
+           "sill_m": 1.6,
+           "color": "#4a4036"
+          }
+         },
+         {
+          "plan": "square",
+          "width_m": 9.0,
+          "height_m": 6.0,
+          "color": "#ebe7dc",
+          "cornice": {
+           "height_m": 0.9,
+           "overhang_m": 0.35,
+           "color": "#b9806a"
+          }
+         },
+         {
+          "plan": "square",
+          "width_m": 9.4,
+          "height_m": 0.5,
+          "color": "#5d4a40"
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "width_m": 6.2,
+         "height_m": 32.0,
+         "color": "#6e6a66"
+        },
+        "finial": {
+         "height_m": 3.2,
+         "color": "#c9a42c",
+         "orb_m": 0.6
+        }
+       }
+      ]
+     }
+    },
+    {
+     "recipe": "town_house",
+     "params": {
+      "bearing_deg": 87,
+      "centre_m": [
+       -35.4,
+       -0.8
+      ],
+      "width_u_m": 5.2,
+      "width_v_m": 15.6,
+      "eave_m": 4.7,
+      "wall": "#d3ccb7",
+      "trim": "#a4584a",
+      "arcade": {
+       "face": "u-",
+       "count": 7,
+       "pier_m": 0.6,
+       "height_m": 3.7,
+       "color": "#a4584a",
+       "arch_color": "#b0675a",
+       "opening": "#2a2220",
+       "ring_m": 0.18
+      },
+      "roof": {
+       "kind": "hip",
+       "rise_m": 2.7,
+       "overhang_m": 0.5,
+       "color": "#4f4540",
+       "alt": "#585049"
+      }
+     }
+    }
+   ]
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (Münster mit Klosterbauten, 72 m lang, Längsachse 87°). Aus swissSURFACE3D 2024 (klassifizierte Punkte, 0.5 m Raster über dem Boden, diag/muenster.npz): Langhaus mit First etwa 24 m über dem Gelände (391.8 m) und Traufe etwa 17.7 m, Seitenschiffe und Klosterflügel etwa 9–11 m, Turm 9 × 9 m im Nordosten bis etwa 32.5 m, darüber der Helm bis etwa 66 m. Aussehen nach Wikimedia Commons (refs/commons/muenster_3.jpg, muenster_1.jpg): weiss verputzter romanischer Turm mit Rundbogenfenstern und rotem Sandsteinfries unter dem hohen grauen Helm, Langhaus mit steilem Satteldach. Die vier Giebel am Helmfuss, die Fenster des Langhauses und die romanischen Gliederungen sind nicht gezeichnet; Seitenschiffe und Flügel erhalten Satteldächer statt Pultdächer. Nach Wikimedia Commons (refs/commons/museum3_3.jpg, stadtbib2_1.jpg): Langhaus und Seitenschiffe aus unverputztem hellem Kalkstein mit schmalen Rundbogenfenstern und dunklen Ziegeldächern; nur der Turm ist weiss verputzt mit rotem Sandsteinfries. Nach den Fotos des Benutzers refs/allerheiligen1..4, munsterkirche1..3: helle Kalksteinmauern, dunkelbraune Ziegeldächer und eine Vorhalle mit sieben Rundbögen auf rotbraunen Sandsteinpfeilern an der Westfront (refs/allerheiligen4.jpeg).",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Kirchtürme in Schaffhausen; Münster Schaffhausen (historische Aufnahme)",
+    "url": "https://commons.wikimedia.org/wiki/Category:Münster_Schaffhausen",
+    "license": "siehe refs/commons/muenster.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/25463272",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   },
+   {
+    "name": "Foto des Benutzers refs/allerheiligen4.jpeg, allerheiligen1..2: Münster und Kloster Allerheiligen",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt, nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-relation-5856244",
+  "recipe": "heritage_block",
+  "name": "Museum zu Allerheiligen",
+  "params": {
+   "height_m": 12.2,
+   "storeys": 3,
+   "color": "#dccfa8",
+   "trim": "#b5604a",
+   "base": {
+    "height_m": 1.0,
+    "color": "#b8aa88"
+   },
+   "windows": {
+    "bay_m": 3.2,
+    "width_m": 1.9,
+    "height_m": 1.8,
+    "color": "#7e8f9a"
+   },
+   "roof": {
+    "pitch_deg": 30,
+    "max_rise_m": 5.2,
+    "color": "#5a4a42",
+    "top_color": "#52443d"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss und Innenhöfe der Klosteranlage aus OpenStreetMap (Relation 5856244); Traufe etwa 12 m, First etwa 18.6 m aus swissSURFACE3D 2024. Aussehen nach Wikimedia Commons (refs/commons/museum4_0.jpg, stadtbib2_1.jpg): beige Sandstein- und Verputzflächen mit roten Sandsteinbändern und rotbraunen Fensterbändern, flache dunkle Ziegeldächer. Fensterraster und Dachform im Einzelnen sind geschätzt, da nur der Eingangsbau fotografiert ist.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/relation/5856244",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   },
+   {
+    "name": "Wikimedia Commons: Museum zu Allerheiligen 8 (Medea7)",
+    "url": "https://commons.wikimedia.org/",
+    "license": "CC BY-SA 3.0, siehe refs/commons/museum4.txt",
+    "date": "2026-12-20",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-313613897",
+  "recipe": "town_house",
+  "name": "Korn- und Kaufhaus",
+  "params": {
+   "bearing_deg": 90,
+   "centre_m": [
+    0,
+    0
+   ],
+   "width_u_m": 24.4,
+   "width_v_m": 19.4,
+   "eave_m": 16.4,
+   "wall": "#e8ebe9",
+   "trim": "#a3a38d",
+   "rustication": {
+    "faces": [
+     "u+",
+     "u-"
+    ],
+    "height_m": 5.2,
+    "colors": [
+     "#d6d0bd",
+     "#cbc4af",
+     "#dedacb",
+     "#c4bda8"
+    ],
+    "course_m": 0.6,
+    "block_m": 1.3,
+    "seed": 7
+   },
+   "bands": [
+    {
+     "y_m": 5.2,
+     "height_m": 0.35,
+     "color": "#a3a38d",
+     "faces": [
+      "u+"
+     ]
+    },
+    {
+     "y_m": 8.9,
+     "height_m": 0.3,
+     "color": "#a3a38d",
+     "faces": [
+      "u+"
+     ]
+    },
+    {
+     "y_m": 12.4,
+     "height_m": 0.3,
+     "color": "#a3a38d",
+     "faces": [
+      "u+"
+     ]
+    }
+   ],
+   "corners": {
+    "kind": "quoins",
+    "width_m": 0.9,
+    "step_m": 0.6,
+    "color": "#d9d3bf",
+    "faces": [
+     "u+"
+    ]
+   },
+   "cornice": {
+    "height_m": 0.6,
+    "projection_m": 1.0,
+    "color": "#5c4636",
+    "faces": [
+     "u+",
+     "u-"
+    ]
+   },
+   "windows": [
+    {
+     "face": "u+",
+     "sill_m": 6.0,
+     "height_m": 2.0,
+     "width_m": 1.7,
+     "axes_m": [
+      2.9,
+      5.7,
+      12.6,
+      15.5
+     ],
+     "lights": 2,
+     "mullion_m": 0.12,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.22
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 2,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 9.5,
+     "height_m": 2.0,
+     "width_m": 1.7,
+     "axes_m": [
+      2.9,
+      5.7,
+      12.6,
+      15.5
+     ],
+     "lights": 2,
+     "mullion_m": 0.12,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.22
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 2,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 13.0,
+     "height_m": 2.0,
+     "width_m": 1.7,
+     "axes_m": [
+      2.9,
+      5.7,
+      12.6,
+      15.5
+     ],
+     "lights": 2,
+     "mullion_m": 0.12,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.22
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 2,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 5.8,
+     "height_m": 2.9,
+     "width_m": 1.3,
+     "axes_m": [
+      9.0
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.22
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 3,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 9.4,
+     "height_m": 2.9,
+     "width_m": 1.3,
+     "axes_m": [
+      9.0
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.22
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 3,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 12.9,
+     "height_m": 2.9,
+     "width_m": 1.3,
+     "axes_m": [
+      9.0
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.22
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 3,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 1.2,
+     "height_m": 2.6,
+     "width_m": 1.3,
+     "axes_m": [
+      3.6
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.2
+     },
+     "glass": "#4f6068"
+    },
+    {
+     "face": "u+",
+     "sill_m": 1.2,
+     "height_m": 3.0,
+     "width_m": 2.8,
+     "axes_m": [
+      12.2
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.2
+     },
+     "glass": "#4f6068",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 4
+     }
+    },
+    {
+     "face": "u-",
+     "sill_m": 6.0,
+     "height_m": 1.9,
+     "width_m": 1.3,
+     "bay_m": 3.4,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.2
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 3
+     }
+    },
+    {
+     "face": "u-",
+     "sill_m": 9.6,
+     "height_m": 1.9,
+     "width_m": 1.3,
+     "bay_m": 3.4,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.2
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 3
+     }
+    },
+    {
+     "face": "u-",
+     "sill_m": 13.1,
+     "height_m": 1.7,
+     "width_m": 1.3,
+     "bay_m": 3.4,
+     "frame": {
+      "color": "#a3a38d",
+      "width_m": 0.2
+     },
+     "glass": "#56676f",
+     "bars": {
+      "color": "#e8e8e2",
+      "rows": 3
+     }
+    }
+   ],
+   "door": [
+    {
+     "face": "u+",
+     "s_m": 7.4,
+     "width_m": 1.8,
+     "height_m": 3.6,
+     "arch": true,
+     "surround": "#cfc8b4",
+     "color": "#4a3326"
+    },
+    {
+     "face": "u+",
+     "s_m": 17.2,
+     "width_m": 1.6,
+     "height_m": 3.2,
+     "arch": true,
+     "surround": "#cfc8b4",
+     "color": "#4a3326"
+    }
+   ],
+   "roof": {
+    "kind": "gable",
+    "ridge_axis": "v",
+    "rise_m": 10.6,
+    "overhang_m": 1.0,
+    "color": "#7b4f40",
+    "alt": "#86584a"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (24.4 × 19.4 m), Dachfirst in Nord-Süd-Richtung; Höhen aus swissSURFACE3D 2024 (klassifizierte Punkte, diag/kornhaus.npz): Traufe etwa 16.4 m, First etwa 27 m über dem Gelände (408.4 m). Die Hauptfront liegt nach Osten zum Herrenacker (offene Seite). Aussehen nach Wikimedia Commons (refs/commons/kornhaus_1.jpg, kornhaus_2.jpg): weiss verputzte Obergeschosse mit steingefassten Zwillingsfenstern und je einem Rundbogenfenster in drei Reihen, Gurtgesimse, Erdgeschoss aus gequadertem hellem Stein mit Rundbogentoren und -fenstern, Eckquader, weit vorstehendes Dach mit sichtbaren Sparren. Die Lage der Öffnungen im Erdgeschoss ist nach dem Foto geschätzt; der Dachaufbau (Lukarne) und die Westfassade sind vereinfacht.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Kornhaus Schaffhausen; Kornhaus-Schaffhausen",
+    "url": "https://commons.wikimedia.org/wiki/Category:Kornhaus_(Schaffhausen)",
+    "license": "siehe refs/commons/kornhaus.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/313613897",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-775617976",
+  "recipe": "town_house",
+  "name": "Stadthaus (Haus zur Freudenquelle)",
+  "params": {
+   "footprint": true,
+   "eave_m": 15.2,
+   "wall": "#c98770",
+   "trim": "#b7b39a",
+   "plinth": {
+    "height_m": 0.5,
+    "color": "#9a9482"
+   },
+   "corners": {
+    "kind": "pilaster",
+    "width_m": 1.2,
+    "color": "#b9b59c",
+    "faces": [
+     "e13"
+    ]
+   },
+   "cornice": {
+    "height_m": 0.5,
+    "projection_m": 0.9,
+    "color": "#4a3a30",
+    "faces": [
+     "e13",
+     "e14",
+     "e15",
+     "e16"
+    ]
+   },
+   "windows": [
+    {
+     "face": "e13",
+     "sill_m": 1.0,
+     "height_m": 2.0,
+     "width_m": 1.25,
+     "axes_m": [
+      1.7,
+      4.4,
+      9.9,
+      12.8
+     ],
+     "frame": {
+      "color": "#b7b39a",
+      "width_m": 0.2
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "shutters": "#3f5c4b",
+     "hood": {
+      "height_m": 0.5,
+      "color": "#b59a86"
+     }
+    },
+    {
+     "face": "e13",
+     "sill_m": 4.6,
+     "height_m": 2.0,
+     "width_m": 1.25,
+     "axes_m": [
+      1.7,
+      4.4,
+      7.1,
+      9.9,
+      12.8
+     ],
+     "frame": {
+      "color": "#b7b39a",
+      "width_m": 0.2
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "shutters": "#3f5c4b",
+     "hood": {
+      "height_m": 0.5,
+      "color": "#b59a86"
+     }
+    },
+    {
+     "face": "e13",
+     "sill_m": 8.0,
+     "height_m": 2.0,
+     "width_m": 1.25,
+     "axes_m": [
+      1.7,
+      4.4,
+      7.1,
+      9.9,
+      12.8
+     ],
+     "frame": {
+      "color": "#b7b39a",
+      "width_m": 0.2
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "shutters": "#3f5c4b",
+     "hood": {
+      "height_m": 0.5,
+      "color": "#b59a86"
+     }
+    },
+    {
+     "face": "e13",
+     "sill_m": 11.4,
+     "height_m": 2.0,
+     "width_m": 1.25,
+     "axes_m": [
+      1.7,
+      4.4,
+      7.1,
+      9.9,
+      12.8
+     ],
+     "frame": {
+      "color": "#b7b39a",
+      "width_m": 0.2
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "shutters": "#3f5c4b",
+     "hood": {
+      "height_m": 0.5,
+      "color": "#b59a86"
+     }
+    },
+    {
+     "face": [
+      "e14",
+      "e15",
+      "e16",
+      "e2",
+      "e1",
+      "e4",
+      "e9",
+      "e10",
+      "e17"
+     ],
+     "sill_m": 1.2,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "bay_m": 3.3,
+     "frame": {
+      "color": "#b7b39a",
+      "width_m": 0.18
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3
+     },
+     "shutters": "#3f5c4b"
+    },
+    {
+     "face": [
+      "e14",
+      "e15",
+      "e16",
+      "e2",
+      "e1",
+      "e4",
+      "e9",
+      "e10",
+      "e17"
+     ],
+     "sill_m": 4.7,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "bay_m": 3.3,
+     "frame": {
+      "color": "#b7b39a",
+      "width_m": 0.18
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3
+     },
+     "shutters": "#3f5c4b"
+    },
+    {
+     "face": [
+      "e14",
+      "e15",
+      "e16",
+      "e2",
+      "e1",
+      "e4",
+      "e9",
+      "e10",
+      "e17"
+     ],
+     "sill_m": 8.1,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "bay_m": 3.3,
+     "frame": {
+      "color": "#b7b39a",
+      "width_m": 0.18
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3
+     },
+     "shutters": "#3f5c4b"
+    },
+    {
+     "face": [
+      "e14",
+      "e15",
+      "e16",
+      "e2",
+      "e1",
+      "e4",
+      "e9",
+      "e10",
+      "e17"
+     ],
+     "sill_m": 11.5,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "bay_m": 3.3,
+     "frame": {
+      "color": "#b7b39a",
+      "width_m": 0.18
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3
+     },
+     "shutters": "#3f5c4b"
+    }
+   ],
+   "door": {
+    "face": "e13",
+    "s_m": 7.1,
+    "width_m": 1.5,
+    "height_m": 3.0,
+    "arch": true,
+    "surround": "#c6c1a8",
+    "color": "#a66f3b",
+    "cartouche": {
+     "height_m": 0.8,
+     "width_m": 2.6,
+     "color": "#b59a86"
+    }
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 47,
+    "max_rise_m": 6.2,
+    "color": "#5d4739",
+    "top_color": "#5d4739"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (20 Ecken, 426 m²); die Hauptfront (15.3 m, nach Süd-Südost) ist die zum Platz offene Seite. Traufe etwa 15 m, First etwa 21 m (swissSURFACE3D 2024, diag/stadthaus.npz). Aussehen nach Wikimedia Commons (refs/commons/stadthaus_2.jpg): lachsroter Verputz, grüne Fensterläden, gemalte Fensterbekrönungen, Eckpilaster aus Haustein, Rundbogenportal, weit vorstehendes dunkles Dach. Das Haus hat in Wirklichkeit einen steilen Giebel zur Platzseite; hier ist der Grundriss mit einem steilen Walmdach überdeckt, die Zahl der Fensterachsen ist geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Schaffhausen Stadthaus 2008",
+    "url": "https://commons.wikimedia.org/wiki/Category:Stadthaus_Schaffhausen",
+    "license": "siehe refs/commons/stadthaus.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/775617976",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-192118660",
+  "recipe": "town_house",
+  "name": "Altes Zeughaus (Regierungsgebäude)",
+  "params": {
+   "bearing_deg": 346,
+   "centre_m": [
+    0,
+    0
+   ],
+   "width_u_m": 28.2,
+   "width_v_m": 13.2,
+   "eave_m": 12.6,
+   "wall": "#d9d6c4",
+   "trim": "#8d8a7e",
+   "plinth": {
+    "height_m": 0.7,
+    "color": "#9a968a"
+   },
+   "corners": {
+    "kind": "quoins",
+    "width_m": 0.8,
+    "step_m": 0.55,
+    "color": "#c4bfae",
+    "faces": [
+     "u+"
+    ]
+   },
+   "bands": [
+    {
+     "y_m": 4.5,
+     "height_m": 0.3,
+     "color": "#8d8a7e",
+     "faces": [
+      "u+"
+     ]
+    },
+    {
+     "y_m": 8.0,
+     "height_m": 0.3,
+     "color": "#8d8a7e",
+     "faces": [
+      "u+"
+     ]
+    },
+    {
+     "y_m": 12.1,
+     "height_m": 0.3,
+     "color": "#8d8a7e",
+     "faces": [
+      "u+"
+     ]
+    }
+   ],
+   "windows": [
+    {
+     "face": "u+",
+     "sill_m": 5.0,
+     "height_m": 2.2,
+     "width_m": 2.3,
+     "axes_m": [
+      3.0,
+      9.9
+     ],
+     "lights": 2,
+     "mullion_m": 0.2,
+     "arch": true,
+     "frame": {
+      "color": "#8d8a7e",
+      "width_m": 0.25
+     },
+     "glass": "#566772",
+     "hood": {
+      "height_m": 0.45,
+      "color": "#8d8a7e"
+     },
+     "ledge": "#8d8a7e",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 2,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 8.4,
+     "height_m": 2.2,
+     "width_m": 2.3,
+     "axes_m": [
+      3.0,
+      9.9
+     ],
+     "lights": 2,
+     "mullion_m": 0.2,
+     "arch": true,
+     "frame": {
+      "color": "#8d8a7e",
+      "width_m": 0.25
+     },
+     "glass": "#566772",
+     "hood": {
+      "height_m": 0.45,
+      "color": "#8d8a7e"
+     },
+     "ledge": "#8d8a7e",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 2,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 12.3,
+     "height_m": 1.9,
+     "width_m": 1.1,
+     "axes_m": [
+      2.4,
+      10.7
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#8d8a7e",
+      "width_m": 0.22
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 2
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 12.3,
+     "height_m": 2.3,
+     "width_m": 1.5,
+     "axes_m": [
+      6.55
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#8d8a7e",
+      "width_m": 0.25
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3
+     }
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 4.8,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "bay_m": 3.6,
+     "frame": {
+      "color": "#8d8a7e",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3
+     }
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 8.4,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "bay_m": 3.6,
+     "frame": {
+      "color": "#8d8a7e",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3
+     }
+    }
+   ],
+   "door": {
+    "face": "u+",
+    "s_m": 6.55,
+    "width_m": 2.6,
+    "height_m": 3.9,
+    "arch": true,
+    "surround": "#8d8a7e",
+    "color": "#4b2c24",
+    "cartouche": {
+     "height_m": 1.3,
+     "width_m": 3.8,
+     "color": "#8d8a7e"
+    }
+   },
+   "roof": {
+    "kind": "gable",
+    "ridge_axis": "u",
+    "rise_m": 6.2,
+    "overhang_m": 0.5,
+    "verge_m": 0.1,
+    "color": "#7b5a4a",
+    "alt": "#86655a"
+   },
+   "gable": {
+    "face": "u+",
+    "stepped": {
+     "steps": 8,
+     "peak_h_m": 6.8,
+     "foot_h_m": 0.2
+    },
+    "trim": "#8d8a7e",
+    "trim_m": 0.0,
+    "thickness_m": 0.45,
+    "windows": [
+     {
+      "s_m": 5.0,
+      "y_m": 2.0,
+      "width_m": 0.6,
+      "height_m": 0.6
+     },
+     {
+      "s_m": 8.1,
+      "y_m": 3.3,
+      "width_m": 0.6,
+      "height_m": 0.6
+     }
+    ],
+    "finial": {
+     "height_m": 1.6,
+     "color": "#3a3a3a"
+    }
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (13.2 × 28.3 m), Giebelfront nach Nordnordwest (346°) zur Beckenstube und zum Münsterplatz; Höhen aus swissSURFACE3D 2024 (diag/zeughaus.npz): Traufe etwa 12.6 m, First etwa 18.8 m. Aussehen nach Wikimedia Commons (refs/commons/zeughaus_3.jpg, zeughaus_1.jpg): graubeige Fassade, Treppengiebel, Rundbogenportal mit reichem Rahmen, Doppelfenster mit Rundbögen in zwei Reihen, Eckquader. Verzierungen (Voluten, Wappen, Rundfenster) sind vereinfacht.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Regierungsgebäude (Schaffhausen)",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/zeughaus.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/192118660",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-766171206",
+  "recipe": "town_house",
+  "name": "Rathaus",
+  "params": {
+   "bearing_deg": 1,
+   "centre_m": [
+    0.05,
+    -0.1
+   ],
+   "width_u_m": 42.5,
+   "width_v_m": 15.0,
+   "eave_m": 11.0,
+   "wall": "#e3d8bb",
+   "trim": "#a99d86",
+   "plinth": {
+    "height_m": 0.8,
+    "color": "#a79e8c"
+   },
+   "windows": [
+    {
+     "face": "u+",
+     "sill_m": 3.2,
+     "height_m": 1.6,
+     "width_m": 0.9,
+     "axes_m": [
+      3.5,
+      7.5,
+      11.5
+     ],
+     "frame": {
+      "color": "#a99d86",
+      "width_m": 0.16
+     },
+     "glass": "#5b3a2f"
+    },
+    {
+     "face": "u+",
+     "sill_m": 7.2,
+     "height_m": 1.4,
+     "width_m": 0.9,
+     "axes_m": [
+      3.5,
+      11.5
+     ],
+     "frame": {
+      "color": "#a99d86",
+      "width_m": 0.16
+     },
+     "glass": "#5b3a2f"
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 3.2,
+     "height_m": 1.7,
+     "width_m": 1.0,
+     "bay_m": 3.6,
+     "frame": {
+      "color": "#a99d86",
+      "width_m": 0.16
+     },
+     "glass": "#5b3a2f",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 2
+     }
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 7.0,
+     "height_m": 1.7,
+     "width_m": 1.0,
+     "bay_m": 3.6,
+     "frame": {
+      "color": "#a99d86",
+      "width_m": 0.16
+     },
+     "glass": "#5b3a2f",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 2
+     }
+    }
+   ],
+   "door": {
+    "face": "u+",
+    "s_m": 5.5,
+    "width_m": 1.7,
+    "height_m": 2.8,
+    "arch": true,
+    "surround": "#a99d86",
+    "color": "#b9792f"
+   },
+   "roof": {
+    "kind": "gable",
+    "ridge_axis": "u",
+    "rise_m": 5.0,
+    "overhang_m": 0.5,
+    "verge_m": 0.1,
+    "color": "#7a5a47",
+    "alt": "#85624f"
+   },
+   "gable": {
+    "face": "u+",
+    "stepped": {
+     "steps": 7,
+     "peak_h_m": 5.6,
+     "foot_h_m": 0.2
+    },
+    "thickness_m": 0.4,
+    "trim": "#a99d86",
+    "trim_m": 0.0,
+    "windows": [
+     {
+      "s_m": 7.5,
+      "y_m": 2.2,
+      "width_m": 0.7,
+      "height_m": 0.9
+     }
+    ]
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (606 m², 15.0 × 42.5 m, Längsachse fast nord-süd); Traufe etwa 11 m, First etwa 16 m (swissSURFACE3D 2024, diag/rathaus.npz). Aussehen nach Wikimedia Commons (refs/commons/rathaus_0.jpg): gelblich verputzter Bau mit Treppengiebel zur Gasse, kleinen Fenstern mit dunklen Rahmen und einem Rundbogentor. Zahl und Lage der Fenster sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Rathaus-Schaffhausen",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/rathaus.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/766171206",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-904853121",
+  "recipe": "town_house",
+  "name": "Staatsarchiv Schaffhausen",
+  "params": {
+   "footprint": true,
+   "eave_m": 14.4,
+   "wall": "#f6f4f0",
+   "trim": "#bcb8a2",
+   "plinth": {
+    "height_m": 0.7,
+    "color": "#a79e8c"
+   },
+   "cornice": {
+    "height_m": 1.0,
+    "projection_m": 0.8,
+    "color": "#d6d1bb"
+   },
+   "windows": [
+    {
+     "face": [
+      "e0",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+     ],
+     "sill_m": 1.0,
+     "height_m": 1.7,
+     "width_m": 2.6,
+     "bay_m": 4.0,
+     "lights": 3,
+     "mullion_m": 0.14,
+     "frame": {
+      "color": "#bcb8a2",
+      "width_m": 0.24
+     },
+     "glass": "#7a3b35",
+     "bars": {
+      "color": "#f6f4f0",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "ledge": "#b7b29c"
+    },
+    {
+     "face": [
+      "e0",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+     ],
+     "sill_m": 5.0,
+     "height_m": 2.0,
+     "width_m": 2.6,
+     "bay_m": 4.0,
+     "lights": 3,
+     "mullion_m": 0.14,
+     "frame": {
+      "color": "#bcb8a2",
+      "width_m": 0.24
+     },
+     "glass": "#7a3b35",
+     "bars": {
+      "color": "#f6f4f0",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "ledge": "#b7b29c"
+    },
+    {
+     "face": [
+      "e0",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+     ],
+     "sill_m": 8.6,
+     "height_m": 2.0,
+     "width_m": 2.6,
+     "bay_m": 4.0,
+     "lights": 3,
+     "mullion_m": 0.14,
+     "frame": {
+      "color": "#bcb8a2",
+      "width_m": 0.24
+     },
+     "glass": "#7a3b35",
+     "bars": {
+      "color": "#f6f4f0",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "ledge": "#b7b29c"
+    },
+    {
+     "face": [
+      "e0",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+     ],
+     "sill_m": 12.0,
+     "height_m": 1.7,
+     "width_m": 2.6,
+     "bay_m": 4.0,
+     "lights": 3,
+     "mullion_m": 0.14,
+     "frame": {
+      "color": "#bcb8a2",
+      "width_m": 0.24
+     },
+     "glass": "#7a3b35",
+     "bars": {
+      "color": "#f6f4f0",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "ledge": "#b7b29c"
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 12,
+    "max_rise_m": 1.6,
+    "color": "#8f958f",
+    "top_color": "#8f958f"
+   },
+   "corners": {
+    "kind": "quoins",
+    "width_m": 1.2,
+    "step_m": 0.7,
+    "color": "#c9c4ad",
+    "faces": [
+     "e0",
+     "e2",
+     "e3",
+     "e4",
+     "e5"
+    ]
+   },
+   "oriel": {
+    "face": "e5",
+    "s_m": 6.6,
+    "width_m": 8.4,
+    "from_y_m": 9.0,
+    "to_y_m": 9.4,
+    "projection_m": 3.0,
+    "taper_m": 0.2,
+    "color": "#4f7a68",
+    "base_color": "#4f7a68",
+    "base_m": 0.0,
+    "roof_rise_m": 0.25,
+    "roof_color": "#5f8f7a"
+   }
+  },
+  "evidence": "Abgeleitet nach dem Foto des Benutzers refs/Staatsarchiv.jpg: weiss verputzter Bau mit dreiteiligen Fenstern in Sandsteineinfassung mit roten Rahmen, breiten Sandstein-Eckquadern, Zahnschnitt-Gesims mit Kupferrand und einer Loggia mit Kupferdach auf gedrehten Eisenstützen über Bogenhalle (nur das Kupferdach der Loggia ist angedeutet). Grundriss aus OpenStreetMap (216 m²), Traufe etwa 14.4 m (swissSURFACE3D 2024). Die Loggia steht auf der Südseite (e5, 13.2 m): dort fällt das Gelände um etwa 3 m ab (swissSURFACE3D: 401.8 m im Süden gegen 404.9 m im Osten), wie die Bogenhalle unter der Loggia auf dem Foto.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Rathaus-Schaffhausen (Staatsarchiv am Bildrand)",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/rathaus.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/904853121",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   },
+   {
+    "name": "Wikimedia Commons: Staatsarchiv Schaffhausen, Rathausbogen 4 (1rhb)",
+    "url": "https://commons.wikimedia.org/",
+    "license": "CC BY-SA 4.0, siehe refs/commons/staatsarchiv2.txt",
+    "date": "2026-12-20",
+    "status": "Observed"
+   },
+   {
+    "name": "Foto des Benutzers refs/Staatsarchiv.jpg: Staatsarchiv, Rathausbogen 4",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt, nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-159297832",
+  "recipe": "town_house",
+  "name": "Stadtbibliothek (ehemalige Kornschütte)",
+  "params": {
+   "bearing_deg": 175,
+   "centre_m": [
+    -0.6,
+    0
+   ],
+   "width_u_m": 41.4,
+   "width_v_m": 12.9,
+   "eave_m": 10.6,
+   "wall": "#dc6b5b",
+   "trim": "#cbbf9b",
+   "plinth": {
+    "height_m": 0.9,
+    "color": "#b0a78e"
+   },
+   "windows": [
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 1.5,
+     "height_m": 1.8,
+     "width_m": 2.5,
+     "bay_m": 4.4,
+     "lights": 3,
+     "mullion_m": 0.1,
+     "frame": {
+      "color": "#cbbf9b",
+      "width_m": 0.2
+     },
+     "glass": "#2b3a45",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 5.0,
+     "height_m": 1.8,
+     "width_m": 2.5,
+     "bay_m": 4.4,
+     "lights": 3,
+     "mullion_m": 0.1,
+     "frame": {
+      "color": "#cbbf9b",
+      "width_m": 0.2
+     },
+     "glass": "#2b3a45",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3,
+      "width_m": 0.04
+     }
+    },
+    {
+     "face": [
+      "u+",
+      "u-"
+     ],
+     "sill_m": 3.0,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "axes_m": [
+      3.5,
+      9.4
+     ],
+     "frame": {
+      "color": "#b0a68e",
+      "width_m": 0.18
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 3
+     }
+    }
+   ],
+   "door": {
+    "face": "v+",
+    "s_m": 20.5,
+    "width_m": 1.5,
+    "height_m": 3.3,
+    "arch": true,
+    "surround": "#d8d2bc",
+    "color": "#6a3f2a",
+    "cartouche": {
+     "height_m": 1.9,
+     "width_m": 2.2,
+     "color": "#d8d2bc"
+    }
+   },
+   "roof": {
+    "kind": "gable",
+    "ridge_axis": "u",
+    "rise_m": 5.2,
+    "overhang_m": 0.9,
+    "color": "#5b4a3a",
+    "alt": "#655343"
+   },
+   "corners": {
+    "kind": "quoins",
+    "width_m": 0.6,
+    "step_m": 0.55,
+    "color": "#e6dfcc",
+    "faces": [
+     "u+",
+     "u-"
+    ]
+   },
+   "dormers": {
+    "faces": [
+     "v+",
+     "v-"
+    ],
+    "axes_m": [
+     3.5,
+     10,
+     16.5,
+     23,
+     29.5,
+     36
+    ],
+    "width_m": 1.5,
+    "height_m": 1.1,
+    "inset_m": 1.0,
+    "depth_m": 2.4,
+    "color": "#4a3d31",
+    "glass": "#1f2830",
+    "frame": "#cfc8b4"
+   }
+  },
+  "evidence": "Abgeleitet. Bestätigt durch das Foto des Benutzers refs/stadtbibliothek.jpg: lachsroter Verputz, dunkelbraunes Ziegeldach mit kleinen Gauben (als kleine Gauben in einer Reihe gezeichnet), steingerahmte dreiteilige Fenster in zwei Reihen, Portal mit Vasen in der Mitte; dahinter der Münsterturm. Grundriss aus OpenStreetMap (502 m²), Traufe etwa 10.6 m, First etwa 15 m (swissSURFACE3D 2024). Fensterzahl und Portallage sind nach dem Foto geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/159297832",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   },
+   {
+    "name": "Wikimedia Commons: Stadtbibliothek / Kloster Allerheiligen (Wandervogel, Roland zh)",
+    "url": "https://commons.wikimedia.org/wiki/Category:Kloster_Allerheiligen_(Schaffhausen)",
+    "license": "CC BY-SA 3.0, siehe refs/commons/stadtbib2.txt",
+    "date": "2026-12-20",
+    "status": "Observed"
+   },
+   {
+    "name": "Foto des Benutzers refs/stadtbibliothek.jpg: Stadtbibliothek, Münsterturm dahinter",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt, nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-1163028406",
+  "recipe": "town_house",
+  "name": "Zunfthaus zum Rüden",
+  "params": {
+   "footprint": true,
+   "eave_m": 17.0,
+   "wall": "#ecebe6",
+   "trim": "#6d6e72",
+   "rustication": {
+    "faces": [
+     "e0"
+    ],
+    "height_m": 4.8,
+    "colors": [
+     "#6a6b6e",
+     "#707174",
+     "#66676a"
+    ],
+    "course_m": 0.7,
+    "block_m": 2.4,
+    "seed": 2
+   },
+   "bands": [
+    {
+     "y_m": 4.8,
+     "height_m": 0.35,
+     "color": "#6d6e72",
+     "faces": [
+      "e0"
+     ]
+    },
+    {
+     "y_m": 9.9,
+     "height_m": 0.5,
+     "color": "#6d6e72",
+     "faces": [
+      "e0"
+     ]
+    }
+   ],
+   "corners": {
+    "kind": "quoins",
+    "width_m": 0.9,
+    "step_m": 0.7,
+    "color": "#7b7c80",
+    "faces": [
+     "e0"
+    ]
+   },
+   "cornice": {
+    "height_m": 1.2,
+    "projection_m": 0.9,
+    "color": "#6d6e72",
+    "faces": [
+     "e0",
+     "e1",
+     "e4",
+     "e5"
+    ]
+   },
+   "windows": [
+    {
+     "face": "e0",
+     "sill_m": 6.2,
+     "height_m": 3.4,
+     "width_m": 1.3,
+     "axes_m": [
+      1.9,
+      4.6,
+      10.0,
+      12.7
+     ],
+     "frame": {
+      "color": "#6d6e72",
+      "width_m": 0.28
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 5,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.5,
+      "color": "#6d6e72"
+     },
+     "ledge": "#6d6e72"
+    },
+    {
+     "face": "e0",
+     "sill_m": 6.2,
+     "height_m": 3.6,
+     "width_m": 1.5,
+     "axes_m": [
+      7.3
+     ],
+     "frame": {
+      "color": "#6d6e72",
+      "width_m": 0.28
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 5,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.5,
+      "color": "#6d6e72"
+     },
+     "ledge": "#6d6e72"
+    },
+    {
+     "face": "e0",
+     "sill_m": 11.2,
+     "height_m": 3.2,
+     "width_m": 1.3,
+     "axes_m": [
+      1.9,
+      4.6,
+      10.0,
+      12.7
+     ],
+     "frame": {
+      "color": "#6d6e72",
+      "width_m": 0.28
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 5,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.5,
+      "color": "#6d6e72"
+     },
+     "ledge": "#6d6e72"
+    },
+    {
+     "face": "e0",
+     "sill_m": 11.2,
+     "height_m": 3.4,
+     "width_m": 1.5,
+     "axes_m": [
+      7.3
+     ],
+     "frame": {
+      "color": "#6d6e72",
+      "width_m": 0.28
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 5,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.5,
+      "color": "#6d6e72"
+     },
+     "ledge": "#6d6e72"
+    },
+    {
+     "face": [
+      "e1",
+      "e2",
+      "e4",
+      "e5"
+     ],
+     "sill_m": 6.0,
+     "height_m": 2.2,
+     "width_m": 1.2,
+     "bay_m": 3.6,
+     "frame": {
+      "color": "#6d6e72",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    },
+    {
+     "face": [
+      "e1",
+      "e2",
+      "e4",
+      "e5"
+     ],
+     "sill_m": 11.0,
+     "height_m": 2.2,
+     "width_m": 1.2,
+     "bay_m": 3.6,
+     "frame": {
+      "color": "#6d6e72",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    }
+   ],
+   "door": {
+    "face": "e0",
+    "s_m": 7.3,
+    "width_m": 2.2,
+    "height_m": 3.5,
+    "arch": true,
+    "surround": "#6d6e72",
+    "color": "#4a3a2e",
+    "cartouche": {
+     "height_m": 1.0,
+     "width_m": 3.4,
+     "color": "#6d6e72"
+    }
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 34,
+    "max_rise_m": 5.2,
+    "color": "#6e5448",
+    "top_color": "#6e5448"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (394 m²); die Hauptfront (15 m) liegt nach Norden an der Vordergasse. Traufe etwa 17 m, Dach bis etwa 22 m (swissSURFACE3D 2024, diag/rueden.npz). Aussehen nach Wikimedia Commons (refs/commons/rueden_0.jpg): klassizistische weisse Fassade mit dunkelgrauen Fenstereinfassungen und Gesimsen, gequaderter dunkler Sockel mit Säulenportal und Balkon, zwei Fensterreihen mit je fünf Achsen, kräftiges Dachgesims. Fensterzahl der übrigen Seiten und die Dachform sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Schaffhausen Zunfthaus zum Rüden",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/rueden.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/1163028406",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-775100460",
+  "recipe": "town_house",
+  "name": "Zunfthaus Schmiedstube",
+  "params": {
+   "footprint": true,
+   "eave_m": 16.4,
+   "wall": "#f0eee8",
+   "trim": "#8c8d86",
+   "rustication": {
+    "faces": [
+     "e0",
+     "e5"
+    ],
+    "height_m": 4.2,
+    "colors": [
+     "#cfc9b6",
+     "#c3bca8",
+     "#d8d3c3"
+    ],
+    "course_m": 0.6,
+    "block_m": 1.4,
+    "seed": 5
+   },
+   "oriel": {
+    "face": "e0",
+    "s_m": 3.85,
+    "width_m": 5.4,
+    "from_y_m": 4.8,
+    "to_y_m": 15.0,
+    "projection_m": 1.4,
+    "color": "#8c8d86",
+    "base_color": "#7f8078",
+    "base_m": 1.4,
+    "taper_m": 1.0,
+    "roof_rise_m": 3.2,
+    "roof_color": "#6a9a8c",
+    "windows": [
+     {
+      "axes_m": [
+       3.85
+      ],
+      "sill_m": 5.3,
+      "width_m": 3.0,
+      "height_m": 2.4,
+      "lights": 3,
+      "glass": "#566772",
+      "frame": "#8c8d86",
+      "bars": {
+       "color": "#ece9e0",
+       "rows": 3
+      }
+     },
+     {
+      "axes_m": [
+       3.85
+      ],
+      "sill_m": 8.4,
+      "width_m": 3.0,
+      "height_m": 2.4,
+      "lights": 3,
+      "glass": "#566772",
+      "frame": "#8c8d86",
+      "bars": {
+       "color": "#ece9e0",
+       "rows": 3
+      }
+     },
+     {
+      "axes_m": [
+       3.85
+      ],
+      "sill_m": 11.5,
+      "width_m": 3.0,
+      "height_m": 2.4,
+      "lights": 3,
+      "glass": "#566772",
+      "frame": "#8c8d86",
+      "bars": {
+       "color": "#ece9e0",
+       "rows": 3
+      }
+     }
+    ]
+   },
+   "windows": [
+    {
+     "face": [
+      "e5",
+      "e1",
+      "e3",
+      "e7"
+     ],
+     "sill_m": 4.6,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "bay_m": 3.5,
+     "frame": {
+      "color": "#8c8d86",
+      "width_m": 0.22
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    },
+    {
+     "face": [
+      "e5",
+      "e1",
+      "e3",
+      "e7"
+     ],
+     "sill_m": 8.2,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "bay_m": 3.5,
+     "frame": {
+      "color": "#8c8d86",
+      "width_m": 0.22
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    },
+    {
+     "face": [
+      "e5",
+      "e1",
+      "e3",
+      "e7"
+     ],
+     "sill_m": 11.8,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "bay_m": 3.5,
+     "frame": {
+      "color": "#8c8d86",
+      "width_m": 0.22
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 50,
+    "max_rise_m": 5.8,
+    "color": "#7e5646",
+    "top_color": "#7e5646"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (181 m², 8 Ecken), Eckhaus an der Vordergasse; Traufe etwa 16 m, First etwa 22 m (swissSURFACE3D 2024, diag/schmied.npz). Aussehen nach Wikimedia Commons (refs/commons/schmiedstube_0.jpg): weisse Fassade mit grauen Fenstereinfassungen, dreigeschossiger polygonaler Steinerker an der Ecke mit grüner Kupferhaube, gequaderter Sockel mit Rundbogenöffnungen. Der Erker steht hier auf der nördlichen Schmalseite statt auf der Ecke; die Fenster der übrigen Seiten sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Zunfthaus Schmiedstube",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/schmiedstube.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/775100460",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-193312868",
+  "recipe": "town_house",
+  "name": "Zunfthaus zur Gerberstube",
+  "params": {
+   "bearing_deg": 226,
+   "centre_m": [
+    0.1,
+    0
+   ],
+   "width_u_m": 20.4,
+   "width_v_m": 11.2,
+   "eave_m": 14.4,
+   "wall": "#f4f2ee",
+   "trim": "#8a8a86",
+   "cornice": {
+    "height_m": 0.8,
+    "projection_m": 0.8,
+    "color": "#4d4543",
+    "faces": [
+     "u+",
+     "u-"
+    ]
+   },
+   "corners": {
+    "kind": "pilaster",
+    "width_m": 0.5,
+    "color": "#c9c6bd",
+    "faces": [
+     "u+"
+    ]
+   },
+   "windows": [
+    {
+     "face": "u+",
+     "sill_m": 4.6,
+     "height_m": 2.3,
+     "width_m": 1.35,
+     "axes_m": [
+      1.8,
+      4.4,
+      7.0,
+      9.5
+     ],
+     "frame": {
+      "color": "#8a8a86",
+      "width_m": 0.22
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.5,
+      "color": "#8a8a86"
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 8.2,
+     "height_m": 2.3,
+     "width_m": 1.35,
+     "axes_m": [
+      1.8,
+      4.4,
+      7.0,
+      9.5
+     ],
+     "frame": {
+      "color": "#8a8a86",
+      "width_m": 0.22
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.5,
+      "color": "#8a8a86"
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 11.6,
+     "height_m": 2.2,
+     "width_m": 1.35,
+     "axes_m": [
+      1.8,
+      4.4,
+      7.0,
+      9.5
+     ],
+     "frame": {
+      "color": "#8a8a86",
+      "width_m": 0.22
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.5,
+      "color": "#8a8a86"
+     }
+    },
+    {
+     "face": "u+",
+     "sill_m": 1.0,
+     "height_m": 2.4,
+     "width_m": 1.35,
+     "axes_m": [
+      1.8,
+      9.5
+     ],
+     "frame": {
+      "color": "#8a8a86",
+      "width_m": 0.22
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.5,
+      "color": "#8a8a86"
+     }
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 4.6,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "bay_m": 3.6,
+     "frame": {
+      "color": "#8a8a86",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 8.2,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "bay_m": 3.6,
+     "frame": {
+      "color": "#8a8a86",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    }
+   ],
+   "door": {
+    "face": "u+",
+    "s_m": 5.6,
+    "width_m": 2.0,
+    "height_m": 3.4,
+    "arch": true,
+    "surround": "#8a8a86",
+    "color": "#4f3226",
+    "cartouche": {
+     "height_m": 1.2,
+     "width_m": 3.8,
+     "color": "#8a8a86"
+    }
+   },
+   "roof": {
+    "kind": "gable",
+    "ridge_axis": "v",
+    "rise_m": 7.0,
+    "overhang_m": 0.6,
+    "color": "#a26a52",
+    "alt": "#b07a60"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (176 m², 11.2 × 20.4 m); die Hauptfront (11.2 m) liegt nach Südwesten auf dem Platz (offene Seite der swissSURFACE3D-Punkte). Traufe etwa 14.4 m, First etwa 21.5 m (diag/gerber.npz). Aussehen nach Wikimedia Commons (refs/commons/gerberstube_0.jpg): weisse Fassade mit vier Fensterachsen in drei Reihen, grauen Einfassungen mit Verdachungen, einem Löwenportal in der Mitte, kräftigem dunklem Dachgesims und steilem, mit Gauben besetztem Ziegeldach. Die Gauben und das Portalrelief sind nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Gerberstube (Schaffhausen)",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/gerberstube.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/193312868",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-192085612",
+  "recipe": "town_house",
+  "name": "Zunfthaus Herrenstube",
+  "params": {
+   "footprint": true,
+   "eave_m": 13.2,
+   "wall": "#dcaa9e",
+   "trim": "#8d8c86",
+   "corners": {
+    "kind": "pilaster",
+    "width_m": 0.7,
+    "color": "#8a8984",
+    "faces": [
+     "e0"
+    ]
+   },
+   "cornice": {
+    "height_m": 0.7,
+    "projection_m": 0.6,
+    "color": "#8d8c86",
+    "faces": [
+     "e0"
+    ]
+   },
+   "windows": [
+    {
+     "face": "e0",
+     "sill_m": 4.9,
+     "height_m": 2.9,
+     "width_m": 1.3,
+     "axes_m": [
+      1.4,
+      3.7,
+      6.0
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#8d8c86",
+      "width_m": 0.25
+     },
+     "glass": "#4f6c8f",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 5,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.7,
+      "color": "#8d8c86"
+     },
+     "ledge": "#8d8c86"
+    },
+    {
+     "face": "e0",
+     "sill_m": 8.8,
+     "height_m": 2.7,
+     "width_m": 1.3,
+     "axes_m": [
+      1.4,
+      3.7,
+      6.0
+     ],
+     "arch": true,
+     "frame": {
+      "color": "#8d8c86",
+      "width_m": 0.25
+     },
+     "glass": "#4f6c8f",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 5,
+      "width_m": 0.04
+     },
+     "hood": {
+      "height_m": 0.7,
+      "color": "#8d8c86"
+     },
+     "ledge": "#8d8c86"
+    },
+    {
+     "face": [
+      "e1",
+      "e2",
+      "e5"
+     ],
+     "sill_m": 4.8,
+     "height_m": 1.9,
+     "width_m": 1.1,
+     "bay_m": 3.2,
+     "frame": {
+      "color": "#8d8c86",
+      "width_m": 0.2
+     },
+     "glass": "#4f6c8f",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    },
+    {
+     "face": [
+      "e1",
+      "e2",
+      "e5"
+     ],
+     "sill_m": 8.6,
+     "height_m": 1.9,
+     "width_m": 1.1,
+     "bay_m": 3.2,
+     "frame": {
+      "color": "#8d8c86",
+      "width_m": 0.2
+     },
+     "glass": "#4f6c8f",
+     "bars": {
+      "color": "#ece9e0",
+      "rows": 4
+     }
+    }
+   ],
+   "door": [
+    {
+     "face": "e0",
+     "s_m": 3.7,
+     "width_m": 2.0,
+     "height_m": 3.6,
+     "arch": true,
+     "surround": "#8d8c86",
+     "color": "#8a5b38",
+     "cartouche": {
+      "height_m": 1.1,
+      "width_m": 3.2,
+      "color": "#8d8c86"
+     }
+    },
+    {
+     "face": "e0",
+     "s_m": 1.4,
+     "width_m": 1.3,
+     "height_m": 3.0,
+     "arch": true,
+     "surround": "#8d8c86",
+     "color": "#8a5b38"
+    },
+    {
+     "face": "e0",
+     "s_m": 6.0,
+     "width_m": 1.3,
+     "height_m": 3.0,
+     "arch": true,
+     "surround": "#8d8c86",
+     "color": "#8a5b38"
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 55,
+    "max_rise_m": 7.0,
+    "color": "#5a4f4a",
+    "top_color": "#5a4f4a"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (103 m²); die Hauptfront (7.4 m) liegt nach Nordnordost zum Fronwagplatz. Traufe etwa 13 m, First etwa 21 m (swissSURFACE3D 2024, diag/herren.npz). Aussehen nach Wikimedia Commons (refs/commons/herrenstube_3.jpg): rosa verputzte Barockfassade mit drei Achsen, grauen Eckpilastern und reich gerahmten Rundbogenfenstern, drei Rundbogenportalen mit grossem Mittelportal, Mansarddach. Gauben, Wappen und Skulpturen sind nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Schaffhausen Zunfthaus Herrenstube",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/herrenstube.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/192085612",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-172344915",
+  "recipe": "town_house",
+  "name": "Bachschulhaus",
+  "params": {
+   "footprint": true,
+   "eave_m": 16.0,
+   "wall": "#eeeadf",
+   "trim": "#b4a98e",
+   "rustication": {
+    "faces": [
+     "e0",
+     "e1",
+     "e5",
+     "e9",
+     "e10",
+     "e11",
+     "e13",
+     "e15",
+     "e17",
+     "e19",
+     "e8",
+     "e2"
+    ],
+    "height_m": 4.4,
+    "colors": [
+     "#b9ad92",
+     "#b0a488",
+     "#c2b79d"
+    ],
+    "course_m": 0.7,
+    "block_m": 1.8,
+    "seed": 9
+   },
+   "bands": [
+    {
+     "y_m": 4.4,
+     "height_m": 0.35,
+     "color": "#b4a98e",
+     "faces": [
+      "e0",
+      "e1",
+      "e5",
+      "e9",
+      "e10",
+      "e11",
+      "e13",
+      "e15",
+      "e17",
+      "e19",
+      "e8",
+      "e2"
+     ]
+    },
+    {
+     "y_m": 8.4,
+     "height_m": 0.3,
+     "color": "#b4a98e",
+     "faces": [
+      "e0",
+      "e1",
+      "e5",
+      "e9",
+      "e10",
+      "e11",
+      "e13",
+      "e15",
+      "e17",
+      "e19",
+      "e8",
+      "e2"
+     ]
+    },
+    {
+     "y_m": 12.2,
+     "height_m": 0.3,
+     "color": "#b4a98e",
+     "faces": [
+      "e0",
+      "e1",
+      "e5",
+      "e9",
+      "e10",
+      "e11",
+      "e13",
+      "e15",
+      "e17",
+      "e19",
+      "e8",
+      "e2"
+     ]
+    }
+   ],
+   "cornice": {
+    "height_m": 0.9,
+    "projection_m": 0.8,
+    "color": "#c9c0a8",
+    "faces": [
+     "e0",
+     "e1",
+     "e5",
+     "e9",
+     "e10",
+     "e11",
+     "e13",
+     "e15",
+     "e17",
+     "e19",
+     "e8",
+     "e2"
+    ]
+   },
+   "windows": [
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e5",
+      "e9",
+      "e10",
+      "e11",
+      "e13",
+      "e15",
+      "e17",
+      "e19",
+      "e8",
+      "e2"
+     ],
+     "sill_m": 0.8,
+     "height_m": 2.9,
+     "width_m": 1.5,
+     "bay_m": 3.4,
+     "arch": true,
+     "frame": {
+      "color": "#b4a98e",
+      "width_m": 0.2
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 3,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e5",
+      "e9",
+      "e10",
+      "e11",
+      "e13",
+      "e15",
+      "e17",
+      "e19",
+      "e8",
+      "e2"
+     ],
+     "sill_m": 5.0,
+     "height_m": 2.5,
+     "width_m": 1.5,
+     "bay_m": 3.4,
+     "arch": false,
+     "frame": {
+      "color": "#b4a98e",
+      "width_m": 0.2
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 3,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e5",
+      "e9",
+      "e10",
+      "e11",
+      "e13",
+      "e15",
+      "e17",
+      "e19",
+      "e8",
+      "e2"
+     ],
+     "sill_m": 9.0,
+     "height_m": 2.4,
+     "width_m": 1.5,
+     "bay_m": 3.4,
+     "arch": false,
+     "frame": {
+      "color": "#b4a98e",
+      "width_m": 0.2
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 3,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e5",
+      "e9",
+      "e10",
+      "e11",
+      "e13",
+      "e15",
+      "e17",
+      "e19",
+      "e8",
+      "e2"
+     ],
+     "sill_m": 12.7,
+     "height_m": 2.2,
+     "width_m": 1.5,
+     "bay_m": 3.4,
+     "arch": false,
+     "frame": {
+      "color": "#b4a98e",
+      "width_m": 0.2
+     },
+     "glass": "#5a6b74",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 3,
+      "width_m": 0.05
+     }
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 16,
+    "max_rise_m": 2.2,
+    "color": "#8c6f5e",
+    "top_color": "#8c6f5e"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (1165 m², 20 Ecken, Flügelbau); Traufe etwa 16 m, Dach flach geneigt bis etwa 18.4 m (swissSURFACE3D 2024, diag/bachschul.npz). Aussehen nach Wikimedia Commons (refs/commons/bachschulhaus_1.jpg): hell verputzter Schulbau des 19. Jahrhunderts mit gequadertem Erdgeschoss und Rundbogenfenstern, drei Fensterreihen mit Steineinfassungen, Gurtgesimsen und einem weit auskragenden Kranzgesims, sehr flaches Dach. Fensterteilung und Flügel sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Bachschulhaus, Bachstrasse 62, Schaffhausen",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/bachschulhaus.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/172344915",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-98091086",
+  "recipe": "town_house",
+  "name": "Ehemalige Kammgarnspinnerei",
+  "params": {
+   "footprint": true,
+   "eave_m": 21.6,
+   "wall": "#e6dfca",
+   "trim": "#d6cfba",
+   "corners": {
+    "kind": "pilaster",
+    "width_m": 0.7,
+    "color": "#d3cbb4",
+    "faces": [
+     "e0",
+     "e1",
+     "e3",
+     "e4",
+     "e6",
+     "e8",
+     "e13",
+     "e15",
+     "e16"
+    ]
+   },
+   "bands": [
+    {
+     "y_m": 4.0,
+     "height_m": 0.3,
+     "color": "#d3cbb4",
+     "faces": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ]
+    },
+    {
+     "y_m": 7.9,
+     "height_m": 0.3,
+     "color": "#d3cbb4",
+     "faces": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ]
+    },
+    {
+     "y_m": 11.8,
+     "height_m": 0.3,
+     "color": "#d3cbb4",
+     "faces": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ]
+    },
+    {
+     "y_m": 15.7,
+     "height_m": 0.3,
+     "color": "#d3cbb4",
+     "faces": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ]
+    }
+   ],
+   "cornice": {
+    "height_m": 0.9,
+    "projection_m": 0.5,
+    "color": "#d3cbb4",
+    "faces": [
+     "e0",
+     "e1",
+     "e3",
+     "e4",
+     "e6",
+     "e8",
+     "e13",
+     "e15",
+     "e16"
+    ]
+   },
+   "windows": [
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ],
+     "sill_m": 1.0,
+     "height_m": 2.6,
+     "width_m": 1.8,
+     "bay_m": 3.3,
+     "arch": true,
+     "frame": {
+      "color": "#d6cfba",
+      "width_m": 0.18
+     },
+     "glass": "#56677a",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ],
+     "sill_m": 4.8,
+     "height_m": 2.6,
+     "width_m": 1.8,
+     "bay_m": 3.3,
+     "arch": true,
+     "frame": {
+      "color": "#d6cfba",
+      "width_m": 0.18
+     },
+     "glass": "#56677a",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ],
+     "sill_m": 8.7,
+     "height_m": 2.6,
+     "width_m": 1.8,
+     "bay_m": 3.3,
+     "arch": true,
+     "frame": {
+      "color": "#d6cfba",
+      "width_m": 0.18
+     },
+     "glass": "#56677a",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ],
+     "sill_m": 12.6,
+     "height_m": 2.6,
+     "width_m": 1.8,
+     "bay_m": 3.3,
+     "arch": true,
+     "frame": {
+      "color": "#d6cfba",
+      "width_m": 0.18
+     },
+     "glass": "#56677a",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e3",
+      "e4",
+      "e6",
+      "e8",
+      "e13",
+      "e15",
+      "e16"
+     ],
+     "sill_m": 16.5,
+     "height_m": 2.6,
+     "width_m": 1.8,
+     "bay_m": 3.3,
+     "arch": true,
+     "frame": {
+      "color": "#d6cfba",
+      "width_m": 0.18
+     },
+     "glass": "#56677a",
+     "bars": {
+      "color": "#f4f2ec",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    }
+   ],
+   "roof": {
+    "kind": "flat",
+    "color": "#9aa3a6"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (1369 m², 17 Ecken); Traufe etwa 21.6 m, Dach bis etwa 24 m mit Oberlichtband (swissSURFACE3D 2024, diag/kamm.npz). Aussehen nach Wikimedia Commons (refs/commons/kammgarn_2.jpg): fünfgeschossiger cremefarbener Backsteinbau mit regelmässigen Rundbogenfenstern, Lisenen und Gesimsen, durchgehendes Oberlicht auf dem Flachdach. Das Oberlicht ist nicht gezeichnet; Fensterraster geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Kammgarn Schaffhausen",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/kammgarn.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/98091086",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-172344943",
+  "recipe": "town_house",
+  "name": "Kindergarten Munothalde",
+  "params": {
+   "bearing_deg": 78,
+   "centre_m": [
+    0,
+    0
+   ],
+   "width_u_m": 28.4,
+   "width_v_m": 9.9,
+   "eave_m": 6.9,
+   "wall": "#efe2c6",
+   "trim": "#d9cdb0",
+   "windows": [
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 1.3,
+     "height_m": 1.3,
+     "width_m": 2.8,
+     "bay_m": 4.6,
+     "lights": 3,
+     "mullion_m": 0.06,
+     "frame": {
+      "color": "#f4f1ea",
+      "width_m": 0.12
+     },
+     "glass": "#566772"
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 4.6,
+     "height_m": 1.3,
+     "width_m": 2.8,
+     "bay_m": 4.6,
+     "lights": 3,
+     "mullion_m": 0.06,
+     "frame": {
+      "color": "#f4f1ea",
+      "width_m": 0.12
+     },
+     "glass": "#566772"
+    },
+    {
+     "face": [
+      "u+",
+      "u-"
+     ],
+     "sill_m": 1.4,
+     "height_m": 1.2,
+     "width_m": 1.2,
+     "axes_m": [
+      3.5,
+      6.4
+     ],
+     "frame": {
+      "color": "#f4f1ea",
+      "width_m": 0.12
+     },
+     "glass": "#566772"
+    }
+   ],
+   "door": {
+    "face": "v-",
+    "s_m": 14.2,
+    "width_m": 1.1,
+    "height_m": 2.2,
+    "arch": false,
+    "surround": "#d9cdb0",
+    "color": "#3f6b4a"
+   },
+   "roof": {
+    "kind": "flat",
+    "color": "#8f8c86"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (280 m², 9.9 × 28.4 m); Höhe 7 m laut Gebäudedaten. Aussehen nach Wikimedia Commons (refs/commons/kinder_0.jpg): modernistischer, cremefarben verputzter Flachdachbau am Hang mit zwei versetzten Baukörpern, Bandfenstern, kleinen Vordächern und grüner Tür. Zahl und Lage der Fenster und die Versetzung der Baukörper sind vereinfacht.",
+  "sources": [
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/172344943",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   },
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Kindergarten Munothalde Munothaldenweg Schaffhausen (Loko)",
+    "url": "https://commons.wikimedia.org/",
+    "license": "CC BY-SA 4.0, siehe refs/commons/kinder.txt",
+    "date": "2026-12-20",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-193285925",
+  "recipe": "town_house",
+  "name": "Haus zum Goldenen Ochsen",
+  "params": {
+   "footprint": true,
+   "eave_m": 18.0,
+   "wall": "#9b3f39",
+   "trim": "#8d9a85",
+   "cornice": {
+    "height_m": 0.9,
+    "projection_m": 0.9,
+    "color": "#8a6a4a",
+    "faces": [
+     "e8"
+    ]
+   },
+   "bands": [
+    {
+     "y_m": 6.0,
+     "height_m": 0.4,
+     "color": "#a89a72",
+     "faces": [
+      "e8"
+     ]
+    },
+    {
+     "y_m": 9.8,
+     "height_m": 0.4,
+     "color": "#a89a72",
+     "faces": [
+      "e8"
+     ]
+    },
+    {
+     "y_m": 13.4,
+     "height_m": 0.4,
+     "color": "#a89a72",
+     "faces": [
+      "e8"
+     ]
+    }
+   ],
+   "oriel": {
+    "face": "e8",
+    "s_m": 6.6,
+    "width_m": 3.2,
+    "from_y_m": 6.9,
+    "to_y_m": 9.7,
+    "projection_m": 1.1,
+    "color": "#b8975a",
+    "base_color": "#9b7d45",
+    "base_m": 1.8,
+    "taper_m": 0.7,
+    "roof_rise_m": 1.8,
+    "roof_color": "#3d4144",
+    "windows": [
+     {
+      "axes_m": [
+       6.6
+      ],
+      "sill_m": 0.3,
+      "width_m": 2.0,
+      "height_m": 2.2,
+      "lights": 2,
+      "glass": "#566772",
+      "frame": "#b8975a",
+      "bars": {
+       "color": "#f2f0ea",
+       "rows": 3
+      }
+     }
+    ]
+   },
+   "windows": [
+    {
+     "face": "e8",
+     "sill_m": 7.0,
+     "height_m": 2.2,
+     "width_m": 1.9,
+     "frame": {
+      "color": "#8d9a85",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      2.2,
+      10.6
+     ],
+     "lights": 2
+    },
+    {
+     "face": "e8",
+     "sill_m": 10.6,
+     "height_m": 2.2,
+     "width_m": 1.9,
+     "frame": {
+      "color": "#8d9a85",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      2.0,
+      5.0,
+      8.2,
+      10.9
+     ],
+     "lights": 2
+    },
+    {
+     "face": "e8",
+     "sill_m": 14.2,
+     "height_m": 2.2,
+     "width_m": 1.9,
+     "frame": {
+      "color": "#8d9a85",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      2.0,
+      4.9,
+      8.0,
+      11.0
+     ],
+     "lights": 2
+    },
+    {
+     "face": "e8",
+     "sill_m": 1.3,
+     "height_m": 3.0,
+     "width_m": 9.0,
+     "frame": {
+      "color": "#2d2f31",
+      "width_m": 0.2
+     },
+     "glass": "#4a5a64",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      7.4
+     ]
+    },
+    {
+     "face": [
+      "e9",
+      "e10",
+      "e0",
+      "e1",
+      "e7"
+     ],
+     "sill_m": 6.6,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#8d9a85",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.3
+    },
+    {
+     "face": [
+      "e9",
+      "e10",
+      "e0",
+      "e1",
+      "e7"
+     ],
+     "sill_m": 10.4,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#8d9a85",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.3
+    },
+    {
+     "face": [
+      "e9",
+      "e10",
+      "e0",
+      "e1",
+      "e7"
+     ],
+     "sill_m": 14.0,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#8d9a85",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.3
+    }
+   ],
+   "door": {
+    "face": "e8",
+    "s_m": 1.5,
+    "width_m": 1.9,
+    "height_m": 3.8,
+    "arch": true,
+    "surround": "#a99d7a",
+    "color": "#3a2c24",
+    "cartouche": {
+     "height_m": 1.4,
+     "width_m": 3.2,
+     "color": "#b6a36a"
+    }
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 52,
+    "max_rise_m": 6.5,
+    "color": "#6e5448",
+    "top_color": "#6e5448"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (414 m²); die Hauptfront (12 m, nach Ostsüdost) liegt an der Vorstadt. Traufe etwa 18 m, Dach bis etwa 24 m (swissSURFACE3D 2024, diag/ochsen.npz). Aussehen nach Wikimedia Commons (refs/commons/ochsen_0.jpg): tiefrot gestrichene Renaissance-Fassade mit Wandmalereien, dreigeschossige Fenstergruppen in grünlich-grauem Stein, vergoldeter Erker im ersten Obergeschoss, Portal mit Wappen links, Schaufenster im Erdgeschoss. Die Malereien sind nicht gezeichnet; Zahl und Lage der Fenster sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Haus zum Goldenen Ochsen (Vorstadt)",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/ochsen.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/193285925",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-526021592",
+  "recipe": "town_house",
+  "name": "Haus zum Luchs",
+  "params": {
+   "footprint": true,
+   "eave_m": 15.0,
+   "wall": "#f1ede1",
+   "trim": "#a3a193",
+   "rustication": {
+    "faces": [
+     "e8",
+     "e3"
+    ],
+    "height_m": 22.0,
+    "colors": [
+     "#8a8780",
+     "#7c7a74",
+     "#95928a",
+     "#85827b"
+    ],
+    "course_m": 0.5,
+    "block_m": 0.8,
+    "gap_m": 0.03,
+    "seed": 4
+   },
+   "plinth": {
+    "height_m": 0.8,
+    "color": "#a9a8a0"
+   },
+   "cornice": {
+    "height_m": 0.5,
+    "projection_m": 0.7,
+    "color": "#b9b8ae",
+    "faces": [
+     "e0"
+    ]
+   },
+   "oriel": {
+    "face": "e0",
+    "s_m": 5.6,
+    "width_m": 2.8,
+    "from_y_m": 5.4,
+    "to_y_m": 8.0,
+    "projection_m": 0.8,
+    "color": "#b4b2a6",
+    "base_color": "#a9a79b",
+    "base_m": 1.0,
+    "taper_m": 0.4,
+    "roof_rise_m": 0.9,
+    "roof_color": "#7b4b3d",
+    "windows": [
+     {
+      "axes_m": [
+       5.6
+      ],
+      "sill_m": 0.3,
+      "width_m": 2.1,
+      "height_m": 2.1,
+      "lights": 3,
+      "glass": "#566772",
+      "frame": "#b4b2a6",
+      "bars": {
+       "color": "#f2f0ea",
+       "rows": 3
+      }
+     }
+    ]
+   },
+   "windows": [
+    {
+     "face": "e0",
+     "sill_m": 1.4,
+     "height_m": 1.9,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#a3a193",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.8,
+      7.4
+     ],
+     "shutters": "#3f5c4b"
+    },
+    {
+     "face": "e0",
+     "sill_m": 8.8,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#a3a193",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.8,
+      4.6,
+      7.4
+     ]
+    },
+    {
+     "face": "e0",
+     "sill_m": 12.0,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#a3a193",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.8,
+      4.6,
+      7.4
+     ]
+    },
+    {
+     "face": "e0",
+     "sill_m": 5.3,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#a3a193",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.8,
+      8.0
+     ]
+    },
+    {
+     "face": [
+      "e1",
+      "e2"
+     ],
+     "sill_m": 5.0,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.6
+    },
+    {
+     "face": [
+      "e1",
+      "e2"
+     ],
+     "sill_m": 9.0,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.6
+    },
+    {
+     "face": [
+      "e1",
+      "e2"
+     ],
+     "sill_m": 12.6,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.6
+    }
+   ],
+   "door": {
+    "face": "e0",
+    "s_m": 4.6,
+    "width_m": 1.3,
+    "height_m": 2.7,
+    "arch": false,
+    "surround": "#a3a193",
+    "color": "#b9792f"
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 56,
+    "max_rise_m": 8.6,
+    "color": "#6b5d52",
+    "top_color": "#6b5d52"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (252 m²); die Hauptfront (9.2 m) liegt nach Norden am Herrenacker. Traufe etwa 15 m, Dach bis etwa 24 m (swissSURFACE3D 2024, diag/luchs.npz). Aussehen nach Wikimedia Commons (refs/commons/luchs_2.jpg): weiss verputzte Vorderseite mit steingerahmten Fenstern, kleinem Erker über dem Portal und grünen Läden im Erdgeschoss, daneben die hohe Seitenwand aus Bruchstein; sehr steiles, braunes Ziegeldach mit Gauben (nicht gezeichnet). Die Zuordnung der Bruchsteinwand zu den Westseiten und die Fensterzahl sind geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Haus zum Luchs, Herrenacker 9",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/luchs.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/526021592",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-193305289",
+  "recipe": "town_house",
+  "name": "Doppelhaus Wasserquelle und Zieglerburg (Wasserquelle)",
+  "params": {
+   "footprint": true,
+   "eave_m": 15.0,
+   "wall": "#eeece6",
+   "trim": "#a9a395",
+   "plinth": {
+    "height_m": 0.6,
+    "color": "#a9a395"
+   },
+   "corners": {
+    "kind": "quoins",
+    "width_m": 0.7,
+    "step_m": 0.6,
+    "color": "#c9c3b2",
+    "faces": [
+     "e9"
+    ]
+   },
+   "cornice": {
+    "height_m": 0.6,
+    "projection_m": 0.9,
+    "color": "#cfc9b8",
+    "faces": [
+     "e9"
+    ]
+   },
+   "windows": [
+    {
+     "face": "e9",
+     "sill_m": 1.2,
+     "height_m": 2.4,
+     "width_m": 1.4,
+     "frame": {
+      "color": "#a9a395",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0
+     ],
+     "hood": {
+      "height_m": 0.7,
+      "color": "#b6b0a0"
+     }
+    },
+    {
+     "face": "e9",
+     "sill_m": 5.2,
+     "height_m": 2.5,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a9a395",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0
+     ],
+     "hood": {
+      "height_m": 0.7,
+      "color": "#b6b0a0"
+     }
+    },
+    {
+     "face": "e9",
+     "sill_m": 8.9,
+     "height_m": 2.4,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a9a395",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0
+     ],
+     "hood": {
+      "height_m": 0.6,
+      "color": "#b6b0a0"
+     }
+    },
+    {
+     "face": "e9",
+     "sill_m": 12.2,
+     "height_m": 2.0,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a395",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0
+     ],
+     "hood": {
+      "height_m": 0.5,
+      "color": "#b6b0a0"
+     }
+    }
+   ],
+   "door": {
+    "face": "e9",
+    "s_m": 4.8,
+    "width_m": 2.2,
+    "height_m": 3.6,
+    "arch": true,
+    "surround": "#b0aa98",
+    "color": "#4a3a2e",
+    "cartouche": {
+     "height_m": 1.0,
+     "width_m": 3.4,
+     "color": "#b6b0a0"
+    }
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 32,
+    "max_rise_m": 4.6,
+    "color": "#8a5a48",
+    "top_color": "#8a5a48"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (171 und 176 m², zwei nebeneinander stehende Häuser an der Vordergasse); Traufe etwa 15 m, Dach bis etwa 20–22 m (swissSURFACE3D 2024, diag/wasser1.npz, wasser2.npz). Aussehen nach Wikimedia Commons (refs/commons/wasserquelle_2.jpg): hell verputzte Rokoko-Fassade mit vier Fensterachsen in vier Reihen, steingrauen Einfassungen mit Verdachungen und Stuckaufsätzen, Eckquadern, Säulenportal mit Rundbogen und einem Erker in den Obergeschossen. Welches Haus Wasserquelle und welches Zieglerburg ist, ist nicht belegt; beide erhalten dieselbe Fassade, den Erker nur das östliche. Stuck und Dachaufbauten sind vereinfacht.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Doppelhaus Wasserquelle und Zieglerburg",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/wasserquelle.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/193305289",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-193305287",
+  "recipe": "town_house",
+  "name": "Doppelhaus Wasserquelle und Zieglerburg (Zieglerburg)",
+  "params": {
+   "footprint": true,
+   "eave_m": 15.0,
+   "wall": "#eeece6",
+   "trim": "#a9a395",
+   "plinth": {
+    "height_m": 0.6,
+    "color": "#a9a395"
+   },
+   "corners": {
+    "kind": "quoins",
+    "width_m": 0.7,
+    "step_m": 0.6,
+    "color": "#c9c3b2",
+    "faces": [
+     "e8"
+    ]
+   },
+   "cornice": {
+    "height_m": 0.6,
+    "projection_m": 0.9,
+    "color": "#cfc9b8",
+    "faces": [
+     "e8"
+    ]
+   },
+   "windows": [
+    {
+     "face": "e8",
+     "sill_m": 1.2,
+     "height_m": 2.4,
+     "width_m": 1.4,
+     "frame": {
+      "color": "#a9a395",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.6,
+      8.0
+     ],
+     "hood": {
+      "height_m": 0.7,
+      "color": "#b6b0a0"
+     }
+    },
+    {
+     "face": "e8",
+     "sill_m": 5.2,
+     "height_m": 2.5,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a9a395",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.6,
+      8.4
+     ],
+     "hood": {
+      "height_m": 0.7,
+      "color": "#b6b0a0"
+     }
+    },
+    {
+     "face": "e8",
+     "sill_m": 8.9,
+     "height_m": 2.4,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a9a395",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0
+     ],
+     "hood": {
+      "height_m": 0.6,
+      "color": "#b6b0a0"
+     }
+    },
+    {
+     "face": "e8",
+     "sill_m": 12.2,
+     "height_m": 2.0,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a395",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0
+     ],
+     "hood": {
+      "height_m": 0.5,
+      "color": "#b6b0a0"
+     }
+    }
+   ],
+   "door": {
+    "face": "e8",
+    "s_m": 4.8,
+    "width_m": 2.2,
+    "height_m": 3.6,
+    "arch": true,
+    "surround": "#b0aa98",
+    "color": "#4a3a2e",
+    "cartouche": {
+     "height_m": 1.0,
+     "width_m": 3.4,
+     "color": "#b6b0a0"
+    }
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 32,
+    "max_rise_m": 4.6,
+    "color": "#8a5a48",
+    "top_color": "#8a5a48"
+   },
+   "oriel": {
+    "face": "e8",
+    "s_m": 6.4,
+    "width_m": 2.8,
+    "from_y_m": 5.6,
+    "to_y_m": 9.0,
+    "projection_m": 0.9,
+    "color": "#b0aa98",
+    "base_color": "#a39d8b",
+    "base_m": 1.2,
+    "taper_m": 0.5,
+    "roof_rise_m": 1.1,
+    "roof_color": "#b5614a",
+    "windows": [
+     {
+      "axes_m": [
+       6.4
+      ],
+      "sill_m": 0.3,
+      "width_m": 2.0,
+      "height_m": 2.7,
+      "lights": 2,
+      "glass": "#566772",
+      "frame": "#b0aa98",
+      "bars": {
+       "color": "#f2f0ea",
+       "rows": 4
+      }
+     }
+    ]
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (171 und 176 m², zwei nebeneinander stehende Häuser an der Vordergasse); Traufe etwa 15 m, Dach bis etwa 20–22 m (swissSURFACE3D 2024, diag/wasser1.npz, wasser2.npz). Aussehen nach Wikimedia Commons (refs/commons/wasserquelle_2.jpg): hell verputzte Rokoko-Fassade mit vier Fensterachsen in vier Reihen, steingrauen Einfassungen mit Verdachungen und Stuckaufsätzen, Eckquadern, Säulenportal mit Rundbogen und einem Erker in den Obergeschossen. Welches Haus Wasserquelle und welches Zieglerburg ist, ist nicht belegt; beide erhalten dieselbe Fassade, den Erker nur das östliche. Stuck und Dachaufbauten sind vereinfacht.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Doppelhaus Wasserquelle und Zieglerburg",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/wasserquelle.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/193305287",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-193278839",
+  "recipe": "town_house",
+  "name": "Haus zum Steinbock",
+  "params": {
+   "footprint": true,
+   "eave_m": 16.4,
+   "wall": "#eceae3",
+   "trim": "#aaa8a0",
+   "corners": {
+    "kind": "pilaster",
+    "width_m": 0.7,
+    "color": "#9c9a92",
+    "faces": [
+     "e4"
+    ]
+   },
+   "cornice": {
+    "height_m": 0.6,
+    "projection_m": 0.8,
+    "color": "#5f5148",
+    "faces": [
+     "e4"
+    ]
+   },
+   "bands": [
+    {
+     "y_m": 4.6,
+     "height_m": 0.4,
+     "color": "#b2aea2",
+     "faces": [
+      "e4"
+     ]
+    },
+    {
+     "y_m": 8.6,
+     "height_m": 0.4,
+     "color": "#d8946e",
+     "faces": [
+      "e4"
+     ]
+    },
+    {
+     "y_m": 12.0,
+     "height_m": 0.4,
+     "color": "#b2aea2",
+     "faces": [
+      "e4"
+     ]
+    }
+   ],
+   "oriel": {
+    "face": "e4",
+    "s_m": 2.8,
+    "width_m": 4.4,
+    "from_y_m": 5.0,
+    "to_y_m": 8.4,
+    "projection_m": 1.2,
+    "color": "#a9a79c",
+    "base_color": "#d28a64",
+    "base_m": 1.4,
+    "taper_m": 0.8,
+    "roof_rise_m": 1.2,
+    "roof_color": "#6b9a86",
+    "windows": [
+     {
+      "axes_m": [
+       2.8
+      ],
+      "sill_m": 0.3,
+      "width_m": 3.0,
+      "height_m": 2.8,
+      "lights": 3,
+      "glass": "#566772",
+      "frame": "#a9a79c",
+      "bars": {
+       "color": "#f2f0ea",
+       "rows": 4
+      }
+     }
+    ]
+   },
+   "windows": [
+    {
+     "face": "e4",
+     "sill_m": 8.9,
+     "height_m": 2.5,
+     "width_m": 4.6,
+     "frame": {
+      "color": "#aaa8a0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      3.0
+     ],
+     "lights": 3
+    },
+    {
+     "face": "e4",
+     "sill_m": 12.4,
+     "height_m": 2.4,
+     "width_m": 4.6,
+     "frame": {
+      "color": "#aaa8a0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      3.0
+     ],
+     "lights": 3
+    },
+    {
+     "face": "e0",
+     "sill_m": 5.2,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": "e0",
+     "sill_m": 9.0,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": "e0",
+     "sill_m": 12.8,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": "e3",
+     "sill_m": 5.2,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": "e3",
+     "sill_m": 9.0,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": "e3",
+     "sill_m": 12.8,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 38,
+    "max_rise_m": 3.6,
+    "color": "#7b5546",
+    "top_color": "#7b5546"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (103 m², 7 × 15 m); als Front ist die schmale Nordseite angenommen (die Strasse liegt zwischen hohen Häusern, die Zuordnung ist nicht belegt). Traufe etwa 16.4 m, Dach bis etwa 20 m (swissSURFACE3D 2024, diag/steinbock.npz). Aussehen nach Wikimedia Commons (refs/commons/steinbock_2.jpg): weiss-graue Rokoko-Stuckfassade mit orangen Feldern, dreiteiligen Fenstergruppen in drei Reihen und einem grossen Erker mit grüner Kupferhaube über dem Erdgeschoss. Stuckornamente, Figuren und der Steinbock sind nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Haus zum Steinbock, Oberstadt",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/steinbock.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/193278839",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-192118658",
+  "recipe": "town_house",
+  "name": "Haus zum Korallenbaum",
+  "params": {
+   "bearing_deg": 273,
+   "centre_m": [
+    -1.35,
+    0.55
+   ],
+   "width_u_m": 21.9,
+   "width_v_m": 9.3,
+   "eave_m": 12.4,
+   "wall": "#f4f1e7",
+   "trim": "#b0a58f",
+   "plinth": {
+    "height_m": 0.7,
+    "color": "#c9c3b0"
+   },
+   "windows": [
+    {
+     "face": "u+",
+     "sill_m": 1.2,
+     "height_m": 1.8,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#b0a58f",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      2.4,
+      6.9
+     ],
+     "lights": 2
+    },
+    {
+     "face": "u+",
+     "sill_m": 4.8,
+     "height_m": 1.8,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#b0a58f",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      2.4,
+      6.9
+     ],
+     "lights": 2
+    },
+    {
+     "face": "u+",
+     "sill_m": 8.4,
+     "height_m": 1.7,
+     "width_m": 1.0,
+     "frame": {
+      "color": "#b0a58f",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      2.4,
+      6.9
+     ]
+    },
+    {
+     "face": "u+",
+     "sill_m": 11.6,
+     "height_m": 0.9,
+     "width_m": 0.7,
+     "frame": {
+      "color": "#b0a58f",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      3.4,
+      5.9
+     ]
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 1.2,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#b0a58f",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 4.8,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#b0a58f",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": [
+      "v+",
+      "v-"
+     ],
+     "sill_m": 8.4,
+     "height_m": 1.8,
+     "width_m": 1.1,
+     "frame": {
+      "color": "#b0a58f",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    }
+   ],
+   "door": {
+    "face": "u+",
+    "s_m": 4.6,
+    "width_m": 1.4,
+    "height_m": 2.5,
+    "arch": true,
+    "surround": "#b0a58f",
+    "color": "#5a3d2c"
+   },
+   "roof": {
+    "kind": "gable",
+    "ridge_axis": "u",
+    "rise_m": 6.9,
+    "overhang_m": 0.5,
+    "verge_m": 0.5,
+    "color": "#6c5a4e",
+    "alt": "#76645a"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (159 m²); die Giebelfront (9.3 m) liegt nach Westen zum Herrenacker. Traufe etwa 12.4 m, First etwa 19.3 m (swissSURFACE3D 2024, diag/koralle.npz). Aussehen nach Wikimedia Commons (refs/commons/korallenbaum_0.jpg): weisses, steilgiebliges Haus mit steingerahmten Fenstern und braunem Dach. Der Fachwerkerker an der Ecke und das Nachbarhaus zur Münz sind nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Haus zur Münz und Haus zum Korallenbaum, Herrenacker",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/korallenbaum.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/192118658",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-192996567",
+  "recipe": "town_house",
+  "name": "Haberhaus",
+  "params": {
+   "footprint": true,
+   "eave_m": 13.0,
+   "wall": "#8fa6bd",
+   "trim": "#d8d2c0",
+   "arcade": {
+    "face": "e0",
+    "count": 3,
+    "pier_m": 1.3,
+    "height_m": 4.3,
+    "color": "#d3ccb8",
+    "arch_color": "#dad4c2",
+    "opening": "#4d5961",
+    "ring_m": 0.25
+   },
+   "windows": [
+    {
+     "face": "e0",
+     "sill_m": 5.2,
+     "height_m": 3.4,
+     "width_m": 2.4,
+     "frame": {
+      "color": "#d8d2c0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      2.4
+     ],
+     "arch": true
+    },
+    {
+     "face": "e0",
+     "sill_m": 5.2,
+     "height_m": 3.4,
+     "width_m": 2.4,
+     "frame": {
+      "color": "#d8d2c0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      7.9
+     ],
+     "arch": true
+    },
+    {
+     "face": "e0",
+     "sill_m": 5.6,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#d8d2c0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      5.2
+     ],
+     "lights": 2
+    },
+    {
+     "face": "e0",
+     "sill_m": 9.0,
+     "height_m": 3.4,
+     "width_m": 2.4,
+     "frame": {
+      "color": "#d8d2c0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      2.4
+     ],
+     "arch": true
+    },
+    {
+     "face": "e0",
+     "sill_m": 9.0,
+     "height_m": 3.4,
+     "width_m": 2.4,
+     "frame": {
+      "color": "#d8d2c0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      7.9
+     ],
+     "arch": true
+    },
+    {
+     "face": "e0",
+     "sill_m": 9.4,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#d8d2c0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      5.2
+     ],
+     "lights": 2
+    },
+    {
+     "face": [
+      "e5",
+      "e8"
+     ],
+     "sill_m": 5.0,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#d8d2c0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": [
+      "e5",
+      "e8"
+     ],
+     "sill_m": 9.0,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#d8d2c0",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 28,
+    "max_rise_m": 4.4,
+    "color": "#8a5a48",
+    "top_color": "#8a5a48"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (275 m²); die Hauptfront (10.2 m) liegt nach Osten an der Neustadt. Traufe etwa 13 m, Dach bis etwa 19 m (swissSURFACE3D 2024, diag/haber.npz). Aussehen nach Wikimedia Commons (refs/commons/haberhaus_1.jpg): blau verputzte Fassade mit grossen steingerahmten Rundbogenfenstern mit Brüstungsgittern, zwei kleineren Fenstern in der Mitte und drei Rundbogenöffnungen mit Steinpfeilern im Erdgeschoss, weit vorstehendes Dach. Fensterteilung der übrigen Seiten geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Haberhaus Schaffhausen",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/haberhaus.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/192996567",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-192794253",
+  "recipe": "town_house",
+  "name": "Haus zum Ritter",
+  "params": {
+   "footprint": true,
+   "eave_m": 14.2,
+   "wall": "#d9bf80",
+   "trim": "#c4a96a",
+   "bands": [
+    {
+     "y_m": 4.3,
+     "height_m": 1.0,
+     "color": "#a2473a",
+     "faces": [
+      "e0"
+     ]
+    },
+    {
+     "y_m": 8.0,
+     "height_m": 0.9,
+     "color": "#5f7d73",
+     "faces": [
+      "e0"
+     ]
+    },
+    {
+     "y_m": 11.6,
+     "height_m": 0.9,
+     "color": "#a2473a",
+     "faces": [
+      "e0"
+     ]
+    },
+    {
+     "y_m": 13.3,
+     "height_m": 0.9,
+     "color": "#5f7d73",
+     "faces": [
+      "e0"
+     ]
+    }
+   ],
+   "cornice": {
+    "height_m": 0.6,
+    "projection_m": 0.7,
+    "color": "#b9a066",
+    "faces": [
+     "e0"
+    ]
+   },
+   "windows": [
+    {
+     "face": "e0",
+     "sill_m": 5.5,
+     "height_m": 2.2,
+     "width_m": 3.5,
+     "frame": {
+      "color": "#c4a96a",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      3.0,
+      10.6
+     ],
+     "lights": 3
+    },
+    {
+     "face": "e0",
+     "sill_m": 9.1,
+     "height_m": 2.2,
+     "width_m": 3.5,
+     "frame": {
+      "color": "#c4a96a",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      3.0,
+      10.6
+     ],
+     "lights": 3
+    },
+    {
+     "face": "e0",
+     "sill_m": 1.3,
+     "height_m": 1.6,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#c4a96a",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      1.4,
+      12.4
+     ]
+    },
+    {
+     "face": [
+      "e1",
+      "e3",
+      "e5",
+      "e4"
+     ],
+     "sill_m": 5.5,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#c4a96a",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": [
+      "e1",
+      "e3",
+      "e5",
+      "e4"
+     ],
+     "sill_m": 9.1,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#c4a96a",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 35,
+    "max_rise_m": 4.0,
+    "color": "#7a5646",
+    "top_color": "#7a5646"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (219 m²); die Hauptfront (14 m) liegt nach Norden am Fronwagplatz. Traufe etwa 14 m, Dach bis etwa 17 m (swissSURFACE3D 2024, diag/ritter.npz). Aussehen nach Wikimedia Commons (refs/commons/ritter_1.jpg): ockergelb gefasste Renaissance-Fassade mit breiten bemalten Friesen in Rot und Blaugrün (Wandmalereien von 1570), dreiteiligen Fenstergruppen mit Steineinfassungen. Die Figuren der Bemalung sind nicht gezeichnet, nur die Farbbänder.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Haus zum Ritter, Schaffhausen",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/ritter.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/192794253",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-775384299",
+  "recipe": "town_house",
+  "name": "Haus zum Freudenfels",
+  "params": {
+   "footprint": true,
+   "eave_m": 11.8,
+   "wall": "#f1e6b8",
+   "trim": "#b4b4aa",
+   "plinth": {
+    "height_m": 0.5,
+    "color": "#b4b4aa"
+   },
+   "cornice": {
+    "height_m": 0.4,
+    "projection_m": 0.6,
+    "color": "#b4b4aa",
+    "faces": [
+     "e0",
+     "e8"
+    ]
+   },
+   "oriel": {
+    "face": "e0",
+    "s_m": 11.3,
+    "width_m": 3.4,
+    "from_y_m": 5.0,
+    "to_y_m": 10.2,
+    "projection_m": 1.0,
+    "color": "#b9b9ae",
+    "base_color": "#a9a99e",
+    "base_m": 1.3,
+    "taper_m": 0.6,
+    "roof_rise_m": 1.3,
+    "roof_color": "#4a4f52",
+    "windows": [
+     {
+      "axes_m": [
+       11.3
+      ],
+      "sill_m": 0.3,
+      "width_m": 2.4,
+      "height_m": 2.0,
+      "lights": 2,
+      "glass": "#3d6a78",
+      "frame": "#b9b9ae",
+      "bars": {
+       "color": "#2f6070",
+       "rows": 3
+      }
+     },
+     {
+      "axes_m": [
+       11.3
+      ],
+      "sill_m": 3.2,
+      "width_m": 2.4,
+      "height_m": 2.0,
+      "lights": 2,
+      "glass": "#3d6a78",
+      "frame": "#b9b9ae",
+      "bars": {
+       "color": "#2f6070",
+       "rows": 3
+      }
+     }
+    ]
+   },
+   "windows": [
+    {
+     "face": "e0",
+     "sill_m": 1.2,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#b4b4aa",
+      "width_m": 0.2
+     },
+     "glass": "#2d4d5a",
+     "bars": {
+      "color": "#2f6070",
+      "rows": 4,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0,
+      14.6,
+      17.4
+     ]
+    },
+    {
+     "face": "e0",
+     "sill_m": 4.9,
+     "height_m": 2.1,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#b4b4aa",
+      "width_m": 0.2
+     },
+     "glass": "#3d6a78",
+     "bars": {
+      "color": "#2f6070",
+      "rows": 4,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0,
+      14.6,
+      17.4
+     ]
+    },
+    {
+     "face": "e0",
+     "sill_m": 8.3,
+     "height_m": 2.0,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#b4b4aa",
+      "width_m": 0.2
+     },
+     "glass": "#3d6a78",
+     "bars": {
+      "color": "#2f6070",
+      "rows": 4,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      1.6,
+      4.8,
+      8.0,
+      14.6,
+      17.4
+     ]
+    },
+    {
+     "face": [
+      "e8",
+      "e4",
+      "e9",
+      "e10"
+     ],
+     "sill_m": 1.2,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": [
+      "e8",
+      "e4",
+      "e9",
+      "e10"
+     ],
+     "sill_m": 4.9,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": [
+      "e8",
+      "e4",
+      "e9",
+      "e10"
+     ],
+     "sill_m": 8.3,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a9a79c",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    }
+   ],
+   "door": {
+    "face": "e0",
+    "s_m": 11.3,
+    "width_m": 1.8,
+    "height_m": 3.4,
+    "arch": true,
+    "surround": "#c0c0b4",
+    "color": "#8a4a28",
+    "cartouche": {
+     "height_m": 0.8,
+     "width_m": 3.0,
+     "color": "#b9b9ae"
+    }
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 34,
+    "max_rise_m": 5.4,
+    "color": "#7a5646",
+    "top_color": "#7a5646"
+   }
+  },
+  "evidence": "Abgeleitet. Grundriss aus OpenStreetMap (525 m², 14 Ecken); die Hauptfront (19.3 m) liegt nach Westen an der Safrangasse. Traufe etwa 11.8 m, Dach bis etwa 17 m (swissSURFACE3D 2024, diag/freudenf.npz). Aussehen nach Wikimedia Commons (refs/commons/freudenfels_1.jpg): cremegelb verputzte Fassade mit grauen Steineinfassungen und blaugrünen Sprossenfenstern in drei Reihen, vergittertes Erdgeschoss, zweigeschossiger Steinerker über dem Rundbogenportal. Blumenkästen und Bauschmuck sind nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Haus zum Freudenfels, Safrangasse 8",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/freudenfels.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/775384299",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-187486699",
+  "recipe": "tiered_tower",
+  "name": "Finstertorturm",
+  "params": {
+   "round_sides": 16,
+   "towers": [
+    {
+     "tiers": [
+      {
+       "plan": "round",
+       "width_m": 5.2,
+       "top_width_m": 4.8,
+       "height_m": 10.8,
+       "color": "#a9a08c",
+       "courses": {
+        "colors": [
+         "#b9b09c",
+         "#aea590",
+         "#a49b87",
+         "#b4ab97"
+        ],
+        "seed": 14,
+        "min_m": 0.3,
+        "max_m": 0.7
+       },
+       "openings": {
+        "count": 2,
+        "width_m": 0.4,
+        "height_m": 0.9,
+        "sill_m": 6.0,
+        "color": "#2a2623"
+       },
+       "cornice": {
+        "height_m": 0.4,
+        "overhang_m": 0.25,
+        "color": "#8d8473"
+       }
+      }
+     ],
+     "cap": {
+      "kind": "cone",
+      "sides": 16,
+      "width_m": 6.0,
+      "height_m": 2.0,
+      "color": "#7b5547"
+     }
+    }
+   ]
+  },
+  "evidence": "Abgeleitet. Rundturm von etwa 5 m Durchmesser (OpenStreetMap-Grundriss, 11 Ecken); aus swissSURFACE3D 2024 (diag/finstertor.npz) etwa 10.8 m bis zur Traufe und 12.7 m bis zur Spitze über dem Gelände (der OSM-Höhenwert von 3.2 m war zu niedrig). Es liegt kein Foto vor: Mauerwerk, Schlitzfenster und flacher Kegelhelm sind nach dem Aussehen der übrigen Türme der Stadtbefestigung angenommen. Der Turm steht westlich des Schwabentors am Rest der Stadtmauer mit Wehrgang; die deutsche Wikipedia nennt dort den «Finsterwaldturm» als Eckturm; ob die Karte mit «Finstertorturm» denselben Turm meint, ist nicht belegt, daher ist kein Wikipedia-Link gesetzt. Ein Foto liegt nicht vor.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/187486699",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-525406694",
+  "recipe": "town_house",
+  "name": "Kantonsarchäologie Schaffhausen (Haus zum Rosenberg)",
+  "params": {
+   "footprint": true,
+   "eave_m": 14.4,
+   "wall": "#e9e6df",
+   "trim": "#d4cdba",
+   "plinth": {
+    "height_m": 0.6,
+    "color": "#b9ad98"
+   },
+   "cornice": {
+    "height_m": 0.8,
+    "projection_m": 0.8,
+    "color": "#cdc7b8",
+    "faces": [
+     "e3"
+    ]
+   },
+   "windows": [
+    {
+     "face": "e3",
+     "sill_m": 1.0,
+     "height_m": 2.5,
+     "width_m": 1.5,
+     "frame": {
+      "color": "#d4cdba",
+      "width_m": 0.3
+     },
+     "glass": "#6a5a3a",
+     "bars": {
+      "color": "#a7822f",
+      "rows": 4,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      1.9,
+      5.3,
+      8.7
+     ]
+    },
+    {
+     "face": "e3",
+     "sill_m": 5.0,
+     "height_m": 2.3,
+     "width_m": 1.4,
+     "frame": {
+      "color": "#d4cdba",
+      "width_m": 0.3
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#a7822f",
+      "rows": 4,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      1.9,
+      5.3,
+      8.7,
+      12.1
+     ]
+    },
+    {
+     "face": "e3",
+     "sill_m": 8.6,
+     "height_m": 2.1,
+     "width_m": 1.3,
+     "frame": {
+      "color": "#d4cdba",
+      "width_m": 0.3
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#a7822f",
+      "rows": 4,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      1.9,
+      5.3,
+      8.7,
+      12.1
+     ]
+    },
+    {
+     "face": "e3",
+     "sill_m": 11.9,
+     "height_m": 1.3,
+     "width_m": 0.9,
+     "frame": {
+      "color": "#d4cdba",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "axes_m": [
+      3.6,
+      7.0,
+      10.4
+     ]
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e4",
+      "e5",
+      "e7"
+     ],
+     "sill_m": 1.1,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#d4cdba",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.2
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e4",
+      "e5",
+      "e7"
+     ],
+     "sill_m": 5.0,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#d4cdba",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.2
+    },
+    {
+     "face": [
+      "e0",
+      "e1",
+      "e4",
+      "e5",
+      "e7"
+     ],
+     "sill_m": 8.6,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#d4cdba",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.2
+    }
+   ],
+   "door": {
+    "face": "e3",
+    "s_m": 12.2,
+    "width_m": 1.6,
+    "height_m": 2.9,
+    "arch": false,
+    "surround": "#d4cdba",
+    "color": "#8a4f2b",
+    "cartouche": {
+     "height_m": 0.3,
+     "width_m": 2.6,
+     "color": "#d4cdba"
+    }
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 36,
+    "max_rise_m": 4.6,
+    "color": "#6f5546",
+    "top_color": "#6f5546"
+   }
+  },
+  "evidence": "Abgeleitet nach dem Foto des Benutzers refs/rosenberg.png (Herrenacker 3, «zum Rosenberg»): hell verputzte Fassade mit vier Achsen (drei Fenster und das Portal rechts im Erdgeschoss), profilierten Steineinfassungen, braunen Sprossenfenstern in drei Reihen und kleinen Dachfenstern unter dem Gesims. Grundriss aus OpenStreetMap (175 m²), die Front (14.1 m) liegt nach Osten; Traufe etwa 14.4 m, First etwa 19 m (swissSURFACE3D 2024). Der Schriftzug und das Namensschild sind nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Foto des Benutzers refs/rosenberg.png: Herrenacker 3",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt, nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/525406694",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-758220755",
+  "recipe": "town_house",
+  "name": "Kaufleutstube",
+  "params": {
+   "footprint": true,
+   "eave_m": 16.0,
+   "wall": "#f2f1f2",
+   "trim": "#b2b4c6",
+   "rustication": {
+    "faces": [
+     "e0",
+     "e1"
+    ],
+    "height_m": 4.4,
+    "colors": [
+     "#b4b6c8",
+     "#aaadc0",
+     "#bbbdce"
+    ],
+    "course_m": 0.6,
+    "block_m": 3.0,
+    "seed": 6
+   },
+   "corners": {
+    "kind": "quoins",
+    "width_m": 0.9,
+    "step_m": 0.7,
+    "color": "#b4b6c8",
+    "faces": [
+     "e0"
+    ]
+   },
+   "bands": [
+    {
+     "y_m": 4.4,
+     "height_m": 0.35,
+     "color": "#b2b4c6",
+     "faces": [
+      "e0",
+      "e1"
+     ]
+    },
+    {
+     "y_m": 8.3,
+     "height_m": 0.3,
+     "color": "#b2b4c6",
+     "faces": [
+      "e0",
+      "e1"
+     ]
+    },
+    {
+     "y_m": 11.9,
+     "height_m": 0.3,
+     "color": "#b2b4c6",
+     "faces": [
+      "e0",
+      "e1"
+     ]
+    }
+   ],
+   "cornice": {
+    "height_m": 0.8,
+    "projection_m": 0.9,
+    "color": "#c6c8d4",
+    "faces": [
+     "e0",
+     "e1"
+    ]
+   },
+   "windows": [
+    {
+     "face": "e0",
+     "sill_m": 4.9,
+     "height_m": 2.4,
+     "width_m": 1.1,
+     "axes_m": [
+      1.9,
+      4.5,
+      7.1,
+      9.7
+     ],
+     "frame": {
+      "color": "#b2b4c6",
+      "width_m": 0.28
+     },
+     "glass": "#4e3326",
+     "bars": {
+      "color": "#6a4a38",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": "e0",
+     "sill_m": 8.5,
+     "height_m": 2.4,
+     "width_m": 1.1,
+     "axes_m": [
+      1.9,
+      4.5,
+      7.1,
+      9.7
+     ],
+     "frame": {
+      "color": "#b2b4c6",
+      "width_m": 0.28
+     },
+     "glass": "#4e3326",
+     "bars": {
+      "color": "#6a4a38",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": "e0",
+     "sill_m": 12.0,
+     "height_m": 1.6,
+     "width_m": 0.9,
+     "axes_m": [
+      1.9,
+      4.5,
+      7.1,
+      9.7
+     ],
+     "frame": {
+      "color": "#b2b4c6",
+      "width_m": 0.28
+     },
+     "glass": "#4e3326",
+     "bars": {
+      "color": "#6a4a38",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": "e0",
+     "sill_m": 1.0,
+     "height_m": 2.3,
+     "width_m": 1.0,
+     "axes_m": [
+      5.0,
+      7.6
+     ],
+     "frame": {
+      "color": "#b2b4c6",
+      "width_m": 0.28
+     },
+     "glass": "#8a6a3a"
+    },
+    {
+     "face": "e1",
+     "sill_m": 4.9,
+     "height_m": 2.4,
+     "width_m": 1.5,
+     "axes_m": [
+      1.4
+     ],
+     "frame": {
+      "color": "#b2b4c6",
+      "width_m": 0.28
+     },
+     "glass": "#4e3326",
+     "bars": {
+      "color": "#6a4a38",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": "e1",
+     "sill_m": 8.5,
+     "height_m": 2.4,
+     "width_m": 1.5,
+     "axes_m": [
+      1.4
+     ],
+     "frame": {
+      "color": "#b2b4c6",
+      "width_m": 0.28
+     },
+     "glass": "#4e3326",
+     "bars": {
+      "color": "#6a4a38",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": "e1",
+     "sill_m": 12.0,
+     "height_m": 1.6,
+     "width_m": 1.1,
+     "axes_m": [
+      1.4
+     ],
+     "frame": {
+      "color": "#b2b4c6",
+      "width_m": 0.28
+     },
+     "glass": "#4e3326",
+     "bars": {
+      "color": "#6a4a38",
+      "rows": 4,
+      "width_m": 0.05
+     }
+    },
+    {
+     "face": [
+      "e13",
+      "e14",
+      "e2",
+      "e3",
+      "e5",
+      "e6",
+      "e7"
+     ],
+     "sill_m": 5.0,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a0a3ad",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": [
+      "e13",
+      "e14",
+      "e2",
+      "e3",
+      "e5",
+      "e6",
+      "e7"
+     ],
+     "sill_m": 8.8,
+     "height_m": 1.9,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a0a3ad",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    },
+    {
+     "face": [
+      "e13",
+      "e14",
+      "e2",
+      "e3",
+      "e5",
+      "e6",
+      "e7"
+     ],
+     "sill_m": 12.4,
+     "height_m": 1.8,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#a0a3ad",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.4
+    }
+   ],
+   "door": {
+    "face": "e0",
+    "s_m": 2.5,
+    "width_m": 1.2,
+    "height_m": 2.8,
+    "arch": false,
+    "surround": "#c6c8d4",
+    "color": "#3a2a20"
+   },
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 30,
+    "max_rise_m": 3.6,
+    "color": "#8a5a48",
+    "top_color": "#8a5a48"
+   }
+  },
+  "evidence": "Abgeleitet. Der OSM-Umriss «Kaufleutstube» ist ein ganzer Block (1200 m², 16 Ecken, Höhen von 5 bis 19 m). Das Zunfthaus selbst (Vordergasse 58) ist das Eckhaus am südwestlichen Ende: der KGS-Punkt (8.635096, 47.696351) liegt 1.4 m von der Südkante e0 (11.8 m, offen nach Süden) und 1.8 m von der kurzen Ostkante e1 (2.8 m), und das Foto refs/kaufleutstube.jpeg zeigt genau diese Ecke: links eine schmale Seite mit einem grossen Fenster je Geschoss, rechts eine lange Seite mit vier Achsen. Nur diese beiden Kanten tragen den hellviolettgrau gequaderten Sockel, die Eckquader, Gurtgesimse und braunen Sprossenfenster; der Rest des Blocks bleibt schlicht weiss. Traufe etwa 16 m, Dach bis etwa 19 m (swissSURFACE3D 2024).",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Wikimedia Commons: Kaufleutstube Schaffhausen",
+    "url": "https://commons.wikimedia.org/",
+    "license": "siehe refs/commons/kaufleutstube.txt",
+    "date": "2026-12-19",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/758220755",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   },
+   {
+    "name": "Foto des Benutzers refs/kaufleutstube.jpeg: Kaufleutstube, Eckhaus",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt, nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-4812268",
+  "recipe": "composite",
+  "name": "Munot",
+  "anchors": {
+   "tower": [
+    8.63982,
+    47.69669
+   ],
+   "v0": [
+    8.6399711,
+    47.6966674
+   ],
+   "v1": [
+    8.6399035,
+    47.696658
+   ],
+   "v2": [
+    8.6398803,
+    47.6966364
+   ],
+   "v3": [
+    8.6397768,
+    47.6966248
+   ],
+   "v4": [
+    8.639726,
+    47.6966326
+   ],
+   "v5": [
+    8.6397021,
+    47.6966155
+   ],
+   "v6": [
+    8.6395464,
+    47.6966998
+   ],
+   "v7": [
+    8.6394287,
+    47.6967207
+   ],
+   "v8": [
+    8.6383882,
+    47.6967451
+   ],
+   "v9": [
+    8.6384135,
+    47.6966482
+   ],
+   "v10": [
+    8.6385827,
+    47.6965004
+   ],
+   "v11": [
+    8.6391308,
+    47.6961145
+   ],
+   "v12": [
+    8.6393105,
+    47.6960787
+   ],
+   "v13": [
+    8.6399843,
+    47.6959983
+   ],
+   "v14": [
+    8.6405581,
+    47.6960017
+   ],
+   "v15": [
+    8.6406288,
+    47.6960444
+   ],
+   "v16": [
+    8.6403525,
+    47.6962833
+   ],
+   "v17": [
+    8.6403201,
+    47.696315
+   ],
+   "w0": [
+    8.639581147679683,
+    47.69674527763345
+   ],
+   "w1": [
+    8.639301232598484,
+    47.696739175694645
+   ],
+   "w2": [
+    8.63890174701155,
+    47.69674779952208
+   ],
+   "w3": [
+    8.638369269093992,
+    47.69676678930157
+   ]
+  },
+  "params": {
+   "parts": [
+    {
+     "recipe": "tiered_tower",
+     "params": {
+      "round_sides": 40,
+      "body": {
+       "height_m": 20.5,
+       "color": "#e0dacb",
+       "roof": {
+        "kind": "flat",
+        "color": "#c9c6bd"
+       }
+      },
+      "towers": [
+       {
+        "tiers": [
+         {
+          "plan": "round",
+          "width_m": 56.4,
+          "height_m": 20.5,
+          "color": "#d6d0bf",
+          "courses": {
+           "colors": [
+            "#e3ded0",
+            "#d7d1bf",
+            "#ebe6d8",
+            "#cfc9b6"
+           ],
+           "seed": 5,
+           "min_m": 0.45,
+           "max_m": 0.9
+          },
+          "openings": {
+           "count": 22,
+           "width_m": 0.55,
+           "height_m": 1.0,
+           "sill_m": 13.0,
+           "color": "#2a2623"
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat",
+         "height_m": 0,
+         "color": "#d6d0bf"
+        }
+       },
+       {
+        "tiers": [
+         {
+          "plan": "round",
+          "width_m": 54,
+          "inner_width_m": 38,
+          "height_m": 4.6,
+          "color": "#86705f"
+         }
+        ],
+        "base_m": 20.5,
+        "cap": {
+         "kind": "flat",
+         "height_m": 0,
+         "color": "#86705f"
+        }
+       },
+       {
+        "at": "tower",
+        "tiers": [
+         {
+          "plan": "round",
+          "width_m": 10.5,
+          "top_width_m": 10.0,
+          "height_m": 29.0,
+          "color": "#cfc6ad",
+          "courses": {
+           "colors": [
+            "#d9d0b9",
+            "#cdc4ab",
+            "#e1d9c4",
+            "#c6bda3",
+            "#d3cab2"
+           ],
+           "seed": 11,
+           "min_m": 0.4,
+           "max_m": 0.85
+          },
+          "openings": {
+           "count": 3,
+           "width_m": 0.5,
+           "height_m": 0.7,
+           "sill_m": 16.0,
+           "color": "#2a2623"
+          },
+          "cornice": {
+           "height_m": 0.9,
+           "overhang_m": 0.8,
+           "color": "#d3caae"
+          }
+         },
+         {
+          "plan": "octagon",
+          "width_m": 11.2,
+          "height_m": 4.4,
+          "color": "#f0ebdf",
+          "timber": {
+           "color": "#8d3a2e",
+           "radius_m": 0.13
+          },
+          "openings": {
+           "count": 4,
+           "width_m": 1.5,
+           "height_m": 1.3,
+           "sill_m": 1.6,
+           "color": "#3d4a52"
+          }
+         }
+        ],
+        "cap": {
+         "kind": "cone",
+         "sides": 8,
+         "width_m": 13.6,
+         "height_m": 7.6,
+         "color": "#6f5546"
+        }
+       },
+       {
+        "at": "tower",
+        "base_m": 40.2,
+        "tiers": [
+         {
+          "plan": "octagon",
+          "width_m": 1.7,
+          "height_m": 2.0,
+          "color": "#6a3f2e",
+          "openings": {
+           "count": 4,
+           "width_m": 0.5,
+           "height_m": 0.9,
+           "sill_m": 0.5,
+           "color": "#1f1a17"
+          }
+         }
+        ],
+        "cap": {
+         "kind": "cone",
+         "sides": 8,
+         "width_m": 2.4,
+         "height_m": 3.0,
+         "color": "#5f8f7a"
+        },
+        "finial": {
+         "height_m": 1.9,
+         "color": "#3a3a3a",
+         "orb_m": 0.45
+        }
+       }
+      ]
+     }
+    },
+    {
+     "recipe": "vine_rows",
+     "params": {
+      "ring": [
+       "v0",
+       "v1",
+       "v2",
+       "v3",
+       "v4",
+       "v5",
+       "v6",
+       "v7",
+       "v8",
+       "v9",
+       "v10",
+       "v11",
+       "v12",
+       "v13",
+       "v14",
+       "v15",
+       "v16",
+       "v17"
+      ],
+      "row_spacing_m": 2.3,
+      "height_m": 1.7,
+      "width_m": 0.95,
+      "step_m": 3.2,
+      "margin_m": 1.5,
+      "colors": [
+       "#5f9a3c",
+       "#6aa645",
+       "#548c35"
+      ]
+     }
+    },
+    {
+     "recipe": "curtain_wall",
+     "params": {
+      "line": [
+       "w0",
+       "w1",
+       "w2",
+       "w3"
+      ],
+      "height_m": 1.4,
+      "top": "inner",
+      "thickness_m": 1.5,
+      "sink_m": 1.0,
+      "stone": [
+       "#d9d2bd",
+       "#cdc5ae"
+      ],
+      "cap": "#8b8574",
+      "course_m": 0.7,
+      "merlon": {
+       "every_m": 2.4,
+       "width_m": 1.3,
+       "height_m": 1.0,
+       "depth_m": 1.0
+      }
+     }
+    }
+   ]
+  },
+  "evidence": "Abgeleitet. Fotos des Benutzers (refs/munot1.webp, munot2.jpg, munot3.jpg, munot5.jpeg, munot6.jpg, munot-turm.jpg): runde Bastion von 56 m Durchmesser aus hellem Kalkstein mit Ziegelring auf dem Rand, runder Treppenturm an der Südseite mit Bruchsteinmauerwerk, darüber ein weiss-rot verputztes Fachwerkgeschoss, achteckiges Ziegeldach und ein Dachreiter mit grüner Kupferhaube. Höhen aus swissSURFACE3D 2024: Plattform 20.5 m (Median), Ziegelrand 25.1 m, Turmspitze 47.6 m über dem Graben (422.4 m). Der Rebberg (OSM-Fläche landuse=vineyard) liegt südlich und trägt Rebzeilen von etwa 2.3 m Abstand, die dem Gefälle folgen; die Stadtmauer (Zinnenmauer, nach dem Foto munot6.jpg und dem Orthofoto) läuft vom Munot nach Westen am oberen Rand des Rebbergs. Rebzeilen, Zinnenzahl und Mauerhöhe sind geschätzt; der Dachaufbau mit Lukarne und die kleinen Ecktürme am Rand sind nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "SWISSIMAGE, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/orthofoto-swissimage-10",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2026-12-16",
+    "status": "Observed"
+   },
+   {
+    "name": "Fotos des Benutzers: refs/munot1.webp, munot2.jpg, munot3.jpg, munot5.jpeg, munot6.jpg, munot-turm.jpg, munot-romerturm.jpg",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt (Quellen: Burgenwelt u. a.), nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/4812268",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-100100841",
+  "recipe": "arcaded_walkway",
+  "name": "Wehrgang zum Römerturm",
+  "anchors": {
+   "a": [
+    8.639971152526977,
+    47.69667109121397
+   ],
+   "b": [
+    8.640498069889,
+    47.696289681931574
+   ]
+  },
+  "params": {
+   "line": [
+    "a",
+    "b"
+   ],
+   "eave_m": [
+    [
+     0,
+     9.6
+    ],
+    [
+     10,
+     8.2
+    ],
+    [
+     58,
+     8.0
+    ]
+   ],
+   "wall_width_m": 1.6,
+   "bay_m": 5.6,
+   "pier_m": 1.5,
+   "gallery_m": 1.9,
+   "roof": {
+    "rise_m": 2.4,
+    "half_width_m": 2.5,
+    "color": "#7a5a4a",
+    "alt": "#86665a",
+    "course_m": 0.5
+   },
+   "wall": "#e8e4d6",
+   "arch_color": "#dcd7c6",
+   "timber": "#4a382c",
+   "opening": "#241d19"
+  },
+  "evidence": "Abgeleitet. Der gedeckte Wehrgang vom Munot zum Römerturm (Fotos refs/munot1.webp, munot2.jpg, munot5.jpeg, munot-romerturm.jpg): weiss verputzte Bogenhalle auf Pfeilern mit dunkler Holzgalerie und einem Ziegeldach, das mit dem Hang fällt. Die Achse (58 m) und die Höhen stammen aus swissSURFACE3D 2024 (Dachfirst etwa 10.5 m über dem Gelände); der OSM-Umriss («Gebäude» von 108 m) wird ersetzt, der untere Teil ohne Dach entfällt. Bogenweite und Anzahl sind nach den Fotos geschätzt.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "SWISSIMAGE, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/orthofoto-swissimage-10",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2026-12-16",
+    "status": "Observed"
+   },
+   {
+    "name": "Fotos des Benutzers: refs/munot1.webp, munot2.jpg, munot3.jpg, munot5.jpeg, munot6.jpg, munot-turm.jpg, munot-romerturm.jpg",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt (Quellen: Burgenwelt u. a.), nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/4812268",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "building-osm-way-159312643",
+  "recipe": "town_house",
+  "name": "Stadttheater Schaffhausen",
+  "params": {
+   "footprint": true,
+   "eave_m": 14.2,
+   "wall": "#e8e5dc",
+   "trim": "#d3cebe",
+   "plinth": {
+    "height_m": 0.5,
+    "color": "#bdb8a8"
+   },
+   "cornice": {
+    "height_m": 1.0,
+    "projection_m": 1.7,
+    "color": "#d6d1c0",
+    "under": "#7a5a44",
+    "faces": [
+     "e1",
+     "e3",
+     "e4",
+     "e5"
+    ]
+   },
+   "oriel": {
+    "face": "e1",
+    "s_m": 9.3,
+    "width_m": 17.6,
+    "from_y_m": 4.1,
+    "to_y_m": 4.45,
+    "projection_m": 2.5,
+    "taper_m": 0.3,
+    "color": "#7b7468",
+    "base_color": "#7b7468",
+    "base_m": 0.0,
+    "roof_rise_m": 0.05,
+    "roof_color": "#6f6a60"
+   },
+   "windows": [
+    {
+     "face": "e1",
+     "sill_m": 0.3,
+     "height_m": 3.4,
+     "width_m": 1.9,
+     "frame": {
+      "color": "#d3cebe",
+      "width_m": 0.15
+     },
+     "glass": "#3b4a53",
+     "bars": {
+      "color": "#d9d6c8",
+      "rows": 5,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      3.1,
+      6.2,
+      9.3,
+      12.4,
+      15.5
+     ]
+    },
+    {
+     "face": "e1",
+     "sill_m": 5.0,
+     "height_m": 3.3,
+     "width_m": 1.9,
+     "frame": {
+      "color": "#d3cebe",
+      "width_m": 0.25
+     },
+     "glass": "#3b4a53",
+     "bars": {
+      "color": "#d9d6c8",
+      "rows": 5,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      3.1,
+      6.2,
+      9.3,
+      12.4,
+      15.5
+     ]
+    },
+    {
+     "face": "e1",
+     "sill_m": 9.3,
+     "height_m": 3.3,
+     "width_m": 1.9,
+     "frame": {
+      "color": "#d3cebe",
+      "width_m": 0.25
+     },
+     "glass": "#3b4a53",
+     "bars": {
+      "color": "#d9d6c8",
+      "rows": 5,
+      "width_m": 0.06
+     },
+     "axes_m": [
+      3.1,
+      6.2,
+      9.3,
+      12.4,
+      15.5
+     ]
+    },
+    {
+     "face": [
+      "e6",
+      "e9",
+      "e11",
+      "e12",
+      "e13",
+      "e16",
+      "e19"
+     ],
+     "sill_m": 4.0,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#d3cebe",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.6
+    },
+    {
+     "face": [
+      "e6",
+      "e9",
+      "e11",
+      "e12",
+      "e13",
+      "e16",
+      "e19"
+     ],
+     "sill_m": 8.5,
+     "height_m": 2.0,
+     "width_m": 1.2,
+     "frame": {
+      "color": "#d3cebe",
+      "width_m": 0.2
+     },
+     "glass": "#566772",
+     "bars": {
+      "color": "#f2f0ea",
+      "rows": 3,
+      "width_m": 0.04
+     },
+     "bay_m": 3.6
+    }
+   ],
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 18,
+    "max_rise_m": 4.6,
+    "color": "#4a4640",
+    "top_color": "#4a4640"
+   }
+  },
+  "evidence": "Abgeleitet nach den Fotos des Benutzers refs/stadttheater1..3: hell verputzter Bau der 1950er Jahre mit fünf Achsen hoher Sprossenfenster in zwei Reihen und steinernen Pfeilern, Vordach über den fünf Glastüren, weit vorkragendem Gesims mit Konsolen und niedrigem dunklem Zeltdach; seitlich geschlossene helle Wandflächen. Grundriss aus OpenStreetMap (959 m², 20 Ecken), die Front (18.6 m) liegt nach Westen zum Herrenacker. Traufe etwa 14 m, First etwa 19 m (swissSURFACE3D 2024). Schriftzug, Plakate und Blumenkästen sind nicht gezeichnet.",
+  "sources": [
+   {
+    "name": "swissSURFACE3D, Bundesamt für Landestopografie swisstopo",
+    "url": "https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d",
+    "license": "swisstopo OGD, Quellenangabe ©swisstopo",
+    "date": "2024-01-01",
+    "status": "Derived"
+   },
+   {
+    "name": "Foto des Benutzers refs/stadttheater1..3: Stadttheater, Herrenacker 22",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt, nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/159312643",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "vessel-schaffhausen",
+  "recipe": "river_vessel",
+  "name": "MS Schaffhausen",
+  "place": {
+   "lon": 8.6412,
+   "lat": 47.69523,
+   "name": "MS Schaffhausen",
+   "link": "https://www.urh.ch/"
+  },
+  "params": {
+   "heading_deg": 83,
+   "level_m": 391.43,
+   "hull": "#f4f2ee",
+   "stripe": "#c8352b",
+   "bottom": "#7a2a24",
+   "deck": "#b8b2a4",
+   "glass": "#27343d",
+   "roof": "#f6f4ef",
+   "length_m": 46,
+   "beam_m": 7.6,
+   "freeboard_m": 1.15,
+   "draft_m": 1.1,
+   "saloon": {
+    "from": -0.38,
+    "to": 0.24,
+    "height_m": 2.4,
+    "width_m": 5.8
+   },
+   "upper": {
+    "from": -0.38,
+    "to": 0.04,
+    "canopy_height_m": 2.15
+   },
+   "wheelhouse": {
+    "from": 0.1,
+    "to": 0.26,
+    "height_m": 2.3,
+    "width_m": 3.8
+   },
+   "mast": {
+    "height_m": 3.0,
+    "flag": "#2f6fb0"
+   }
+  },
+  "evidence": "Abgeleitet. Fahrgastschiff der Schweizerischen Schifffahrtsgesellschaft Untersee und Rhein, hier vor dem Güterhof an der Schifflände festgemacht (Bug rheinaufwärts nach Osten). Nach dem Foto refs/ship1.webp: weisser Rumpf mit rotem Zierstreifen am Schanzkleid, ein Salonaufbau mit durchgehendem Fensterband, darüber ein offenes Oberdeck mit weissem Sonnendach im Heck und das Steuerhaus vorn. Länge und Breite (etwa 46 × 7.6 m) sind geschätzt, der Schriftzug «SCHAFFHAUSEN» am Bug ist nicht gezeichnet. Der Wasserspiegel (391.43 m) folgt der geneigten Wasserfläche des Rheins in der Szene.",
+  "sources": [
+   {
+    "name": "Fotos des Benutzers: refs/ship1.webp (MS Schaffhausen), refs/ship2.jpeg und ship3.webp (MS Konstanz)",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt, nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/node/274768323",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ },
+ {
+  "target": "vessel-konstanz",
+  "recipe": "river_vessel",
+  "name": "Schiff Hotel",
+  "place": {
+   "lon": 8.64265,
+   "lat": 47.69523,
+   "name": "Schiff Hotel",
+   "link": "https://www.urh.ch/schiff-hotel"
+  },
+  "params": {
+   "heading_deg": 97,
+   "level_m": 391.38,
+   "hull": "#f4f2ee",
+   "stripe": "#c8352b",
+   "bottom": "#7a2a24",
+   "deck": "#b8b2a4",
+   "glass": "#27343d",
+   "roof": "#f6f4ef",
+   "length_m": 22,
+   "beam_m": 4.6,
+   "freeboard_m": 0.95,
+   "draft_m": 0.8,
+   "saloon": {
+    "from": -0.3,
+    "to": 0.12,
+    "height_m": 2.0,
+    "width_m": 3.4
+   },
+   "wheelhouse": {
+    "from": -0.02,
+    "to": 0.16,
+    "height_m": 2.0,
+    "width_m": 2.6
+   },
+   "mast": {
+    "height_m": 2.2,
+    "flag": "#2f6fb0"
+   }
+  },
+  "evidence": "Abgeleitet. Das kleine Fahrgastschiff «Konstanz» derselben Gesellschaft, als «Schiff Hotel» benannt (Link zu urh.ch/schiff-hotel); im Winter am Ufer festgemacht, an der Landestelle Schifflände am östlichen Ende des Rheinabschnitts der Karte (Bug rheinaufwärts). Nach den Fotos refs/ship2.jpeg und ship3.webp: weisser Rumpf mit rotem Zierstreifen, ein niedriger Salon mit Fenstern und ein weisses Steuerhaus mit rot gerandetem Dach. Länge und Breite (etwa 22 × 4.6 m) sind geschätzt, der Schriftzug «KONSTANZ» ist nicht gezeichnet. Der Wasserspiegel (391.38 m) folgt der geneigten Wasserfläche des Rheins in der Szene.",
+  "sources": [
+   {
+    "name": "Fotos des Benutzers: refs/ship1.webp (MS Schaffhausen), refs/ship2.jpeg und ship3.webp (MS Konstanz)",
+    "url": "",
+    "license": "vom Benutzer bereitgestellt, nur Vorlage",
+    "date": "2026-12-20",
+    "status": "Observed"
+   },
+   {
+    "name": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/node/274768323",
+    "license": "ODbL 1.0",
+    "date": "2026-12-16",
+    "status": "Observed"
+   }
+  ]
+ }
+]

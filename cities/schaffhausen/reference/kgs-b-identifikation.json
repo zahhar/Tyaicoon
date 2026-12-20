@@ -1,0 +1,1971 @@
+{
+ "stand": "2026-12-19",
+ "hinweis": "Quelle: KGS-Inventar B-Objekte Schaffhausen (Liste des Benutzers). Das Gebiet wird nicht erweitert.",
+ "gebiet": [
+  8.63,
+  47.6912,
+  8.643,
+  47.7002
+ ],
+ "objekte": [
+  {
+   "kgs": 14448,
+   "objekt": "Turm am Ort",
+   "anzeige": "Turm am Ort",
+   "osm": [
+    "building-osm-way-25783732"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name «Turm am Ort», Wikidata Q29880099",
+   "gruppe": "Turm",
+   "adresse": "Fronwagplatz 14",
+   "hoehe_m": 23.8,
+   "grundflaeche_m2": 63,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 1
+  },
+  {
+   "kgs": 4396,
+   "objekt": "Bahnhof Schaffhausen",
+   "anzeige": null,
+   "osm": [
+    "building-osm-way-23792130"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "Bahnhofsgebäude, bereits modelliert",
+   "gruppe": "Bahnhof",
+   "adresse": "Bahnhofstrasse 29",
+   "hoehe_m": 14.7,
+   "grundflaeche_m2": 1495,
+   "status": "erledigt",
+   "hinweis": "",
+   "rang": 2
+  },
+  {
+   "kgs": 14442,
+   "objekt": "Hauptsitz Kantonalbank",
+   "anzeige": "Hauptsitz Kantonalbank",
+   "osm": [
+    "building-osm-way-187486708"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Vorstadt 53, OSM-Name Schaffhauser Kantonalbank",
+   "gruppe": "Behörde",
+   "adresse": "Vorstadt 53",
+   "hoehe_m": 24.2,
+   "grundflaeche_m2": 1384,
+   "status": "offen",
+   "hinweis": "Erbaut von 1962 bis 1966 von Walter Förderer zusammen mit Hans Zwimpfer",
+   "rang": 3
+  },
+  {
+   "kgs": 14525,
+   "objekt": "Zollkreisdirektion",
+   "anzeige": "Zollkreisdirektion",
+   "osm": [
+    "building-osm-way-802595264"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Bahnhofstrasse 62 (heute BAZG)",
+   "gruppe": "Behörde",
+   "adresse": "Bahnhofstrasse 62",
+   "hoehe_m": 22.6,
+   "grundflaeche_m2": 512,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 4
+  },
+  {
+   "kgs": 14464,
+   "objekt": "Stadttheater",
+   "anzeige": "Stadttheater",
+   "osm": [
+    "building-osm-way-159312643"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Herrenacker 22, OSM-Name Stadttheater Schaffhausen",
+   "gruppe": "Behörde",
+   "adresse": "Herrenacker 22",
+   "hoehe_m": 20.9,
+   "grundflaeche_m2": 957,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 5
+  },
+  {
+   "kgs": 4403,
+   "objekt": "Güterhof",
+   "anzeige": "Güterhof",
+   "osm": [
+    "building-osm-relation-2178304"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Freier Platz 10",
+   "gruppe": "Behörde",
+   "adresse": "Freier Platz 10",
+   "hoehe_m": 18.6,
+   "grundflaeche_m2": 1389,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 6
+  },
+  {
+   "kgs": 4390,
+   "objekt": "Staatsarchiv Schaffhausen (Gebäude)",
+   "anzeige": null,
+   "osm": [
+    "building-osm-way-904853121"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Rathausbogen 4 (zugleich Staatsarchiv, KGS 8817)",
+   "gruppe": "Behörde",
+   "adresse": "Rathausbogen 4",
+   "hoehe_m": 18.0,
+   "grundflaeche_m2": 215,
+   "status": "offen",
+   "hinweis": "Archivgebäude",
+   "rang": 7
+  },
+  {
+   "kgs": 14477,
+   "objekt": "Kantonales Gefängnis (Untersuchungsgefängnis)",
+   "anzeige": "Kantonales Gefängnis (Untersuchungsgefängnis)",
+   "osm": [
+    "building-osm-way-524779944"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Beckenstube 3, OSM-Name Untersuchungsgefängnis",
+   "gruppe": "Behörde",
+   "adresse": "Beckenstube 3",
+   "hoehe_m": 17.6,
+   "grundflaeche_m2": 574,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 8
+  },
+  {
+   "kgs": 14470,
+   "objekt": "Musikschule",
+   "anzeige": "Musikschule",
+   "osm": [
+    "building-osm-way-192118657"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Rosengasse 26",
+   "gruppe": "Behörde",
+   "adresse": "Rosengasse 26",
+   "hoehe_m": 17.3,
+   "grundflaeche_m2": 650,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 9
+  },
+  {
+   "kgs": 4391,
+   "objekt": "Ehemalige Kornschütte (Stadtbibliothek)",
+   "anzeige": "Stadtbibliothek (ehemalige Kornschütte)",
+   "osm": [
+    "building-osm-way-159297832"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss, Münsterplatz 1",
+   "gruppe": "Behörde",
+   "adresse": "Münsterplatz 1",
+   "hoehe_m": 15.9,
+   "grundflaeche_m2": 501,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 10
+  },
+  {
+   "kgs": 10878,
+   "objekt": "Kino Orient",
+   "anzeige": "Kino Orient",
+   "osm": [
+    "building-osm-way-775377722"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Stadthausgasse 13",
+   "gruppe": "Behörde",
+   "adresse": "Stadthausgasse 13",
+   "hoehe_m": 15.4,
+   "grundflaeche_m2": 246,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 11
+  },
+  {
+   "kgs": 10159,
+   "objekt": "Rheinbad",
+   "anzeige": "Rheinbad (Rhybadi)",
+   "osm": [
+    "building-osm-way-172520314"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Rheinuferstrasse 1, OSM-Name Rhybadi",
+   "gruppe": "Behörde",
+   "adresse": "Rheinuferstrasse 1",
+   "hoehe_m": 2.5,
+   "grundflaeche_m2": 1027,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 12
+  },
+  {
+   "kgs": 9021,
+   "objekt": "Kantonsschule",
+   "anzeige": "Kantonsschule Schaffhausen (Bau B)",
+   "osm": [
+    "building-osm-way-172344958"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss; OSM «Bau B» ist der grosse Hauptbau",
+   "gruppe": "Schule",
+   "adresse": "Pestalozzistrasse 18, 20",
+   "hoehe_m": 26.4,
+   "grundflaeche_m2": 1395,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 13
+  },
+  {
+   "kgs": 10764,
+   "objekt": "Schulhaus Gelbhausgarten",
+   "anzeige": "Schulhaus Gelbhausgarten",
+   "osm": [
+    "building-osm-way-172344953"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Bachstrasse 64, OSM-Name Schulhaus Gega (Gelbhausgarten)",
+   "gruppe": "Schule",
+   "adresse": "Bachstrasse 64",
+   "hoehe_m": 18.1,
+   "grundflaeche_m2": 1622,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 14
+  },
+  {
+   "kgs": 14501,
+   "objekt": "Fröbel'scher Kindergarten",
+   "anzeige": "Fröbel'scher Kindergarten",
+   "osm": [
+    "building-osm-way-218007151"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Fröbel’scher Kindergarten",
+   "gruppe": "Schule",
+   "adresse": "Grabenstrasse 5a",
+   "hoehe_m": 11.6,
+   "grundflaeche_m2": 245,
+   "status": "offen",
+   "hinweis": "Erster privater Kindergartenbau, aus dem Jahr 1912",
+   "rang": 15
+  },
+  {
+   "kgs": 10874,
+   "objekt": "Ensemble der Kantonsschule",
+   "anzeige": "Kantonsschule Schaffhausen (Bau A)",
+   "osm": [
+    "building-osm-way-172344956"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "OSM-Adresse Pestalozzistrasse 18, OSM-Name Bau A",
+   "gruppe": "Schule",
+   "adresse": "Pestalozzistrasse 18–20",
+   "hoehe_m": 7.1,
+   "grundflaeche_m2": 791,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 16
+  },
+  {
+   "kgs": 10765,
+   "objekt": "Uhrenfabrik IWC",
+   "anzeige": "Uhrenfabrik IWC",
+   "osm": [
+    "building-osm-way-759995192",
+    "building-osm-way-193312988"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "OSM-Name IWC, Baumgartenstrasse 15; zwei Gebäude tragen den Namen",
+   "gruppe": "Industrie",
+   "adresse": "Baumgartenstrasse 15",
+   "hoehe_m": 20.0,
+   "grundflaeche_m2": 964,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 17
+  },
+  {
+   "kgs": 10877,
+   "objekt": "City-Garage",
+   "anzeige": "City-Garage",
+   "osm": [
+    "building-osm-way-200418314"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Spitalstrasse 27",
+   "gruppe": "Industrie",
+   "adresse": "Spitalstrasse 27",
+   "hoehe_m": 10.1,
+   "grundflaeche_m2": 1682,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 18
+  },
+  {
+   "kgs": 4435,
+   "objekt": "Zunfthaus zur Schneiderstube",
+   "anzeige": "Zunfthaus zur Schneiderstube",
+   "osm": [
+    "building-osm-way-775100455"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Schneidergang 7)",
+   "gruppe": "Zunfthaus",
+   "adresse": "Schneidergang 7",
+   "hoehe_m": 22.5,
+   "grundflaeche_m2": 122,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 19
+  },
+  {
+   "kgs": 14524,
+   "objekt": "Villa Seldenau",
+   "anzeige": "Villa Seldenau",
+   "osm": [
+    "building-osm-way-172527001"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Hintersteig 1",
+   "gruppe": "Villa",
+   "adresse": "Hintersteig 1",
+   "hoehe_m": 16.1,
+   "grundflaeche_m2": 213,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 20
+  },
+  {
+   "kgs": 14496,
+   "objekt": "Villa Solitude",
+   "anzeige": "Villa Solitude",
+   "osm": [
+    "building-osm-way-172233158"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Korallenstrasse 2",
+   "gruppe": "Villa",
+   "adresse": "Korallenstrasse 2",
+   "hoehe_m": 13.2,
+   "grundflaeche_m2": 250,
+   "status": "offen",
+   "hinweis": "Villa Solitude, aus dem Jahr 1905",
+   "rang": 21
+  },
+  {
+   "kgs": 14480,
+   "objekt": "Villa Freiburg",
+   "anzeige": "Villa Freiburg",
+   "osm": [
+    "building-osm-way-172344914"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Pestalozzistrasse 2, OSM-Name Villa Freiburg",
+   "gruppe": "Villa",
+   "adresse": "Pestalozzistrasse 2",
+   "hoehe_m": 13.0,
+   "grundflaeche_m2": 319,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 22
+  },
+  {
+   "kgs": 14637,
+   "objekt": "Musikpavillon im Mosergarten",
+   "anzeige": "Musikpavillon im Mosergarten",
+   "osm": [
+    "building-osm-way-192483611"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss; kleiner Bau im Mosergarten",
+   "gruppe": "Pavillon",
+   "adresse": "Bachstrasse N.N.",
+   "hoehe_m": 7.1,
+   "grundflaeche_m2": 81,
+   "status": "offen",
+   "hinweis": "Pavillon aus dem Jahr 1938",
+   "rang": 23
+  },
+  {
+   "kgs": 4408,
+   "objekt": "Haus zum Glas",
+   "anzeige": "Haus zum Glas",
+   "osm": [
+    "building-osm-way-775100451"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss; Reihenfolge der Nachbarn (37, 39, 43) passt",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordergasse 47",
+   "hoehe_m": 24.6,
+   "grundflaeche_m2": 170,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 24
+  },
+  {
+   "kgs": 14441,
+   "objekt": "Haus zum Otter",
+   "anzeige": "Haus zum Otter",
+   "osm": [
+    "building-osm-way-778655183"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Vorstadt 25",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 25",
+   "hoehe_m": 23.7,
+   "grundflaeche_m2": 188,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 25
+  },
+  {
+   "kgs": 14438,
+   "objekt": "Haus zum Sittich",
+   "anzeige": "Haus zum Sittich",
+   "osm": [
+    "building-osm-way-775100448"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordergasse 43",
+   "hoehe_m": 23.3,
+   "grundflaeche_m2": 287,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 26
+  },
+  {
+   "kgs": 4413,
+   "objekt": "Haus zur Engelburg",
+   "anzeige": "Haus zur Engelburg",
+   "osm": [
+    "building-osm-way-766174402"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss; Nachbar trägt Vordergasse 80",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordergasse 78",
+   "hoehe_m": 22.8,
+   "grundflaeche_m2": 168,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 27
+  },
+  {
+   "kgs": 14468,
+   "objekt": "Haus zur Oberen Glocke",
+   "anzeige": "Haus zur Oberen Glocke",
+   "osm": [
+    "building-osm-way-313613896"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "OSM-Name «Haus zur Glocke», Punkt im Grundriss (Herrenacker 13)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Herrenacker 13",
+   "hoehe_m": 22.8,
+   "grundflaeche_m2": 351,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 28
+  },
+  {
+   "kgs": 4400,
+   "objekt": "Doppelhaus zum Goldenen Falken",
+   "anzeige": "Doppelhaus zum Goldenen Falken",
+   "osm": [
+    "building-osm-way-806365952"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Vorstadt 40, 42); Nachbarn tragen die Nummern 38 und 44",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 40, 42",
+   "hoehe_m": 22.3,
+   "grundflaeche_m2": 654,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 29
+  },
+  {
+   "kgs": 4409,
+   "objekt": "Haus zum Grossen Käfig",
+   "anzeige": "Haus zum Grossen Käfig",
+   "osm": [
+    "building-osm-way-193285924"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Vorstadt 43, OSM-Name",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 43",
+   "hoehe_m": 22.3,
+   "grundflaeche_m2": 207,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 30
+  },
+  {
+   "kgs": 16854,
+   "objekt": "Samson Haus",
+   "anzeige": "Samson Haus",
+   "osm": [
+    "building-osm-way-775100443"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Samson Haus, Vordergasse 37",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordergasse 37",
+   "hoehe_m": 22.1,
+   "grundflaeche_m2": 154,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 31
+  },
+  {
+   "kgs": 14542,
+   "objekt": "Häuser zum Blauen Trauben / zum Kleinen Trauben / zum Weissen Trauben / zum Bären",
+   "anzeige": "Häuser zum Blauen Trauben / zum Kleinen Trauben / zum Weissen Trauben / zum Bären",
+   "osm": [
+    "building-osm-way-802595263"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Vorstadt 35–41); ein Grundriss für mehrere Häuser",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 35, 37, 39, 41",
+   "hoehe_m": 21.6,
+   "grundflaeche_m2": 388,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 32
+  },
+  {
+   "kgs": 14435,
+   "objekt": "Haus zur Güldenen Rose",
+   "anzeige": "Haus zur Güldenen Rose",
+   "osm": [
+    "building-osm-way-775100444"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Vordergasse 39",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordergasse 39",
+   "hoehe_m": 21.5,
+   "grundflaeche_m2": 171,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 33
+  },
+  {
+   "kgs": 14434,
+   "objekt": "Haus zum Paradiesvogel / zum Goldenen Sternen",
+   "anzeige": "Haus zum Paradiesvogel / zum Goldenen Sternen",
+   "osm": [
+    "building-osm-way-775100439"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Vordergasse 31, 33)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordergasse 31, 33",
+   "hoehe_m": 21.4,
+   "grundflaeche_m2": 317,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 34
+  },
+  {
+   "kgs": 4436,
+   "objekt": "Zur Gerbe",
+   "anzeige": "Zur Gerbe",
+   "osm": [
+    "building-osm-way-775377697"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss",
+   "gruppe": "Wohnhaus",
+   "adresse": "Bachstrasse 27",
+   "hoehe_m": 21.3,
+   "grundflaeche_m2": 369,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 35
+  },
+  {
+   "kgs": 4422,
+   "objekt": "Oberhaus",
+   "anzeige": "Oberhaus",
+   "osm": [
+    "building-osm-way-774669034"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Oberstadt 23",
+   "gruppe": "Wohnhaus",
+   "adresse": "Oberstadt 23",
+   "hoehe_m": 21.1,
+   "grundflaeche_m2": 141,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 36
+  },
+  {
+   "kgs": 14440,
+   "objekt": "Haus zum Goldenen Widder",
+   "anzeige": "Haus zum Goldenen Widder",
+   "osm": [
+    "building-osm-way-193278841"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Oberstadt 14); Nachbar ist das Haus zum Steinbock",
+   "gruppe": "Wohnhaus",
+   "adresse": "Oberstadt 14",
+   "hoehe_m": 20.9,
+   "grundflaeche_m2": 675,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 37
+  },
+  {
+   "kgs": 14446,
+   "objekt": "Haus zum Rothen Löwen",
+   "anzeige": "Haus zum Rothen Löwen",
+   "osm": [
+    "building-osm-way-775615956"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Vorstadt 16",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 16",
+   "hoehe_m": 20.9,
+   "grundflaeche_m2": 190,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 38
+  },
+  {
+   "kgs": 14427,
+   "objekt": "Haus zum Unteren Fels",
+   "anzeige": "Haus zum Unteren Fels",
+   "osm": [
+    "building-osm-way-895723172"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss; Nachbarn tragen die Nummern 8 und 10",
+   "gruppe": "Wohnhaus",
+   "adresse": "Unterstadt 6",
+   "hoehe_m": 20.8,
+   "grundflaeche_m2": 265,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 39
+  },
+  {
+   "kgs": 14450,
+   "objekt": "Haus zum Einhorn",
+   "anzeige": "Haus zum Einhorn",
+   "osm": [
+    "building-osm-way-757943232"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Fronwagplatz 8)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Fronwagplatz 8",
+   "hoehe_m": 20.7,
+   "grundflaeche_m2": 82,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 40
+  },
+  {
+   "kgs": 14457,
+   "objekt": "Haus zur Rosenburg",
+   "anzeige": "Haus zur Rosenburg",
+   "osm": [
+    "building-osm-way-894711210"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Walther-Bringolf-Platz 11",
+   "gruppe": "Wohnhaus",
+   "adresse": "Walther-Bringolf-Platz 11",
+   "hoehe_m": 20.7,
+   "grundflaeche_m2": 252,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 41
+  },
+  {
+   "kgs": 4415,
+   "objekt": "Haus zur Taube",
+   "anzeige": "Haus zur Taube",
+   "osm": [
+    "building-osm-way-757891179"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Fronwagplatz 5",
+   "gruppe": "Wohnhaus",
+   "adresse": "Fronwagplatz 5",
+   "hoehe_m": 20.2,
+   "grundflaeche_m2": 109,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 42
+  },
+  {
+   "kgs": 4426,
+   "objekt": "Restaurant Schweizerhalle (ehemaliger Salzhof)",
+   "anzeige": "Restaurant Schweizerhalle (ehemaliger Salzhof)",
+   "osm": [
+    "building-osm-way-172350518"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss; OSM nennt das Haus «Schweizerhof»",
+   "gruppe": "Wohnhaus",
+   "adresse": "Freier Platz 2, 4",
+   "hoehe_m": 20.1,
+   "grundflaeche_m2": 681,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 43
+  },
+  {
+   "kgs": 14465,
+   "objekt": "Haus zur Oberen Tanne",
+   "anzeige": "Haus zur Oberen Tanne",
+   "osm": [
+    "building-osm-way-776309127"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Tanne 7",
+   "gruppe": "Wohnhaus",
+   "adresse": "Tanne 7",
+   "hoehe_m": 19.8,
+   "grundflaeche_m2": 301,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 44
+  },
+  {
+   "kgs": 14451,
+   "objekt": "Haus zum Hinteren Glücksrad",
+   "anzeige": "Haus zum Hinteren Glücksrad",
+   "osm": [
+    "building-osm-way-775613148"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Stadthausgasse 23); das Nachbarhaus ist der Hintere Schild",
+   "gruppe": "Wohnhaus",
+   "adresse": "Stadthausgasse 23",
+   "hoehe_m": 19.7,
+   "grundflaeche_m2": 131,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 45
+  },
+  {
+   "kgs": 14459,
+   "objekt": "Haus zum Grossen Erker",
+   "anzeige": "Haus zum Grossen Erker",
+   "osm": [
+    "building-osm-way-894711222"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Webergasse 31",
+   "gruppe": "Wohnhaus",
+   "adresse": "Webergasse 31",
+   "hoehe_m": 19.6,
+   "grundflaeche_m2": 132,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 46
+  },
+  {
+   "kgs": 14472,
+   "objekt": "Haus zur Beckenburg / zum Vulkan",
+   "anzeige": "Haus zur Beckenburg / zum Vulkan",
+   "osm": [
+    "building-osm-way-760171888",
+    "building-osm-way-760171887"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name «Zur Beckenburg» (Neustadt 1) und «Zum Vulkan» (Neustadt 3)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Neustadt 1, 3",
+   "hoehe_m": 19.5,
+   "grundflaeche_m2": 167,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 47
+  },
+  {
+   "kgs": 4401,
+   "objekt": "Gelbes Haus",
+   "anzeige": "Gelbes Haus",
+   "osm": [
+    "building-osm-way-775613144"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss",
+   "gruppe": "Wohnhaus",
+   "adresse": "Stadthausgasse 21",
+   "hoehe_m": 19.2,
+   "grundflaeche_m2": 250,
+   "status": "offen",
+   "hinweis": "Das Haus wird erstmals im 16. Jhd. erwähnt, ist aber wesentlich älter",
+   "rang": 48
+  },
+  {
+   "kgs": 14447,
+   "objekt": "Haus zum Äusseren Engel",
+   "anzeige": "Haus zum Äusseren Engel",
+   "osm": [
+    "building-osm-way-775615976"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Vorstadt 2",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 2",
+   "hoehe_m": 19.0,
+   "grundflaeche_m2": 101,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 49
+  },
+  {
+   "kgs": 14467,
+   "objekt": "Haus zum Schäfer",
+   "anzeige": "Haus zum Schäfer",
+   "osm": [
+    "building-osm-way-776309155"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Herrenacker 20",
+   "gruppe": "Wohnhaus",
+   "adresse": "Herrenacker 20",
+   "hoehe_m": 18.9,
+   "grundflaeche_m2": 120,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 50
+  },
+  {
+   "kgs": 4406,
+   "objekt": "Haus zur Fels",
+   "anzeige": "Haus zur Fels",
+   "osm": [
+    "building-osm-way-775384297"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Walther-Bringolf-Platz 13",
+   "gruppe": "Wohnhaus",
+   "adresse": "Walther-Bringolf-Platz 13",
+   "hoehe_m": 18.8,
+   "grundflaeche_m2": 314,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 51
+  },
+  {
+   "kgs": 14474,
+   "objekt": "Haus zur Gerechtigkeit",
+   "anzeige": "Haus zur Gerechtigkeit",
+   "osm": [
+    "building-osm-way-776071986"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Neustadt 8",
+   "gruppe": "Wohnhaus",
+   "adresse": "Neustadt 8",
+   "hoehe_m": 18.8,
+   "grundflaeche_m2": 161,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 52
+  },
+  {
+   "kgs": 14428,
+   "objekt": "Haus zum Jakobsbrunnen",
+   "anzeige": "Haus zum Jakobsbrunnen",
+   "osm": [
+    "building-osm-way-895723176"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Unterstadt 14",
+   "gruppe": "Wohnhaus",
+   "adresse": "Unterstadt 14",
+   "hoehe_m": 18.7,
+   "grundflaeche_m2": 111,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 53
+  },
+  {
+   "kgs": 14429,
+   "objekt": "Haus zum Lindenbaum (Anteil Weisser Schlüssel)",
+   "anzeige": "Haus zum Lindenbaum (Anteil Weisser Schlüssel)",
+   "osm": [
+    "building-osm-way-895723181"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Unterstadt 26",
+   "gruppe": "Wohnhaus",
+   "adresse": "Unterstadt 26",
+   "hoehe_m": 18.7,
+   "grundflaeche_m2": 123,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 54
+  },
+  {
+   "kgs": 4405,
+   "objekt": "Haus Zun Drey Königen / Haus zur Weissen Straussfeder",
+   "anzeige": "Haus Zun Drey Königen / Haus zur Weissen Straussfeder",
+   "osm": [
+    "building-osm-way-193305285"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name «Zu den Drei Königen»",
+   "gruppe": "Wohnhaus",
+   "adresse": "Walther-Bringolf-Platz 7, 8",
+   "hoehe_m": 18.4,
+   "grundflaeche_m2": 388,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 55
+  },
+  {
+   "kgs": 14462,
+   "objekt": "Haus zum Apfelbaum",
+   "anzeige": "Haus zum Apfelbaum",
+   "osm": [
+    "building-osm-way-768685250"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Beckenstube 2)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Beckenstube 2",
+   "hoehe_m": 18.3,
+   "grundflaeche_m2": 78,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 56
+  },
+  {
+   "kgs": 14439,
+   "objekt": "Haus zur Palme / zur Laterne",
+   "anzeige": "Haus zur Palme / zur Laterne",
+   "osm": [
+    "building-osm-way-776309136"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Oberstadt 11",
+   "gruppe": "Wohnhaus",
+   "adresse": "Oberstadt 9, 11",
+   "hoehe_m": 18.2,
+   "grundflaeche_m2": 125,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 57
+  },
+  {
+   "kgs": 14471,
+   "objekt": "Haus zum Dorrer",
+   "anzeige": "Haus zum Dorrer",
+   "osm": [
+    "building-osm-way-776309151"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Neustadt 66",
+   "gruppe": "Wohnhaus",
+   "adresse": "Neustadt 66",
+   "hoehe_m": 18.2,
+   "grundflaeche_m2": 213,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 58
+  },
+  {
+   "kgs": 14453,
+   "objekt": "Haus zur Treu",
+   "anzeige": "Haus zur Treu",
+   "osm": [
+    "building-osm-way-775377718"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss",
+   "gruppe": "Wohnhaus",
+   "adresse": "Kirchhofplatz 9",
+   "hoehe_m": 18.0,
+   "grundflaeche_m2": 153,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 59
+  },
+  {
+   "kgs": 14452,
+   "objekt": "Haus zum Oberen Höfli",
+   "anzeige": "Haus zum Oberen Höfli",
+   "osm": [
+    "building-osm-way-775384305"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss",
+   "gruppe": "Wohnhaus",
+   "adresse": "Stadthausgasse 2",
+   "hoehe_m": 17.7,
+   "grundflaeche_m2": 155,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 60
+  },
+  {
+   "kgs": 4411,
+   "objekt": "Haus zum Schönmaien",
+   "anzeige": "Haus zum Schönmaien",
+   "osm": [
+    "building-osm-way-775100463"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss",
+   "gruppe": "Wohnhaus",
+   "adresse": "Schönmaiengässchen 16",
+   "hoehe_m": 17.6,
+   "grundflaeche_m2": 166,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 61
+  },
+  {
+   "kgs": 14445,
+   "objekt": "Haus zum Hagelstein",
+   "anzeige": "Haus zum Hagelstein",
+   "osm": [
+    "building-osm-way-806365956"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name «Zum Hagelstein»",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 34 / Webergasse 58",
+   "hoehe_m": 17.6,
+   "grundflaeche_m2": 128,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 62
+  },
+  {
+   "kgs": 4414,
+   "objekt": "Haus zur Hoffnungsburg",
+   "anzeige": "Haus zur Hoffnungsburg",
+   "osm": [
+    "building-osm-way-526021593"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name «Zur Hoffnungsburg» (Eckhaus Neustadt/Herrenacker)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Neustadt 40",
+   "hoehe_m": 17.2,
+   "grundflaeche_m2": 328,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 63
+  },
+  {
+   "kgs": 14444,
+   "objekt": "Haus zum Kronsberg / zum Bogen",
+   "anzeige": "Haus zum Kronsberg / zum Bogen",
+   "osm": [
+    "building-osm-way-806365990"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Vorstadt 46)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 46",
+   "hoehe_m": 17.2,
+   "grundflaeche_m2": 768,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 64
+  },
+  {
+   "kgs": 14463,
+   "objekt": "Haus zum Weissen Trauben / zur Heiterkeit",
+   "anzeige": "Haus zum Weissen Trauben / zur Heiterkeit",
+   "osm": [
+    "building-osm-way-768685251"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Beckenstube 4, 6); sehr kleiner Grundriss",
+   "gruppe": "Wohnhaus",
+   "adresse": "Beckenstube 4, 6",
+   "hoehe_m": 17.2,
+   "grundflaeche_m2": 50,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 65
+  },
+  {
+   "kgs": 14469,
+   "objekt": "Wirtschaft zum Frieden",
+   "anzeige": "Wirtschaft zum Frieden",
+   "osm": [
+    "building-osm-way-526021591"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Herrenacker 11, OSM-Name Zum Frieden",
+   "gruppe": "Wohnhaus",
+   "adresse": "Herrenacker 11",
+   "hoehe_m": 17.1,
+   "grundflaeche_m2": 134,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 66
+  },
+  {
+   "kgs": 14430,
+   "objekt": "Haus Weisser Schlüssel",
+   "anzeige": "Haus Weisser Schlüssel",
+   "osm": [
+    "building-osm-way-895723182"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Unterstadt 28",
+   "gruppe": "Wohnhaus",
+   "adresse": "Unterstadt 28",
+   "hoehe_m": 17.0,
+   "grundflaeche_m2": 133,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 67
+  },
+  {
+   "kgs": 14473,
+   "objekt": "Haus zum Grünen Eck",
+   "anzeige": "Haus zum Grünen Eck",
+   "osm": [
+    "building-osm-way-760171880"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Neustadt 2)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Neustadt 2",
+   "hoehe_m": 16.7,
+   "grundflaeche_m2": 79,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 68
+  },
+  {
+   "kgs": 14449,
+   "objekt": "Haus zum Hinteren Schild",
+   "anzeige": "Haus zum Hinteren Schild",
+   "osm": [
+    "building-osm-way-775613150"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name «Zum Hinteren Schild»",
+   "gruppe": "Wohnhaus",
+   "adresse": "Stadthausgasse 27",
+   "hoehe_m": 16.5,
+   "grundflaeche_m2": 86,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 69
+  },
+  {
+   "kgs": 14443,
+   "objekt": "Haus zur Farb, Hinterhaus",
+   "anzeige": "Haus zur Farb, Hinterhaus",
+   "osm": [
+    "building-osm-way-805366229"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Vorstadt 67",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vorstadt 67",
+   "hoehe_m": 16.4,
+   "grundflaeche_m2": 127,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 70
+  },
+  {
+   "kgs": 4410,
+   "objekt": "Haus zum Safran",
+   "anzeige": "Haus zum Safran",
+   "osm": [
+    "building-osm-way-775384300"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Safrangasse 6",
+   "gruppe": "Wohnhaus",
+   "adresse": "Safrangasse 6",
+   "hoehe_m": 15.9,
+   "grundflaeche_m2": 380,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 71
+  },
+  {
+   "kgs": 4416,
+   "objekt": "Haus zur Weissen Rose",
+   "anzeige": "Haus zur Weissen Rose",
+   "osm": [
+    "building-osm-way-768686318"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Rosengasse 16",
+   "gruppe": "Wohnhaus",
+   "adresse": "Rosengasse 16",
+   "hoehe_m": 15.8,
+   "grundflaeche_m2": 372,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 72
+  },
+  {
+   "kgs": 14455,
+   "objekt": "Haus zur Oberen Zufriedenheit",
+   "anzeige": "Haus zur Oberen Zufriedenheit",
+   "osm": [
+    "building-osm-way-894394893"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Rosengässchen 4",
+   "gruppe": "Wohnhaus",
+   "adresse": "Rosengässchen (2), 4",
+   "hoehe_m": 15.7,
+   "grundflaeche_m2": 145,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 73
+  },
+  {
+   "kgs": 14456,
+   "objekt": "Haus zum Elephant",
+   "anzeige": "Haus zum Elephant",
+   "osm": [
+    "building-osm-way-775384293"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Repfergasse 21)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Repfergasse 21",
+   "hoehe_m": 15.3,
+   "grundflaeche_m2": 113,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 74
+  },
+  {
+   "kgs": 14460,
+   "objekt": "Haus zum Hinteren Zitronenbaum",
+   "anzeige": "Haus zum Hinteren Zitronenbaum",
+   "osm": [
+    "building-osm-way-775100413"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name «Zum Hinteren Zitronenbaum»",
+   "gruppe": "Wohnhaus",
+   "adresse": "Münsterplatz 16",
+   "hoehe_m": 15.2,
+   "grundflaeche_m2": 110,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 75
+  },
+  {
+   "kgs": 14458,
+   "objekt": "Haus zum Eichenen Fass",
+   "anzeige": "Haus zum Eichenen Fass",
+   "osm": [
+    "building-osm-way-894394897"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Webergasse 13",
+   "gruppe": "Wohnhaus",
+   "adresse": "Webergasse 13",
+   "hoehe_m": 15.0,
+   "grundflaeche_m2": 126,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 76
+  },
+  {
+   "kgs": 14466,
+   "objekt": "Restaurant Tanne",
+   "anzeige": "Restaurant Tanne",
+   "osm": [
+    "building-osm-way-776309143"
+   ],
+   "sicherheit": "mittel",
+   "grundlage": "Punkt im Grundriss (Tanne 3)",
+   "gruppe": "Wohnhaus",
+   "adresse": "Tanne 3",
+   "hoehe_m": 15.0,
+   "grundflaeche_m2": 181,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 77
+  },
+  {
+   "kgs": 14476,
+   "objekt": "Haus zur Oberen Giesserei",
+   "anzeige": "Haus zur Oberen Giesserei",
+   "osm": [
+    "building-osm-way-776071970"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Neustadt 14",
+   "gruppe": "Wohnhaus",
+   "adresse": "Neustadt 14",
+   "hoehe_m": 15.0,
+   "grundflaeche_m2": 106,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 78
+  },
+  {
+   "kgs": 14461,
+   "objekt": "Haus zur Hinteren Glocke",
+   "anzeige": "Haus zur Hinteren Glocke",
+   "osm": [
+    "building-osm-way-775100406"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name «Zur Hinteren Glocke»",
+   "gruppe": "Wohnhaus",
+   "adresse": "Münsterplatz 32",
+   "hoehe_m": 13.7,
+   "grundflaeche_m2": 235,
+   "status": "offen",
+   "hinweis": "1873 mit repräsentativer Neurenaissancefassade ausgestattet.",
+   "rang": 79
+  },
+  {
+   "kgs": 14478,
+   "objekt": "Ochsenschür",
+   "anzeige": "Ochsenschür",
+   "osm": [
+    "building-osm-way-775384310"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Name Ochseschüür",
+   "gruppe": "Wohnhaus",
+   "adresse": "Pfrundhausgasse 3",
+   "hoehe_m": 13.7,
+   "grundflaeche_m2": 267,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 80
+  },
+  {
+   "kgs": 14479,
+   "objekt": "Haus zum Steigeck",
+   "anzeige": "Haus zum Steigeck",
+   "osm": [
+    "building-osm-way-218003762"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Vordersteig 1",
+   "gruppe": "Wohnhaus",
+   "adresse": "Vordersteig 1",
+   "hoehe_m": 12.8,
+   "grundflaeche_m2": 160,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 81
+  },
+  {
+   "kgs": 14489,
+   "objekt": "Ehemaliges Pfarrhaus",
+   "anzeige": "Ehemaliges Pfarrhaus",
+   "osm": [
+    "building-osm-way-172344933"
+   ],
+   "sicherheit": "hoch",
+   "grundlage": "OSM-Adresse Pfarrweg 1",
+   "gruppe": "Wohnhaus",
+   "adresse": "Pfarrweg 1",
+   "hoehe_m": 11.9,
+   "grundflaeche_m2": 217,
+   "status": "offen",
+   "hinweis": "",
+   "rang": 82
+  },
+  {
+   "kgs": 4421,
+   "objekt": "Mohrenbrunnen",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Mohrenbrunnen auf dem Fronwagplatz; in OSM als Brunnenpunkt, im Spiel keine Brunnenschicht",
+   "gruppe": "Brunnen (Kleindenkmal)",
+   "adresse": "Fronwagplatz",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 83
+  },
+  {
+   "kgs": 4424,
+   "objekt": "Platzbrunnen",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Platzbrunnen; in OSM als Brunnenpunkt, im Spiel keine Brunnenschicht",
+   "gruppe": "Brunnen (Kleindenkmal)",
+   "adresse": "Walther-Bringolf-Platz",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 84
+  },
+  {
+   "kgs": 4429,
+   "objekt": "Tellenbrunnen",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Tellenbrunnen; Trinkwasserpunkt in OSM, im Spiel keine Brunnenschicht",
+   "gruppe": "Brunnen (Kleindenkmal)",
+   "adresse": "Vordergasse",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 85
+  },
+  {
+   "kgs": 4431,
+   "objekt": "Landsknechtbrunnen (Vierröhriger Brunnen)",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Landsknechtbrunnen; in OSM als Brunnenpunkt, im Spiel keine Brunnenschicht",
+   "gruppe": "Brunnen (Kleindenkmal)",
+   "adresse": "Fronwagplatz",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 86
+  },
+  {
+   "kgs": 5259,
+   "objekt": "Haus zum Weinberg",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Der Punkt liegt in einem Block von 2088 m² (Unterstadt 38–44); welches Haus gemeint ist, ist offen",
+   "gruppe": "Block",
+   "adresse": "Unterstadt 42",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 87
+  },
+  {
+   "kgs": 14431,
+   "objekt": "Haus zur Goldschmiede",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Der Punkt liegt in einem Block von 2790 m² (Unterstadt/Bachstrasse); welches Haus gemeint ist, ist offen",
+   "gruppe": "Block",
+   "adresse": "Bachstrasse 2 / Untergries 1",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 88
+  },
+  {
+   "kgs": 14432,
+   "objekt": "Haus zum Kleinen Weinberg / zum Mandelbaum",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Der Punkt liegt im Block von 2088 m² (Unterstadt 38, 40); welches Haus gemeint ist, ist offen",
+   "gruppe": "Block",
+   "adresse": "Unterstadt 38, 40",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 89
+  },
+  {
+   "kgs": 14433,
+   "objekt": "Haus zur Jungfrau",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Der Punkt liegt im Block von 2790 m² (Unterstadt 29); welches Haus gemeint ist, ist offen",
+   "gruppe": "Block",
+   "adresse": "Unterstadt 29",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 90
+  },
+  {
+   "kgs": 14488,
+   "objekt": "Haus zur Weinburg",
+   "anzeige": null,
+   "osm": [],
+   "sicherheit": "keine",
+   "grundlage": "Der Punkt liegt in einem Gebäude von 1109 m² an der Bachstrasse; Zuordnung unsicher",
+   "gruppe": "Block",
+   "adresse": "Bachstrasse 56",
+   "hoehe_m": null,
+   "grundflaeche_m2": null,
+   "status": "übersprungen",
+   "hinweis": "",
+   "rang": 91
+  }
+ ],
+ "ausserhalb": [
+  {
+   "kgs": 4371,
+   "objekt": "Asyl Steig",
+   "adresse": "Stokarbergstrasse 21",
+   "typ": "G"
+  },
+  {
+   "kgs": 4397,
+   "objekt": "Ensemble Innerwidlen",
+   "adresse": "Buchthalen, Büsingerstrasse 28, 30",
+   "typ": "G"
+  },
+  {
+   "kgs": 4398,
+   "objekt": "Wohnhaus",
+   "adresse": "Buchthalen, Hintergasse 3",
+   "typ": "G"
+  },
+  {
+   "kgs": 4402,
+   "objekt": "Generalengut",
+   "adresse": "Stokarbergstrasse 14",
+   "typ": "G"
+  },
+  {
+   "kgs": 4418,
+   "objekt": "Landhaus Belair (Jugendherberge Schaffhausen mit Park)",
+   "adresse": "Randenstrasse 65",
+   "typ": "G"
+  },
+  {
+   "kgs": 4419,
+   "objekt": "Landhaus Fäsenstaub",
+   "adresse": "Parkstrasse 2",
+   "typ": "G"
+  },
+  {
+   "kgs": 4420,
+   "objekt": "Landhaus Vorderer Stokarberg",
+   "adresse": "Kometsträsschen 65",
+   "typ": "G"
+  },
+  {
+   "kgs": 4427,
+   "objekt": "Schützenhaus",
+   "adresse": "Rietstrasse 1",
+   "typ": "G"
+  },
+  {
+   "kgs": 4432,
+   "objekt": "Villa Rammersbühl",
+   "adresse": "Bühlstrasse 15",
+   "typ": "G"
+  },
+  {
+   "kgs": 5239,
+   "objekt": "Kirche Herblingen",
+   "adresse": "Chileweg",
+   "typ": "G"
+  },
+  {
+   "kgs": 6844,
+   "objekt": "Rosenhalde (Freudental), paläolithisches Jägerlager",
+   "adresse": "",
+   "typ": "F"
+  },
+  {
+   "kgs": 6966,
+   "objekt": "Hoochebni, paläolithischer Silexverarbeitungsplatz",
+   "adresse": "",
+   "typ": "F"
+  },
+  {
+   "kgs": 10264,
+   "objekt": "Fäsenstaubpromenade (Lindenallee)",
+   "adresse": "Promenadenstrasse",
+   "typ": "G"
+  },
+  {
+   "kgs": 10296,
+   "objekt": "Kirche Buchthalen",
+   "adresse": "Windeggstrasse",
+   "typ": "G"
+  },
+  {
+   "kgs": 10766,
+   "objekt": "Psychiatrische Klinik Breitenau",
+   "adresse": "Nordstrasse 111",
+   "typ": "G"
+  },
+  {
+   "kgs": 10768,
+   "objekt": "Villa Luftgut (Neugut)",
+   "adresse": "Freistrasse 2",
+   "typ": "G"
+  },
+  {
+   "kgs": 10769,
+   "objekt": "Wohngebäude Schwarzadlergüetli, Arbeitersiedlung",
+   "adresse": "Lochstrasse 19, 21 / Schwarzadlerstrasse 8",
+   "typ": "G"
+  },
+  {
+   "kgs": 10770,
+   "objekt": "Verwaltungsgebäude der +GF+ (ehemalig)",
+   "adresse": "Mühlentalstrasse 105",
+   "typ": "G"
+  },
+  {
+   "kgs": 10871,
+   "objekt": "Stahlwerk III der +GF+",
+   "adresse": "Mühlentalstrasse 184",
+   "typ": "G"
+  },
+  {
+   "kgs": 10873,
+   "objekt": "Spittelhof",
+   "adresse": "Nordstrasse 16",
+   "typ": "G"
+  },
+  {
+   "kgs": 10875,
+   "objekt": "Doppel-Turnhalle des Emmersbergerschulhauses",
+   "adresse": "Pestalozzistrasse 27",
+   "typ": "G"
+  },
+  {
+   "kgs": 10876,
+   "objekt": "Villa Rheinbühl",
+   "adresse": "Rheinhaldenstrasse 60",
+   "typ": "G"
+  },
+  {
+   "kgs": 10879,
+   "objekt": "Katholisches kirchliches Zentrum St. Konrad",
+   "adresse": "Stauffacherstrasse 1",
+   "typ": "G"
+  },
+  {
+   "kgs": 10880,
+   "objekt": "Villa",
+   "adresse": "Friedbergstrasse 68",
+   "typ": "G"
+  },
+  {
+   "kgs": 10881,
+   "objekt": "Weissturmgut",
+   "adresse": "Stokarbergstrasse 62",
+   "typ": "G"
+  },
+  {
+   "kgs": 10882,
+   "objekt": "Trotte",
+   "adresse": "Stokarbergstrasse 65.1",
+   "typ": "G"
+  },
+  {
+   "kgs": 10884,
+   "objekt": "Villa Tabor",
+   "adresse": "Weinsteig 54",
+   "typ": "G"
+  },
+  {
+   "kgs": 10899,
+   "objekt": "Villa Erkergut mit Garten",
+   "adresse": "Steigstrasse 94",
+   "typ": "G"
+  },
+  {
+   "kgs": 14481,
+   "objekt": "Riegelhaus",
+   "adresse": "Hintersteig 27",
+   "typ": "G"
+  },
+  {
+   "kgs": 14482,
+   "objekt": "Landhaus zum Hohlenbaum",
+   "adresse": "Randenstrasse 176",
+   "typ": "G"
+  },
+  {
+   "kgs": 14483,
+   "objekt": "Landhaus Riet",
+   "adresse": "Im Riet 17",
+   "typ": "G"
+  },
+  {
+   "kgs": 14484,
+   "objekt": "Haus zum Storchen",
+   "adresse": "Stokarbergstrasse 125",
+   "typ": "G"
+  },
+  {
+   "kgs": 14485,
+   "objekt": "Villa Bütler",
+   "adresse": "Rheinhaldenstrasse 105",
+   "typ": "G"
+  },
+  {
+   "kgs": 14486,
+   "objekt": "Villa Friedau",
+   "adresse": "Mühlenstrasse 87",
+   "typ": "G"
+  },
+  {
+   "kgs": 14490,
+   "objekt": "Schauwecker'sches Gut",
+   "adresse": "Rheinhaldenstrasse 8",
+   "typ": "G"
+  },
+  {
+   "kgs": 14491,
+   "objekt": "Granatenbaumgut",
+   "adresse": "Grubenstrasse 91",
+   "typ": "G"
+  },
+  {
+   "kgs": 14492,
+   "objekt": "Villa Stokarberg (Anna-Stokar-Heim)",
+   "adresse": "Kometsträsschen 41",
+   "typ": "G"
+  },
+  {
+   "kgs": 14493,
+   "objekt": "Wohn- und Atelierhaus Walter Henne",
+   "adresse": "Friedbergstrasse 60",
+   "typ": "G"
+  },
+  {
+   "kgs": 14494,
+   "objekt": "Villa Oelberg",
+   "adresse": "Oelbergstrasse 3",
+   "typ": "G"
+  },
+  {
+   "kgs": 14495,
+   "objekt": "Kutscherhaus",
+   "adresse": "Oelbergstrasse 11",
+   "typ": "G"
+  },
+  {
+   "kgs": 14497,
+   "objekt": "Einfamilienhaus",
+   "adresse": "Lägernstrasse 3",
+   "typ": "G"
+  },
+  {
+   "kgs": 14498,
+   "objekt": "Villa Hornburg",
+   "adresse": "Weinsteig 60",
+   "typ": "G"
+  },
+  {
+   "kgs": 14499,
+   "objekt": "Pauluskapelle",
+   "adresse": "Tannerberg 1",
+   "typ": "G"
+  },
+  {
+   "kgs": 14500,
+   "objekt": "Landhaus-Villa Lueginsland",
+   "adresse": "Weinsteig 52",
+   "typ": "G"
+  },
+  {
+   "kgs": 14502,
+   "objekt": "Logierhaus Birch",
+   "adresse": "Mühlentalstrasse 280",
+   "typ": "G"
+  },
+  {
+   "kgs": 14503,
+   "objekt": "Villa",
+   "adresse": "Fulachstrasse 217",
+   "typ": "G"
+  },
+  {
+   "kgs": 14504,
+   "objekt": "Landhaus-Villa Hassler",
+   "adresse": "Weinsteig 58",
+   "typ": "G"
+  },
+  {
+   "kgs": 14505,
+   "objekt": "Einfamilienhaus Rebhalde",
+   "adresse": "Stokarbergstrasse 93",
+   "typ": "G"
+  },
+  {
+   "kgs": 14506,
+   "objekt": "Eisenbahnersiedlung Niklausen",
+   "adresse": "Akazienstrasse 1–37, Birkenstrasse 4–12, Stimmerstrasse 43–59, Alleeweg 3–11",
+   "typ": "G"
+  },
+  {
+   "kgs": 14508,
+   "objekt": "Arbeitersiedlung Bockriet",
+   "adresse": "Bocksrietstrasse 10–44, Bocksrietweg 2–44, Bockrietstieg 10–36",
+   "typ": "G"
+  },
+  {
+   "kgs": 14509,
+   "objekt": "Reformierte Kirche Steig",
+   "adresse": "Nordstrasse 33",
+   "typ": "G"
+  },
+  {
+   "kgs": 14510,
+   "objekt": "Moosentengut",
+   "adresse": "Bühlstrasse 5",
+   "typ": "G"
+  },
+  {
+   "kgs": 14511,
+   "objekt": "Werksiedlung Stahlwerkstrasse",
+   "adresse": "Stahlwerkstrasse 9, 11, 13, 15, 17, 19 / Schwarzadlerstrasse 21",
+   "typ": "G"
+  },
+  {
+   "kgs": 14512,
+   "objekt": "Wohnhaus",
+   "adresse": "Buchthalen, Dorfstrasse 4",
+   "typ": "G"
+  },
+  {
+   "kgs": 14513,
+   "objekt": "Wirtschaft Frohsinn",
+   "adresse": "Buchthalen, Hintergasse 1",
+   "typ": "G"
+  },
+  {
+   "kgs": 14514,
+   "objekt": "Bauernhaus",
+   "adresse": "Buchthalen, Hintergasse 9",
+   "typ": "G"
+  },
+  {
+   "kgs": 14515,
+   "objekt": "Ehemaliges Bauernhaus",
+   "adresse": "Buchthalen, Hintergasse 13",
+   "typ": "G"
+  },
+  {
+   "kgs": 14516,
+   "objekt": "Bauernhaus",
+   "adresse": "Buchthalen, Kirchgasse 1",
+   "typ": "G"
+  },
+  {
+   "kgs": 14517,
+   "objekt": "Bauernhaus",
+   "adresse": "Buchthalen, Kirchgasse 3, 5",
+   "typ": "G"
+  },
+  {
+   "kgs": 14518,
+   "objekt": "Innerwidlen",
+   "adresse": "Buchthalen, Büsingerstrasse 32",
+   "typ": "G"
+  },
+  {
+   "kgs": 14519,
+   "objekt": "Windegghof",
+   "adresse": "Windegghof 69, 70",
+   "typ": "G"
+  },
+  {
+   "kgs": 14520,
+   "objekt": "Villa",
+   "adresse": "Buchthalerstrasse 35",
+   "typ": "G"
+  },
+  {
+   "kgs": 14521,
+   "objekt": "Altes Schulhaus Herblingen",
+   "adresse": "Herblingen, Trüllenbuck 61",
+   "typ": "G"
+  },
+  {
+   "kgs": 14522,
+   "objekt": "Bauernhaus",
+   "adresse": "Gennersbrunn 3",
+   "typ": "G"
+  },
+  {
+   "kgs": 14523,
+   "objekt": "Schulhaus Gräfler",
+   "adresse": "Herblingen, Hohbergstrasse 1",
+   "typ": "G"
+  },
+  {
+   "kgs": 14526,
+   "objekt": "Bahnbrücke Schaffhausen–Feuerthalen",
+   "adresse": "",
+   "typ": "G"
+  },
+  {
+   "kgs": 14527,
+   "objekt": "Infanteriewerk Herblingen II (Infanteriebunker Herblingen Ost A 5481)",
+   "adresse": "Herblingen, Im Trenschen",
+   "typ": "G"
+  },
+  {
+   "kgs": 14528,
+   "objekt": "Infanteriewerk Herblingen III (Infanteriebunker Herblingen West A 5480)",
+   "adresse": "Herblingen, Schlossstrasse",
+   "typ": "G"
+  },
+  {
+   "kgs": 14529,
+   "objekt": "Reservoir mit Wasseruhr",
+   "adresse": "Hemmental, Rütihalden 172.1",
+   "typ": "G"
+  },
+  {
+   "kgs": 14530,
+   "objekt": "Hofzeile",
+   "adresse": "Hemmental, Leuenhof 4, 8, 10, 12",
+   "typ": "G"
+  },
+  {
+   "kgs": 14531,
+   "objekt": "Reformierte Kirche Hemmental mit Friedhofsmauer",
+   "adresse": "Hemmental, Schlattergarten 8",
+   "typ": "G"
+  }
+ ]
+}

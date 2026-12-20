@@ -1,0 +1,97 @@
+{
+  "models": [
+    {
+      "id": "hatch",
+      "body": "hatchback",
+      "length": 4.1,
+      "width": 1.78,
+      "height": 1.47,
+      "paint": "#5d6870"
+    },
+    {
+      "id": "sedan",
+      "body": "sedan",
+      "length": 4.7,
+      "width": 1.83,
+      "height": 1.45,
+      "paint": "#2f3438"
+    },
+    {
+      "id": "estate",
+      "body": "estate",
+      "length": 4.75,
+      "width": 1.84,
+      "height": 1.5,
+      "paint": "#8c9296"
+    },
+    {
+      "id": "van",
+      "body": "van",
+      "length": 5.3,
+      "width": 2.0,
+      "height": 2.4,
+      "paint": "#e8eaea"
+    },
+    {
+      "id": "vbsh-articulated",
+      "body": "transit",
+      "name": "VBSH Gelenk-Batteriebus",
+      "trolley": false,
+      "length": 18.0,
+      "width": 2.55,
+      "height": 3.4,
+      "joint": true,
+      "paint": "#e9ecec",
+      "estimatedRoutes": [
+        "1",
+        "3",
+        "4"
+      ],
+      "evidence": "Geschätzt. Die VBSH betreiben Irizar-Batterie-Gelenkbusse (vbsh.ch/vbsh/elektrifizierung); de.wikipedia (Verkehrsbetriebe Schaffhausen) nennt Gelenkbusse auf den Linien 1, 3 und 4 (ohne Datum). Typische Länge 18 m; Farbgebung nicht überprüft, neutraler Platzhalter."
+    },
+    {
+      "id": "vbsh-solo",
+      "body": "transit",
+      "name": "VBSH Batteriebus",
+      "trolley": false,
+      "length": 12.0,
+      "width": 2.55,
+      "height": 3.3,
+      "joint": false,
+      "paint": "#e9ecec",
+      "evidence": "Geschätzt. Typischer 12-m-Batteriestadtbus (Irizar im Stadtnetz, Mercedes eCitaro regional, vbsh.ch). Farbgebung nicht überprüft, neutraler Platzhalter."
+    },
+    {
+      "id": "postauto",
+      "body": "transit",
+      "name": "PostAuto-Bus",
+      "trolley": false,
+      "length": 12.0,
+      "width": 2.55,
+      "height": 3.2,
+      "joint": false,
+      "paint": "#f5c400",
+      "estimatedRoutes": [
+        "630",
+        "632",
+        "634"
+      ],
+      "evidence": "Geschätzt. PostAuto AG fährt die Linien 630, 632 und 634 (GTFS 2027); gelbe PostAuto-Farbgebung und 12-m-Wagen angenommen."
+    }
+  ],
+  "palette": [
+    {
+      "family": "swiss-mix",
+      "weight": 100,
+      "tones": [
+        "#2f3438",
+        "#8c9296",
+        "#e8eaea",
+        "#1f3c5c",
+        "#6b1f24",
+        "#5d6870"
+      ]
+    }
+  ],
+  "evidence": "Personenwagen und Farben sind ein synthetisches Szenario. Die Busmasse sind Schätzungen (siehe Fahrzeug)."
+}

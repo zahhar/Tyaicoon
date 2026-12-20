@@ -42,10 +42,10 @@ def compile_engine(site, folder):
 LIVE_PATH = "/live/rail-delays.json"
 
 
-def live_handler(directory, poller, agenda=None):
-    """Static files of the packaged site, the station's delays at LIVE_PATH with a poller and today's events at
-    events.LIVE_PATH with an agenda (never cached)."""
-    from .events import LIVE_PATH as EVENTS_PATH
+def live_handler(directory, poller, forward=None):
+    """Static files of the packaged site, the station's delays at LIVE_PATH with a poller (never cached) and, with a `forward`
+    (events.Forward), the city's agenda at the profile's `events.proxy` path, as Caddy serves it in production."""
+    proxy = forward.section.get("proxy") if forward else None
 
     class Handler(SimpleHTTPRequestHandler):
         def end_headers(self):
@@ -55,11 +55,17 @@ def live_handler(directory, poller, agenda=None):
             super().end_headers()
 
         def do_GET(self):
-            path = urlsplit(self.path).path
-            live = poller if path == LIVE_PATH else agenda if path == EVENTS_PATH else None
-            if live is None:
+            parts = urlsplit(self.path)
+            body = None
+            if poller is not None and parts.path == LIVE_PATH:
+                body = poller.json()
+            elif proxy and parts.path == proxy:
+                body = forward.get(parts.query)
+                if body is None:
+                    self.send_error(502, "The agenda could not be read")
+                    return
+            else:
                 return super().do_GET()
-            body = live.json()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -83,12 +89,12 @@ def station_poller(bundle, environ=os.environ):
     return Poller(service["calls"], read_key(environ), url=environ.get("OPENTRANSPORTDATA_GTFSRT_URL", URL))
 
 
-def events_agenda(bundle):
-    """The agenda of the city's `events` key, or None when the profile has none."""
-    from .events import Agenda
+def events_forward(bundle):
+    """The stand-in for the production agenda proxy, when the city's `events` key names a `proxy` path."""
+    from .events import Forward
 
     section = json.loads((bundle / "scene.json").read_text()).get("events")
-    return Agenda(section) if section else None
+    return Forward(section) if section and section.get("proxy") else None
 
 
 def play(config, port):
@@ -104,15 +110,15 @@ def play(config, port):
         site = Path(work) / "site"
         package(ROOT / "generated" / (identifier + "-tiles") / "scene.json", site, engine=True)
         poller = station_poller(ROOT / "generated" / (identifier + "-tiles"))
-        agenda = events_agenda(ROOT / "generated" / (identifier + "-tiles"))
-        handler = live_handler(site, poller, agenda)
+        forward = events_forward(ROOT / "generated" / (identifier + "-tiles"))
+        handler = live_handler(site, poller, forward)
         if poller:
             from .rail_live import KEY_ENVIRONMENT
 
             print("Live train delays: " + ("on (opentransportdata.swiss, key found)" if poller.key else
                   f"off. Set {KEY_ENVIRONMENT} or ~/.config/tyaicoon/opentransportdata.key"), flush=True)
-        if agenda:
-            print("Events of the day: " + agenda.section["url"], flush=True)
+        if forward:
+            print(f"Events of the day: {forward.section['proxy']} passes the browser's request on to {forward.section['url']}", flush=True)
         with ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
             print(
                 f"Explore {identifier} at http://127.0.0.1:{server.server_port}/  (Ctrl+C to stop)",

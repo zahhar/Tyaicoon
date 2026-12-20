@@ -1,0 +1,2441 @@
+{
+ "source": "KGS-Inventar, B-Objekte der Stadt Schaffhausen (Liste vom Benutzer, 2026-12-19); Koordinaten LV03 (EPSG:21781)",
+ "bbox": [
+  8.63,
+  47.6912,
+  8.643,
+  47.7002
+ ],
+ "objects": [
+  {
+   "kgs": 4371,
+   "name": "Asyl Steig",
+   "category": "B",
+   "type": "G",
+   "address": "Stokarbergstrasse 21",
+   "lv03": [
+    689115,
+    283705
+   ],
+   "lon": 8.625805,
+   "lat": 47.697894,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4390,
+   "name": "Staatsarchiv Schaffhausen (Gebäude)",
+   "category": "B",
+   "type": "G",
+   "address": "Rathausbogen 4",
+   "lv03": [
+    689746,
+    283479
+   ],
+   "lon": 8.634164,
+   "lat": 47.695776,
+   "note": "Archivgebäude",
+   "in_district": true
+  },
+  {
+   "kgs": 4391,
+   "name": "Ehemalige Kornschütte (Stadtbibliothek)",
+   "category": "B",
+   "type": "G",
+   "address": "Münsterplatz 1",
+   "lv03": [
+    689962,
+    283440
+   ],
+   "lon": 8.637033,
+   "lat": 47.695395,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4396,
+   "name": "Bahnhof Schaffhausen",
+   "category": "B",
+   "type": "G",
+   "address": "Bahnhofstrasse 29",
+   "lv03": [
+    689635,
+    283745
+   ],
+   "lon": 8.632739,
+   "lat": 47.698183,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4397,
+   "name": "Ensemble Innerwidlen",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Büsingerstrasse 28, 30",
+   "lv03": [
+    691705,
+    283591
+   ],
+   "lon": 8.660279,
+   "lat": 47.696512,
+   "note": "Fachwerkbau aus dem Jahr 1583",
+   "in_district": false
+  },
+  {
+   "kgs": 4398,
+   "name": "Wohnhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Hintergasse 3",
+   "lv03": [
+    691379,
+    283654
+   ],
+   "lon": 8.65595,
+   "lat": 47.697124,
+   "note": "Eines der ältesten Häuser auf dem Stadtgebiet, aus dem Jahr 1496",
+   "in_district": false
+  },
+  {
+   "kgs": 4400,
+   "name": "Doppelhaus zum Goldenen Falken",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 40, 42",
+   "lv03": [
+    689787,
+    283801
+   ],
+   "lon": 8.634775,
+   "lat": 47.698666,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4401,
+   "name": "Gelbes Haus",
+   "category": "B",
+   "type": "G",
+   "address": "Stadthausgasse 21",
+   "lv03": [
+    689753,
+    283599
+   ],
+   "lon": 8.634281,
+   "lat": 47.696854,
+   "note": "Das Haus wird erstmals im 16. Jhd. erwähnt, ist aber wesentlich älter",
+   "in_district": true
+  },
+  {
+   "kgs": 4402,
+   "name": "Generalengut",
+   "category": "B",
+   "type": "G",
+   "address": "Stokarbergstrasse 14",
+   "lv03": [
+    689168,
+    283725
+   ],
+   "lon": 8.626515,
+   "lat": 47.698067,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4403,
+   "name": "Güterhof",
+   "category": "B",
+   "type": "G",
+   "address": "Freier Platz 10",
+   "lv03": [
+    690290,
+    283463
+   ],
+   "lon": 8.641406,
+   "lat": 47.695557,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4405,
+   "name": "Haus Zun Drey Königen / Haus zur Weissen Straussfeder",
+   "category": "B",
+   "type": "G",
+   "address": "Walther-Bringolf-Platz 7, 8",
+   "lv03": [
+    689799,
+    283718
+   ],
+   "lon": 8.634918,
+   "lat": 47.697918,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4406,
+   "name": "Haus zur Fels",
+   "category": "B",
+   "type": "G",
+   "address": "Walther-Bringolf-Platz 13",
+   "lv03": [
+    689822,
+    283679
+   ],
+   "lon": 8.635216,
+   "lat": 47.697564,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4408,
+   "name": "Haus zum Glas",
+   "category": "B",
+   "type": "G",
+   "address": "Vordergasse 47",
+   "lv03": [
+    689870,
+    283506
+   ],
+   "lon": 8.635821,
+   "lat": 47.696002,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4409,
+   "name": "Haus zum Grossen Käfig",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 43",
+   "lv03": [
+    689771,
+    283820
+   ],
+   "lon": 8.634566,
+   "lat": 47.698839,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4410,
+   "name": "Haus zum Safran",
+   "category": "B",
+   "type": "G",
+   "address": "Safrangasse 6",
+   "lv03": [
+    689824,
+    283643
+   ],
+   "lon": 8.635236,
+   "lat": 47.69724,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4411,
+   "name": "Haus zum Schönmaien",
+   "category": "B",
+   "type": "G",
+   "address": "Schönmaiengässchen 16",
+   "lv03": [
+    689815,
+    283477
+   ],
+   "lon": 8.635082,
+   "lat": 47.695748,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4413,
+   "name": "Haus zur Engelburg",
+   "category": "B",
+   "type": "G",
+   "address": "Vordergasse 78",
+   "lv03": [
+    689741,
+    283554
+   ],
+   "lon": 8.634112,
+   "lat": 47.696451,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4414,
+   "name": "Haus zur Hoffnungsburg",
+   "category": "B",
+   "type": "G",
+   "address": "Neustadt 40",
+   "lv03": [
+    689611,
+    283415
+   ],
+   "lon": 8.632352,
+   "lat": 47.695219,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4415,
+   "name": "Haus zur Taube",
+   "category": "B",
+   "type": "G",
+   "address": "Fronwagplatz 5",
+   "lv03": [
+    689679,
+    283572
+   ],
+   "lon": 8.63329,
+   "lat": 47.696621,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4416,
+   "name": "Haus zur Weissen Rose",
+   "category": "B",
+   "type": "G",
+   "address": "Rosengasse 16",
+   "lv03": [
+    689753,
+    283326
+   ],
+   "lon": 8.634226,
+   "lat": 47.694399,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4418,
+   "name": "Landhaus Belair (Jugendherberge Schaffhausen mit Park)",
+   "category": "B",
+   "type": "G",
+   "address": "Randenstrasse 65",
+   "lv03": [
+    688858,
+    284151
+   ],
+   "lon": 8.622471,
+   "lat": 47.70194,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4419,
+   "name": "Landhaus Fäsenstaub",
+   "category": "B",
+   "type": "G",
+   "address": "Parkstrasse 2",
+   "lv03": [
+    689254,
+    283272
+   ],
+   "lon": 8.627569,
+   "lat": 47.693982,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4420,
+   "name": "Landhaus Vorderer Stokarberg",
+   "category": "B",
+   "type": "G",
+   "address": "Kometsträsschen 65",
+   "lv03": [
+    689142,
+    283562
+   ],
+   "lon": 8.626135,
+   "lat": 47.696605,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4421,
+   "name": "Mohrenbrunnen",
+   "category": "B",
+   "type": "K",
+   "address": "Fronwagplatz",
+   "lv03": [
+    689688,
+    283635
+   ],
+   "lon": 8.633423,
+   "lat": 47.697187,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4422,
+   "name": "Oberhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Oberstadt 23",
+   "lv03": [
+    689579,
+    283560
+   ],
+   "lon": 8.631956,
+   "lat": 47.696527,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4424,
+   "name": "Platzbrunnen",
+   "category": "B",
+   "type": "K",
+   "address": "Walther-Bringolf-Platz",
+   "lv03": [
+    689803,
+    283695
+   ],
+   "lon": 8.634967,
+   "lat": 47.69771,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4426,
+   "name": "Restaurant Schweizerhalle (ehemaliger Salzhof)",
+   "category": "B",
+   "type": "G",
+   "address": "Freier Platz 2, 4",
+   "lv03": [
+    690200,
+    283450
+   ],
+   "lon": 8.640205,
+   "lat": 47.695453,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4427,
+   "name": "Schützenhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Rietstrasse 1",
+   "lv03": [
+    689167,
+    283915
+   ],
+   "lon": 8.62654,
+   "lat": 47.699775,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4429,
+   "name": "Tellenbrunnen",
+   "category": "B",
+   "type": "K",
+   "address": "Vordergasse",
+   "lv03": [
+    689953,
+    283523
+   ],
+   "lon": 8.63693,
+   "lat": 47.696143,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4431,
+   "name": "Landsknechtbrunnen (Vierröhriger Brunnen)",
+   "category": "B",
+   "type": "K",
+   "address": "Fronwagplatz",
+   "lv03": [
+    689689,
+    283566
+   ],
+   "lon": 8.633422,
+   "lat": 47.696566,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4432,
+   "name": "Villa Rammersbühl",
+   "category": "B",
+   "type": "G",
+   "address": "Bühlstrasse 15",
+   "lv03": [
+    688961,
+    283829
+   ],
+   "lon": 8.623778,
+   "lat": 47.69903,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 4435,
+   "name": "Zunfthaus zur Schneiderstube",
+   "category": "B",
+   "type": "G",
+   "address": "Schneidergang 7",
+   "lv03": [
+    689854,
+    283515
+   ],
+   "lon": 8.635609,
+   "lat": 47.696085,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 4436,
+   "name": "Zur Gerbe",
+   "category": "B",
+   "type": "G",
+   "address": "Bachstrasse 27",
+   "lv03": [
+    690001,
+    283586
+   ],
+   "lon": 8.637582,
+   "lat": 47.696703,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 5239,
+   "name": "Kirche Herblingen",
+   "category": "B",
+   "type": "G",
+   "address": "Chileweg",
+   "lv03": [
+    691759,
+    286700
+   ],
+   "lon": 8.661644,
+   "lat": 47.72446,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 5259,
+   "name": "Haus zum Weinberg",
+   "category": "B",
+   "type": "G",
+   "address": "Unterstadt 42",
+   "lv03": [
+    690080,
+    283501
+   ],
+   "lon": 8.638617,
+   "lat": 47.695928,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 6844,
+   "name": "Rosenhalde (Freudental), paläolithisches Jägerlager",
+   "category": "B",
+   "type": "F",
+   "address": "",
+   "lv03": [
+    690000,
+    287300
+   ],
+   "lon": 8.638325,
+   "lat": 47.7301,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 6966,
+   "name": "Hoochebni, paläolithischer Silexverarbeitungsplatz",
+   "category": "B",
+   "type": "F",
+   "address": "",
+   "lv03": [
+    689800,
+    286000
+   ],
+   "lon": 8.635395,
+   "lat": 47.718438,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 9021,
+   "name": "Kantonsschule",
+   "category": "B",
+   "type": "G",
+   "address": "Pestalozzistrasse 18, 20",
+   "lv03": [
+    690047,
+    283901
+   ],
+   "lon": 8.638259,
+   "lat": 47.699529,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 10159,
+   "name": "Rheinbad",
+   "category": "B",
+   "type": "G",
+   "address": "Rheinuferstrasse 1",
+   "lv03": [
+    690032,
+    283307
+   ],
+   "lon": 8.637938,
+   "lat": 47.69419,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 10264,
+   "name": "Fäsenstaubpromenade (Lindenallee)",
+   "category": "B",
+   "type": "G",
+   "address": "Promenadenstrasse",
+   "lv03": [
+    689334,
+    283365
+   ],
+   "lon": 8.628653,
+   "lat": 47.694807,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10296,
+   "name": "Kirche Buchthalen",
+   "category": "B",
+   "type": "G",
+   "address": "Windeggstrasse",
+   "lv03": [
+    691532,
+    283590
+   ],
+   "lon": 8.657975,
+   "lat": 47.696527,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10764,
+   "name": "Schulhaus Gelbhausgarten",
+   "category": "B",
+   "type": "G",
+   "address": "Bachstrasse 64",
+   "lv03": [
+    689891,
+    283946
+   ],
+   "lon": 8.63619,
+   "lat": 47.699955,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 10765,
+   "name": "Uhrenfabrik IWC",
+   "category": "B",
+   "type": "G",
+   "address": "Baumgartenstrasse 15",
+   "lv03": [
+    689950,
+    283339
+   ],
+   "lon": 8.636852,
+   "lat": 47.694489,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 10766,
+   "name": "Psychiatrische Klinik Breitenau",
+   "category": "B",
+   "type": "G",
+   "address": "Nordstrasse 111",
+   "lv03": [
+    689076,
+    284540
+   ],
+   "lon": 8.625453,
+   "lat": 47.705408,
+   "note": "Nach Plänen vom Kantonsbaumeister Johann Christoph Bahnmaier 1887 erbaut.",
+   "in_district": false
+  },
+  {
+   "kgs": 10768,
+   "name": "Villa Luftgut (Neugut)",
+   "category": "B",
+   "type": "G",
+   "address": "Freistrasse 2",
+   "lv03": [
+    689238,
+    283974
+   ],
+   "lon": 8.627497,
+   "lat": 47.700296,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10769,
+   "name": "Wohngebäude Schwarzadlergüetli, Arbeitersiedlung",
+   "category": "B",
+   "type": "G",
+   "address": "Lochstrasse 19, 21 / Schwarzadlerstrasse 8",
+   "lv03": [
+    689262,
+    284935
+   ],
+   "lon": 8.628011,
+   "lat": 47.708935,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10770,
+   "name": "Verwaltungsgebäude der +GF+ (ehemalig)",
+   "category": "B",
+   "type": "G",
+   "address": "Mühlentalstrasse 105",
+   "lv03": [
+    689400,
+    284465
+   ],
+   "lon": 8.629754,
+   "lat": 47.704689,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10871,
+   "name": "Stahlwerk III der +GF+",
+   "category": "B",
+   "type": "G",
+   "address": "Mühlentalstrasse 184",
+   "lv03": [
+    689434,
+    284800
+   ],
+   "lon": 8.630275,
+   "lat": 47.707697,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10873,
+   "name": "Spittelhof",
+   "category": "B",
+   "type": "G",
+   "address": "Nordstrasse 16",
+   "lv03": [
+    689290,
+    283902
+   ],
+   "lon": 8.628175,
+   "lat": 47.699642,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10874,
+   "name": "Ensemble der Kantonsschule",
+   "category": "B",
+   "type": "G",
+   "address": "Pestalozzistrasse 18–20",
+   "lv03": [
+    690046,
+    283925
+   ],
+   "lon": 8.63825,
+   "lat": 47.699745,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 10875,
+   "name": "Doppel-Turnhalle des Emmersbergerschulhauses",
+   "category": "B",
+   "type": "G",
+   "address": "Pestalozzistrasse 27",
+   "lv03": [
+    690114,
+    283982
+   ],
+   "lon": 8.639168,
+   "lat": 47.700248,
+   "note": "Beispiel eines modernen Sportbaus aus dem Jahr 1933",
+   "in_district": false
+  },
+  {
+   "kgs": 10876,
+   "name": "Villa Rheinbühl",
+   "category": "B",
+   "type": "G",
+   "address": "Rheinhaldenstrasse 60",
+   "lv03": [
+    691335,
+    282898
+   ],
+   "lon": 8.655208,
+   "lat": 47.690332,
+   "note": "Schlossartige Villa von Jakob Stamm, aus dem Jahr 1901",
+   "in_district": false
+  },
+  {
+   "kgs": 10877,
+   "name": "City-Garage",
+   "category": "B",
+   "type": "G",
+   "address": "Spitalstrasse 27",
+   "lv03": [
+    689674,
+    283934
+   ],
+   "lon": 8.633297,
+   "lat": 47.699877,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 10878,
+   "name": "Kino Orient",
+   "category": "B",
+   "type": "G",
+   "address": "Stadthausgasse 13",
+   "lv03": [
+    689797,
+    283603
+   ],
+   "lon": 8.634868,
+   "lat": 47.696884,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 10879,
+   "name": "Katholisches kirchliches Zentrum St. Konrad",
+   "category": "B",
+   "type": "G",
+   "address": "Stauffacherstrasse 1",
+   "lv03": [
+    690709,
+    284034
+   ],
+   "lon": 8.647104,
+   "lat": 47.700634,
+   "note": "Moderner Betonbau des Schaffhauser Architekten W. M. Förderer.",
+   "in_district": false
+  },
+  {
+   "kgs": 10880,
+   "name": "Villa",
+   "category": "B",
+   "type": "G",
+   "address": "Friedbergstrasse 68",
+   "lv03": [
+    689263,
+    283611
+   ],
+   "lon": 8.627757,
+   "lat": 47.697029,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10881,
+   "name": "Weissturmgut",
+   "category": "B",
+   "type": "G",
+   "address": "Stokarbergstrasse 62",
+   "lv03": [
+    688912,
+    283702
+   ],
+   "lon": 8.6231,
+   "lat": 47.697895,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10882,
+   "name": "Trotte",
+   "category": "B",
+   "type": "G",
+   "address": "Stokarbergstrasse 65.1",
+   "lv03": [
+    688883,
+    283674
+   ],
+   "lon": 8.622708,
+   "lat": 47.697647,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10884,
+   "name": "Villa Tabor",
+   "category": "B",
+   "type": "G",
+   "address": "Weinsteig 54",
+   "lv03": [
+    689643,
+    284334
+   ],
+   "lon": 8.632965,
+   "lat": 47.703478,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 10899,
+   "name": "Villa Erkergut mit Garten",
+   "category": "B",
+   "type": "G",
+   "address": "Steigstrasse 94",
+   "lv03": [
+    689246,
+    283833
+   ],
+   "lon": 8.627575,
+   "lat": 47.699027,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14427,
+   "name": "Haus zum Unteren Fels",
+   "category": "B",
+   "type": "G",
+   "address": "Unterstadt 6",
+   "lv03": [
+    690190,
+    283490
+   ],
+   "lon": 8.64008,
+   "lat": 47.695814,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14428,
+   "name": "Haus zum Jakobsbrunnen",
+   "category": "B",
+   "type": "G",
+   "address": "Unterstadt 14",
+   "lv03": [
+    690165,
+    283493
+   ],
+   "lon": 8.639747,
+   "lat": 47.695844,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14429,
+   "name": "Haus zum Lindenbaum (Anteil Weisser Schlüssel)",
+   "category": "B",
+   "type": "G",
+   "address": "Unterstadt 26",
+   "lv03": [
+    690130,
+    283496
+   ],
+   "lon": 8.639282,
+   "lat": 47.695876,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14430,
+   "name": "Haus Weisser Schlüssel",
+   "category": "B",
+   "type": "G",
+   "address": "Unterstadt 28",
+   "lv03": [
+    690124,
+    283497
+   ],
+   "lon": 8.639202,
+   "lat": 47.695886,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14431,
+   "name": "Haus zur Goldschmiede",
+   "category": "B",
+   "type": "G",
+   "address": "Bachstrasse 2 / Untergries 1",
+   "lv03": [
+    690060,
+    283464
+   ],
+   "lon": 8.638343,
+   "lat": 47.695598,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14432,
+   "name": "Haus zum Kleinen Weinberg / zum Mandelbaum",
+   "category": "B",
+   "type": "G",
+   "address": "Unterstadt 38, 40",
+   "lv03": [
+    690091,
+    283502
+   ],
+   "lon": 8.638763,
+   "lat": 47.695935,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14433,
+   "name": "Haus zur Jungfrau",
+   "category": "B",
+   "type": "G",
+   "address": "Unterstadt 29",
+   "lv03": [
+    690093,
+    283485
+   ],
+   "lon": 8.638787,
+   "lat": 47.695782,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14434,
+   "name": "Haus zum Paradiesvogel / zum Goldenen Sternen",
+   "category": "B",
+   "type": "G",
+   "address": "Vordergasse 31, 33",
+   "lv03": [
+    689935,
+    283507
+   ],
+   "lon": 8.636687,
+   "lat": 47.696002,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14435,
+   "name": "Haus zur Güldenen Rose",
+   "category": "B",
+   "type": "G",
+   "address": "Vordergasse 39",
+   "lv03": [
+    689913,
+    283511
+   ],
+   "lon": 8.636394,
+   "lat": 47.696041,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14438,
+   "name": "Haus zum Sittich",
+   "category": "B",
+   "type": "G",
+   "address": "Vordergasse 43",
+   "lv03": [
+    689892,
+    283514
+   ],
+   "lon": 8.636115,
+   "lat": 47.69607,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14439,
+   "name": "Haus zur Palme / zur Laterne",
+   "category": "B",
+   "type": "G",
+   "address": "Oberstadt 9, 11",
+   "lv03": [
+    689628,
+    283561
+   ],
+   "lon": 8.632609,
+   "lat": 47.696529,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14440,
+   "name": "Haus zum Goldenen Widder",
+   "category": "B",
+   "type": "G",
+   "address": "Oberstadt 14",
+   "lv03": [
+    689629,
+    283577
+   ],
+   "lon": 8.632625,
+   "lat": 47.696673,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14441,
+   "name": "Haus zum Otter",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 25",
+   "lv03": [
+    689733,
+    283754
+   ],
+   "lon": 8.634046,
+   "lat": 47.69825,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14442,
+   "name": "Hauptsitz Kantonalbank",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 53",
+   "lv03": [
+    689787,
+    283857
+   ],
+   "lon": 8.634786,
+   "lat": 47.699169,
+   "note": "Erbaut von 1962 bis 1966 von Walter Förderer zusammen mit Hans Zwimpfer",
+   "in_district": true
+  },
+  {
+   "kgs": 14443,
+   "name": "Haus zur Farb, Hinterhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 67",
+   "lv03": [
+    689814,
+    283901
+   ],
+   "lon": 8.635155,
+   "lat": 47.699561,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14444,
+   "name": "Haus zum Kronsberg / zum Bogen",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 46",
+   "lv03": [
+    689797,
+    283819
+   ],
+   "lon": 8.634912,
+   "lat": 47.698826,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14445,
+   "name": "Haus zum Hagelstein",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 34 / Webergasse 58",
+   "lv03": [
+    689790,
+    283774
+   ],
+   "lon": 8.63481,
+   "lat": 47.698422,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14446,
+   "name": "Haus zum Rothen Löwen",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 16",
+   "lv03": [
+    689740,
+    283714
+   ],
+   "lon": 8.634131,
+   "lat": 47.69789,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14447,
+   "name": "Haus zum Äusseren Engel",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 2",
+   "lv03": [
+    689715,
+    283671
+   ],
+   "lon": 8.63379,
+   "lat": 47.697507,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14448,
+   "name": "Turm am Ort",
+   "category": "B",
+   "type": "G",
+   "address": "Fronwagplatz 14",
+   "lv03": [
+    689709,
+    283592
+   ],
+   "lon": 8.633694,
+   "lat": 47.696797,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14449,
+   "name": "Haus zum Hinteren Schild",
+   "category": "B",
+   "type": "G",
+   "address": "Stadthausgasse 27",
+   "lv03": [
+    689733,
+    283596
+   ],
+   "lon": 8.634014,
+   "lat": 47.69683,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14450,
+   "name": "Haus zum Einhorn",
+   "category": "B",
+   "type": "G",
+   "address": "Fronwagplatz 8",
+   "lv03": [
+    689712,
+    283567
+   ],
+   "lon": 8.633729,
+   "lat": 47.696572,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14451,
+   "name": "Haus zum Hinteren Glücksrad",
+   "category": "B",
+   "type": "G",
+   "address": "Stadthausgasse 23",
+   "lv03": [
+    689745,
+    283598
+   ],
+   "lon": 8.634174,
+   "lat": 47.696846,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14452,
+   "name": "Haus zum Oberen Höfli",
+   "category": "B",
+   "type": "G",
+   "address": "Stadthausgasse 2",
+   "lv03": [
+    689861,
+    283617
+   ],
+   "lon": 8.635723,
+   "lat": 47.697001,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14453,
+   "name": "Haus zur Treu",
+   "category": "B",
+   "type": "G",
+   "address": "Kirchhofplatz 9",
+   "lv03": [
+    689864,
+    283596
+   ],
+   "lon": 8.635759,
+   "lat": 47.696812,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14455,
+   "name": "Haus zur Oberen Zufriedenheit",
+   "category": "B",
+   "type": "G",
+   "address": "Rosengässchen (2), 4",
+   "lv03": [
+    689877,
+    283711
+   ],
+   "lon": 8.635956,
+   "lat": 47.697844,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14456,
+   "name": "Haus zum Elephant",
+   "category": "B",
+   "type": "G",
+   "address": "Repfergasse 21",
+   "lv03": [
+    689851,
+    283694
+   ],
+   "lon": 8.635606,
+   "lat": 47.697695,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14457,
+   "name": "Haus zur Rosenburg",
+   "category": "B",
+   "type": "G",
+   "address": "Walther-Bringolf-Platz 11",
+   "lv03": [
+    689830,
+    283708
+   ],
+   "lon": 8.635329,
+   "lat": 47.697823,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14458,
+   "name": "Haus zum Eichenen Fass",
+   "category": "B",
+   "type": "G",
+   "address": "Webergasse 13",
+   "lv03": [
+    689898,
+    283756
+   ],
+   "lon": 8.636244,
+   "lat": 47.698246,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14459,
+   "name": "Haus zum Grossen Erker",
+   "category": "B",
+   "type": "G",
+   "address": "Webergasse 31",
+   "lv03": [
+    689837,
+    283753
+   ],
+   "lon": 8.635431,
+   "lat": 47.698227,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14460,
+   "name": "Haus zum Hinteren Zitronenbaum",
+   "category": "B",
+   "type": "G",
+   "address": "Münsterplatz 16",
+   "lv03": [
+    689940,
+    283470
+   ],
+   "lon": 8.636746,
+   "lat": 47.695668,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14461,
+   "name": "Haus zur Hinteren Glocke",
+   "category": "B",
+   "type": "G",
+   "address": "Münsterplatz 32",
+   "lv03": [
+    689880,
+    283464
+   ],
+   "lon": 8.635945,
+   "lat": 47.695623,
+   "note": "1873 mit repräsentativer Neurenaissancefassade ausgestattet.",
+   "in_district": true
+  },
+  {
+   "kgs": 14462,
+   "name": "Haus zum Apfelbaum",
+   "category": "B",
+   "type": "G",
+   "address": "Beckenstube 2",
+   "lv03": [
+    689782,
+    283473
+   ],
+   "lon": 8.634642,
+   "lat": 47.695717,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14463,
+   "name": "Haus zum Weissen Trauben / zur Heiterkeit",
+   "category": "B",
+   "type": "G",
+   "address": "Beckenstube 4, 6",
+   "lv03": [
+    689778,
+    283467
+   ],
+   "lon": 8.634587,
+   "lat": 47.695663,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14464,
+   "name": "Stadttheater",
+   "category": "B",
+   "type": "G",
+   "address": "Herrenacker 22",
+   "lv03": [
+    689673,
+    283481
+   ],
+   "lon": 8.633192,
+   "lat": 47.695804,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14465,
+   "name": "Haus zur Oberen Tanne",
+   "category": "B",
+   "type": "G",
+   "address": "Tanne 7",
+   "lv03": [
+    689659,
+    283519
+   ],
+   "lon": 8.633013,
+   "lat": 47.696147,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14466,
+   "name": "Restaurant Tanne",
+   "category": "B",
+   "type": "G",
+   "address": "Tanne 3",
+   "lv03": [
+    689654,
+    283503
+   ],
+   "lon": 8.632943,
+   "lat": 47.696004,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14467,
+   "name": "Haus zum Schäfer",
+   "category": "B",
+   "type": "G",
+   "address": "Herrenacker 20",
+   "lv03": [
+    689635,
+    283482
+   ],
+   "lon": 8.632686,
+   "lat": 47.695818,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14468,
+   "name": "Haus zur Oberen Glocke",
+   "category": "B",
+   "type": "G",
+   "address": "Herrenacker 13",
+   "lv03": [
+    689631,
+    283432
+   ],
+   "lon": 8.632622,
+   "lat": 47.695369,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14469,
+   "name": "Wirtschaft zum Frieden",
+   "category": "B",
+   "type": "G",
+   "address": "Herrenacker 11",
+   "lv03": [
+    689636,
+    283414
+   ],
+   "lon": 8.632685,
+   "lat": 47.695206,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14470,
+   "name": "Musikschule",
+   "category": "B",
+   "type": "G",
+   "address": "Rosengasse 26",
+   "lv03": [
+    689744,
+    283392
+   ],
+   "lon": 8.634119,
+   "lat": 47.694994,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14471,
+   "name": "Haus zum Dorrer",
+   "category": "B",
+   "type": "G",
+   "address": "Neustadt 66",
+   "lv03": [
+    689612,
+    283510
+   ],
+   "lon": 8.632385,
+   "lat": 47.696073,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14472,
+   "name": "Haus zur Beckenburg / zum Vulkan",
+   "category": "B",
+   "type": "G",
+   "address": "Neustadt 1, 3",
+   "lv03": [
+    689603,
+    283259
+   ],
+   "lon": 8.632214,
+   "lat": 47.693817,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14473,
+   "name": "Haus zum Grünen Eck",
+   "category": "B",
+   "type": "G",
+   "address": "Neustadt 2",
+   "lv03": [
+    689614,
+    283264
+   ],
+   "lon": 8.632362,
+   "lat": 47.693861,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14474,
+   "name": "Haus zur Gerechtigkeit",
+   "category": "B",
+   "type": "G",
+   "address": "Neustadt 8",
+   "lv03": [
+    689612,
+    283287
+   ],
+   "lon": 8.63234,
+   "lat": 47.694068,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14476,
+   "name": "Haus zur Oberen Giesserei",
+   "category": "B",
+   "type": "G",
+   "address": "Neustadt 14",
+   "lv03": [
+    689614,
+    283323
+   ],
+   "lon": 8.632374,
+   "lat": 47.694391,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14477,
+   "name": "Kantonales Gefängnis (Untersuchungsgefängnis)",
+   "category": "B",
+   "type": "G",
+   "address": "Beckenstube 3",
+   "lv03": [
+    689791,
+    283380
+   ],
+   "lon": 8.634743,
+   "lat": 47.694879,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14478,
+   "name": "Ochsenschür",
+   "category": "B",
+   "type": "G",
+   "address": "Pfrundhausgasse 3",
+   "lv03": [
+    689900,
+    283647
+   ],
+   "lon": 8.636249,
+   "lat": 47.697265,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14479,
+   "name": "Haus zum Steigeck",
+   "category": "B",
+   "type": "G",
+   "address": "Vordersteig 1",
+   "lv03": [
+    689493,
+    283566
+   ],
+   "lon": 8.630811,
+   "lat": 47.696593,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14480,
+   "name": "Villa Freiburg",
+   "category": "B",
+   "type": "G",
+   "address": "Pestalozzistrasse 2",
+   "lv03": [
+    689957,
+    283843
+   ],
+   "lon": 8.637048,
+   "lat": 47.69902,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14481,
+   "name": "Riegelhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Hintersteig 27",
+   "lv03": [
+    689424,
+    283800
+   ],
+   "lon": 8.62994,
+   "lat": 47.698706,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14482,
+   "name": "Landhaus zum Hohlenbaum",
+   "category": "B",
+   "type": "G",
+   "address": "Randenstrasse 176",
+   "lv03": [
+    688547,
+    284676
+   ],
+   "lon": 8.618433,
+   "lat": 47.706703,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14483,
+   "name": "Landhaus Riet",
+   "category": "B",
+   "type": "G",
+   "address": "Im Riet 17",
+   "lv03": [
+    688233,
+    284256
+   ],
+   "lon": 8.614166,
+   "lat": 47.702968,
+   "note": "Barockes Landhaus des 18. Jh.",
+   "in_district": false
+  },
+  {
+   "kgs": 14484,
+   "name": "Haus zum Storchen",
+   "category": "B",
+   "type": "G",
+   "address": "Stokarbergstrasse 125",
+   "lv03": [
+    688629,
+    283498
+   ],
+   "lon": 8.61929,
+   "lat": 47.696099,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14485,
+   "name": "Villa Bütler",
+   "category": "B",
+   "type": "G",
+   "address": "Rheinhaldenstrasse 105",
+   "lv03": [
+    691809,
+    282557
+   ],
+   "lon": 8.66145,
+   "lat": 47.687199,
+   "note": "Historistisch geprägtes Landhaus, aus dem Jahr 1888",
+   "in_district": false
+  },
+  {
+   "kgs": 14486,
+   "name": "Villa Friedau",
+   "category": "B",
+   "type": "G",
+   "address": "Mühlenstrasse 87",
+   "lv03": [
+    689034,
+    283100
+   ],
+   "lon": 8.624604,
+   "lat": 47.692465,
+   "note": "1861 erbaut, als Wohnhaus für Friedrich Peyer.",
+   "in_district": false
+  },
+  {
+   "kgs": 14488,
+   "name": "Haus zur Weinburg",
+   "category": "B",
+   "type": "G",
+   "address": "Bachstrasse 56",
+   "lv03": [
+    689971,
+    283796
+   ],
+   "lon": 8.637225,
+   "lat": 47.698595,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14489,
+   "name": "Ehemaliges Pfarrhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Pfarrweg 1",
+   "lv03": [
+    689984,
+    283773
+   ],
+   "lon": 8.637393,
+   "lat": 47.698387,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14490,
+   "name": "Schauwecker'sches Gut",
+   "category": "B",
+   "type": "G",
+   "address": "Rheinhaldenstrasse 8",
+   "lv03": [
+    690732,
+    283367
+   ],
+   "lon": 8.647273,
+   "lat": 47.694633,
+   "note": "Spätklassizistischer Bau von 1859 mit bewegter Nutzungsgeschichte.",
+   "in_district": false
+  },
+  {
+   "kgs": 14491,
+   "name": "Granatenbaumgut",
+   "category": "B",
+   "type": "G",
+   "address": "Grubenstrasse 91",
+   "lv03": [
+    690796,
+    284297
+   ],
+   "lon": 8.648317,
+   "lat": 47.702987,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14492,
+   "name": "Villa Stokarberg (Anna-Stokar-Heim)",
+   "category": "B",
+   "type": "G",
+   "address": "Kometsträsschen 41",
+   "lv03": [
+    689138,
+    283466
+   ],
+   "lon": 8.626063,
+   "lat": 47.695742,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14493,
+   "name": "Wohn- und Atelierhaus Walter Henne",
+   "category": "B",
+   "type": "G",
+   "address": "Friedbergstrasse 60",
+   "lv03": [
+    689192,
+    283612
+   ],
+   "lon": 8.626811,
+   "lat": 47.697047,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14494,
+   "name": "Villa Oelberg",
+   "category": "B",
+   "type": "G",
+   "address": "Oelbergstrasse 3",
+   "lv03": [
+    688572,
+    283596
+   ],
+   "lon": 8.61855,
+   "lat": 47.696988,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14495,
+   "name": "Kutscherhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Oelbergstrasse 11",
+   "lv03": [
+    688505,
+    283643
+   ],
+   "lon": 8.617667,
+   "lat": 47.697419,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14496,
+   "name": "Villa Solitude",
+   "category": "B",
+   "type": "G",
+   "address": "Korallenstrasse 2",
+   "lv03": [
+    690402,
+    283893
+   ],
+   "lon": 8.642986,
+   "lat": 47.699408,
+   "note": "Villa Solitude, aus dem Jahr 1905",
+   "in_district": true
+  },
+  {
+   "kgs": 14497,
+   "name": "Einfamilienhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Lägernstrasse 3",
+   "lv03": [
+    688751,
+    284857
+   ],
+   "lon": 8.621187,
+   "lat": 47.708303,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14498,
+   "name": "Villa Hornburg",
+   "category": "B",
+   "type": "G",
+   "address": "Weinsteig 60",
+   "lv03": [
+    689716,
+    284392
+   ],
+   "lon": 8.633949,
+   "lat": 47.70399,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14499,
+   "name": "Pauluskapelle",
+   "category": "B",
+   "type": "G",
+   "address": "Tannerberg 1",
+   "lv03": [
+    689683,
+    284030
+   ],
+   "lon": 8.633436,
+   "lat": 47.700739,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14500,
+   "name": "Landhaus-Villa Lueginsland",
+   "category": "B",
+   "type": "G",
+   "address": "Weinsteig 52",
+   "lv03": [
+    689642,
+    284275
+   ],
+   "lon": 8.63294,
+   "lat": 47.702948,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14501,
+   "name": "Fröbel'scher Kindergarten",
+   "category": "B",
+   "type": "G",
+   "address": "Grabenstrasse 5a",
+   "lv03": [
+    689535,
+    283296
+   ],
+   "lon": 8.631316,
+   "lat": 47.694159,
+   "note": "Erster privater Kindergartenbau, aus dem Jahr 1912",
+   "in_district": true
+  },
+  {
+   "kgs": 14502,
+   "name": "Logierhaus Birch",
+   "category": "B",
+   "type": "G",
+   "address": "Mühlentalstrasse 280",
+   "lv03": [
+    689441,
+    286664
+   ],
+   "lon": 8.630746,
+   "lat": 47.724457,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14503,
+   "name": "Villa",
+   "category": "B",
+   "type": "G",
+   "address": "Fulachstrasse 217",
+   "lv03": [
+    690668,
+    285395
+   ],
+   "lon": 8.646837,
+   "lat": 47.712878,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14504,
+   "name": "Landhaus-Villa Hassler",
+   "category": "B",
+   "type": "G",
+   "address": "Weinsteig 58",
+   "lv03": [
+    689690,
+    284361
+   ],
+   "lon": 8.633597,
+   "lat": 47.703715,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14505,
+   "name": "Einfamilienhaus Rebhalde",
+   "category": "B",
+   "type": "G",
+   "address": "Stokarbergstrasse 93",
+   "lv03": [
+    688795,
+    283631
+   ],
+   "lon": 8.621527,
+   "lat": 47.697272,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14506,
+   "name": "Eisenbahnersiedlung Niklausen",
+   "category": "B",
+   "type": "G",
+   "address": "Akazienstrasse 1–37, Birkenstrasse 4–12, Stimmerstrasse 43–59, Alleeweg 3–11",
+   "lv03": [
+    690954,
+    284525
+   ],
+   "lon": 8.650468,
+   "lat": 47.705015,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14508,
+   "name": "Arbeitersiedlung Bockriet",
+   "category": "B",
+   "type": "G",
+   "address": "Bocksrietstrasse 10–44, Bocksrietweg 2–44, Bockrietstieg 10–36",
+   "lv03": [
+    690500,
+    285434
+   ],
+   "lon": 8.644607,
+   "lat": 47.713252,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14509,
+   "name": "Reformierte Kirche Steig",
+   "category": "B",
+   "type": "G",
+   "address": "Nordstrasse 33",
+   "lv03": [
+    689215,
+    284096
+   ],
+   "lon": 8.627215,
+   "lat": 47.701397,
+   "note": "1948 errichtet durch den Schaffhauser Architekten Walter Henne",
+   "in_district": false
+  },
+  {
+   "kgs": 14510,
+   "name": "Moosentengut",
+   "category": "B",
+   "type": "G",
+   "address": "Bühlstrasse 5",
+   "lv03": [
+    689061,
+    283855
+   ],
+   "lon": 8.625116,
+   "lat": 47.69925,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14511,
+   "name": "Werksiedlung Stahlwerkstrasse",
+   "category": "B",
+   "type": "G",
+   "address": "Stahlwerkstrasse 9, 11, 13, 15, 17, 19 / Schwarzadlerstrasse 21",
+   "lv03": [
+    689164,
+    284962
+   ],
+   "lon": 8.626711,
+   "lat": 47.709191,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14512,
+   "name": "Wohnhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Dorfstrasse 4",
+   "lv03": [
+    691339,
+    283643
+   ],
+   "lon": 8.655415,
+   "lat": 47.69703,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14513,
+   "name": "Wirtschaft Frohsinn",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Hintergasse 1",
+   "lv03": [
+    691363,
+    283643
+   ],
+   "lon": 8.655735,
+   "lat": 47.697027,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14514,
+   "name": "Bauernhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Hintergasse 9",
+   "lv03": [
+    691401,
+    283676
+   ],
+   "lon": 8.656248,
+   "lat": 47.697318,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14515,
+   "name": "Ehemaliges Bauernhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Hintergasse 13",
+   "lv03": [
+    691435,
+    283683
+   ],
+   "lon": 8.656702,
+   "lat": 47.697377,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14516,
+   "name": "Bauernhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Kirchgasse 1",
+   "lv03": [
+    691395,
+    283623
+   ],
+   "lon": 8.656157,
+   "lat": 47.696843,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14517,
+   "name": "Bauernhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Kirchgasse 3, 5",
+   "lv03": [
+    691398,
+    283636
+   ],
+   "lon": 8.6562,
+   "lat": 47.696959,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14518,
+   "name": "Innerwidlen",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalen, Büsingerstrasse 32",
+   "lv03": [
+    691740,
+    283600
+   ],
+   "lon": 8.660747,
+   "lat": 47.696588,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14519,
+   "name": "Windegghof",
+   "category": "B",
+   "type": "G",
+   "address": "Windegghof 69, 70",
+   "lv03": [
+    691387,
+    283152
+   ],
+   "lon": 8.655953,
+   "lat": 47.692608,
+   "note": "Wohnhaus und Trotte aus dem 17. Jahrhundert",
+   "in_district": false
+  },
+  {
+   "kgs": 14520,
+   "name": "Villa",
+   "category": "B",
+   "type": "G",
+   "address": "Buchthalerstrasse 35",
+   "lv03": [
+    690676,
+    283495
+   ],
+   "lon": 8.646554,
+   "lat": 47.695792,
+   "note": "Villa aus dem Jahr 1893, mit Neorenaissance-Dekor.",
+   "in_district": false
+  },
+  {
+   "kgs": 14521,
+   "name": "Altes Schulhaus Herblingen",
+   "category": "B",
+   "type": "G",
+   "address": "Herblingen, Trüllenbuck 61",
+   "lv03": [
+    691775,
+    286667
+   ],
+   "lon": 8.66185,
+   "lat": 47.724161,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14522,
+   "name": "Bauernhaus",
+   "category": "B",
+   "type": "G",
+   "address": "Gennersbrunn 3",
+   "lv03": [
+    693784,
+    285338
+   ],
+   "lon": 8.688341,
+   "lat": 47.711926,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14523,
+   "name": "Schulhaus Gräfler",
+   "category": "B",
+   "type": "G",
+   "address": "Herblingen, Hohbergstrasse 1",
+   "lv03": [
+    690930,
+    286202
+   ],
+   "lon": 8.650494,
+   "lat": 47.720098,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14524,
+   "name": "Villa Seldenau",
+   "category": "B",
+   "type": "G",
+   "address": "Hintersteig 1",
+   "lv03": [
+    689558,
+    283788
+   ],
+   "lon": 8.631722,
+   "lat": 47.69858,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14525,
+   "name": "Zollkreisdirektion",
+   "category": "B",
+   "type": "G",
+   "address": "Bahnhofstrasse 62",
+   "lv03": [
+    689738,
+    283840
+   ],
+   "lon": 8.63413,
+   "lat": 47.699023,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14526,
+   "name": "Bahnbrücke Schaffhausen–Feuerthalen",
+   "category": "B",
+   "type": "G",
+   "address": "",
+   "lv03": [
+    690428,
+    283524
+   ],
+   "lon": 8.643257,
+   "lat": 47.696087,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14527,
+   "name": "Infanteriewerk Herblingen II (Infanteriebunker Herblingen Ost A 5481)",
+   "category": "B",
+   "type": "G",
+   "address": "Herblingen, Im Trenschen",
+   "lv03": [
+    692052,
+    287232
+   ],
+   "lon": 8.66566,
+   "lat": 47.729203,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14528,
+   "name": "Infanteriewerk Herblingen III (Infanteriebunker Herblingen West A 5480)",
+   "category": "B",
+   "type": "G",
+   "address": "Herblingen, Schlossstrasse",
+   "lv03": [
+    691659,
+    287346
+   ],
+   "lon": 8.660445,
+   "lat": 47.730283,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14529,
+   "name": "Reservoir mit Wasseruhr",
+   "category": "B",
+   "type": "G",
+   "address": "Hemmental, Rütihalden 172.1",
+   "lv03": [
+    685565,
+    287509
+   ],
+   "lon": 8.579255,
+   "lat": 47.732574,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14530,
+   "name": "Hofzeile",
+   "category": "B",
+   "type": "G",
+   "address": "Hemmental, Leuenhof 4, 8, 10, 12",
+   "lv03": [
+    685634,
+    287655
+   ],
+   "lon": 8.580203,
+   "lat": 47.733878,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14531,
+   "name": "Reformierte Kirche Hemmental mit Friedhofsmauer",
+   "category": "B",
+   "type": "G",
+   "address": "Hemmental, Schlattergarten 8",
+   "lv03": [
+    685550,
+    287812
+   ],
+   "lon": 8.579114,
+   "lat": 47.735301,
+   "note": "",
+   "in_district": false
+  },
+  {
+   "kgs": 14542,
+   "name": "Häuser zum Blauen Trauben / zum Kleinen Trauben / zum Weissen Trauben / zum Bären",
+   "category": "B",
+   "type": "G",
+   "address": "Vorstadt 35, 37, 39, 41",
+   "lv03": [
+    689766,
+    283802
+   ],
+   "lon": 8.634496,
+   "lat": 47.698678,
+   "note": "",
+   "in_district": true
+  },
+  {
+   "kgs": 14637,
+   "name": "Musikpavillon im Mosergarten",
+   "category": "B",
+   "type": "G",
+   "address": "Bachstrasse N.N.",
+   "lv03": [
+    690039,
+    283400
+   ],
+   "lon": 8.63805,
+   "lat": 47.695025,
+   "note": "Pavillon aus dem Jahr 1938",
+   "in_district": true
+  },
+  {
+   "kgs": 16854,
+   "name": "Samson Haus",
+   "category": "B",
+   "type": "G",
+   "address": "Vordergasse 37",
+   "lv03": [
+    689921,
+    283514
+   ],
+   "lon": 8.636502,
+   "lat": 47.696067,
+   "note": "",
+   "in_district": true
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {tileEdgeSkirt} from '../src/edge-skirt.js';
+import {tileEdgeSkirt, wetNear} from '../src/edge-skirt.js';
+import {pointInRings} from '../src/hydrography.js';
 
 // REPORT.md section 36: a strip along the tile square where its ground and the base differ, spanning both signs.
 const square = [0, 0, 100, 100];
@@ -33,6 +34,26 @@ test('edges over water and outside the base are left open', () => {
   const wet = tileEdgeSkirt(square, () => 10, () => 4, {step: 10, wetAt: x => x < 50});
   assert.equal(quads(wet), 40 - 5 - 10 - 5);
   assert.equal(quads(tileEdgeSkirt(square, () => 10, (x, z) => z > 50 ? null : 4, {step: 10})), 10 + 5 + 5);
+});
+
+test('indexed shorelines preserve holes, overlapping surfaces and exact ring and band boundaries', () => {
+  const river = {bounds: [-100, -200, 200, 400], rings: [
+    [[-100, -200], [0, -200], [200, 200], [50, 400], [-100, 400]],
+    [[-50, 0], [0, 0], [0, 200], [-50, 200], [-50, 0]],
+  ]};
+  const pond = {bounds: [-25, 50, 50, 100], rings: [[[-25, 50], [50, 50], [50, 100], [-25, 100]]]};
+  const water = [Object.freeze(river), Object.freeze(pond)];
+  assert.equal(wetNear(null, square), null);
+  assert.equal(wetNear(water, [210, 0, 300, 100]), null);
+  const reference = (x, z) => water.some(surface => pointInRings(x, z, surface.rings));
+  for (const box of [[-100, -200, 200, 400], [-50, 0, 50, 200]]) {
+    const wetAt = wetNear(water, box);
+    for (let x = box[0]; x <= box[2]; x += 5) {
+      for (let z = box[1]; z <= box[3]; z += 5) assert.equal(wetAt(x, z), reference(x, z));
+    }
+    const skirt = wetAt => tileEdgeSkirt(box, () => 10, () => 4, {wetAt});
+    assert.deepEqual(skirt(wetAt), skirt(reference));
+  }
 });
 
 test('positions are relative to the tile origin', () => {

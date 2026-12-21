@@ -252,7 +252,27 @@ export function createCascades(renderer, scene, light = {}, options = {}) {
     c.origin = null;
   }
 
-  function update(camera) {
+  // The bounding sphere can leave a map while the whole visible slice still fits.
+  // Only borrow that spare frame on a traffic tick. Test both end rectangles in
+  // light space, keeping the normal blend margin and the caster depth allowance.
+  const corner = new THREE.Vector3();
+  function stillCovered(c, camera) {
+    if (!camera.isPerspectiveCamera || camera.view?.enabled || camera.filmOffset || !c.origin) return false;
+    const {u, v, w} = c.basis, o = c.origin;
+    const p = camera.projectionMatrix.elements;
+    if (!(p[0] > 0 && p[5] > 0) || p[8] || p[9]) return false;
+    point.copy(camPos).addScaledVector(camDir, c.centre);
+    if (Math.abs(point.dot(w) - o.w) > c.half / 4) return false;
+    for (const z of [c.near, c.far]) {
+      for (let i = 0; i < 4; i++) {
+        corner.set((i & 1 ? z : -z) / p[0], (i & 2 ? z : -z) / p[5], -z).applyMatrix4(camera.matrixWorld);
+        if (Math.abs(corner.dot(u) - o.u) > c.core || Math.abs(corner.dot(v) - o.v) > c.core) return false;
+      }
+    }
+    return true;
+  }
+
+  function update(camera, trafficTick = false) {
     frame++;
     updating = true;
     camera.updateMatrixWorld();
@@ -290,7 +310,15 @@ export function createCascades(renderer, scene, light = {}, options = {}) {
         chosen.add(cascades[0]);
         const late = queue.find(c => c !== cascades[0] && frame - c.since >= opts.maxLagFrames);
         if (late) chosen.add(late);
-      } else if (queue.length) chosen.add(queue[0]);
+      } else if (queue.length) {
+        const first = queue[0];
+        // Never delay an invalidation, a competing cascade or a second frame.
+        // Leave the move queued so the next update can re-evaluate a reversal.
+        const reuse = trafficTick && queue.length === 1 && opts.maxLagFrames > 0 &&
+          first.since === frame && first.reasons.size === 1 && first.reasons.has('move') &&
+          stillCovered(first, camera);
+        if (!reuse) chosen.add(first);
+      }
       // 3. Render the chosen cascades, placed for this frame's camera.
       for (const c of cascades) {
         if (!chosen.has(c)) continue;

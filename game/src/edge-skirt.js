@@ -11,6 +11,47 @@ import * as THREE from 'three';
 export const EDGE_SKIRT_COLOR = '#7a705c';
 const STEP_M = 5, MIN_STEP_M = 0.3, SKIRT_BELOW_M = 1, INSET_M = 0.25, BEYOND_M = 25, WITHIN_M = 10;
 
+// A river can span the whole city. Group its immutable shoreline segments by
+// z so each horizontal ray crosses only the edges in the sample's band.
+const shorelines = new WeakMap();
+function shoreline(surface) {
+  if (shorelines.has(surface)) return shorelines.get(surface);
+  const [x0, z0, x1, z1] = surface.bounds;
+  const step = Math.max(100, (z1 - z0) / 128);
+  const band = z => Math.floor((z - z0) / step);
+  const rows = Array.from({length: band(z1) + 1}, () => []);
+  for (const ring of surface.rings) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[i], b = ring[j];
+      if (a[1] === b[1]) continue;
+      const last = band(Math.max(a[1], b[1]));
+      for (let k = band(Math.min(a[1], b[1])); k <= last; k++) rows[k].push(a, b);
+    }
+  }
+  const contains = (x, z) => {
+    if (x < x0 || z < z0 || x > x1 || z > z1) return false;
+    const row = rows[band(z)];
+    let inside = false;
+    // Keep pointInRings' endpoint order, strict ties and parity across holes.
+    for (let i = 0; i < row.length; i += 2) {
+      const a = row[i], b = row[i + 1];
+      if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
+  };
+  shorelines.set(surface, contains);
+  return contains;
+}
+
+export function wetNear(surfaces, [x0, z0, x1, z1]) {
+  const near = [];
+  for (const surface of surfaces ?? []) {
+    const b = surface.bounds;
+    if (b[0] <= x1 && b[2] >= x0 && b[1] <= z1 && b[3] >= z0) near.push(shoreline(surface));
+  }
+  return near.length ? (x, z) => near.some(contains => contains(x, z)) : null;
+}
+
 // square [x0, z0, x1, z1] and the heights in world metres; wetAt(x, z) true where water covers the point (the bank
 // wall and the water surface close those edges); grounds, the rectangles where the tile has ground (an HLOD parent's
 // leaves; a parent's square edge outside them has no ground to close). Returns {positions, beyond, within} in tile-local

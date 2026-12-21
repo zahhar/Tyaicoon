@@ -423,28 +423,98 @@ export async function createFarTraffic({manifest, baseUrl, scene, project, origi
   group.add(tint, dashes);
   scene.add(group);
 
-  let refSeconds = null, refWall = 0;
+  // Keep the index of every link in the original window. The shader uses it
+  // both for texture lookups and to derive the colours of individual dashes.
+  const linkSlots = new Map(), endpoints = new Float32Array(6 * P);
+  const visible = new Uint32Array(P), anchor = new THREE.Vector3();
+  let windowIds = [], lastRadius = 0, refSeconds = null, refWall = 0;
   function bind(ids) {
-    localLinks.clear();
+    windowIds = ids;
+    linkSlots.clear();
     for(let i=0;i<ids.length;i++){
       const id=ids[i], n=lines.pieces.link[id];
-      if(!localLinks.has(n))localLinks.set(n,localLinks.size);
+      if(!linkSlots.has(n))linkSlots.set(n,linkSlots.size);
       const x0=lines.pieces.x0[id]+ox,z0=lines.pieces.z0[id]+oz;
       const x1=lines.pieces.x1[id]+ox,z1=lines.pieces.z1[id]+oz;
-      p0.set([x0,groundAt(x0,z0),z0],3*i);
-      p1.set([x1,groundAt(x1,z1),z1],3*i);
-      piece.set([lines.pieces.offset[id],lines.lengths[n],localLinks.get(n)],3*i);
-      linePositions.set(p0.subarray(3*i,3*i+3),6*i);
-      linePositions.set(p1.subarray(3*i,3*i+3),6*i+3);
-      linePiece.set(piece.subarray(3*i,3*i+3),6*i);
-      linePiece.set(piece.subarray(3*i,3*i+3),6*i+3);
-      along[2*i+1]=Math.hypot(x1-x0,z1-z0);
+      const j=6*i;
+      endpoints[j]=x0; endpoints[j+1]=groundAt(x0,z0); endpoints[j+2]=z0;
+      endpoints[j+3]=x1; endpoints[j+4]=groundAt(x1,z1); endpoints[j+5]=z1;
     }
-    quad.instanceCount=ids.length;
-    lineGeometry.setDrawRange(0,2*ids.length);
+    refSeconds=null;
+  }
+  function distanceSquared(j) {
+    return (endpoints[j]-anchor.x)**2 + (endpoints[j+1]-anchor.y)**2 + (endpoints[j+2]-anchor.z)**2;
+  }
+  const frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), rotation = new THREE.Quaternion();
+  const unit = new THREE.Vector3(1,1,1), start = new THREE.Vector3(), end = new THREE.Vector3();
+  const margin = 96, turn = .08;
+  const lastProjection = new THREE.Matrix4();
+  let lastPixelWorld = 0, usedFrustum = false;
+  function outside(j, distance, pixelWorld) {
+    // At most 96 m of translation and 0.08 radians of rotation between
+    // selections. Expand each plane by the corresponding worst-case shift.
+    // A queued dash spans at most 1.05 * max(8.34 m, 4 pixels). Also cover
+    // its width, the lateral offset, the tint lift and the shader depth bias.
+    const pad = margin + 24 + distance * (turn + .004 + 6 * pixelWorld);
+    start.fromArray(endpoints,j);
+    end.fromArray(endpoints,j+3);
+    // Ignore near/far planes. Streaming adjusts both after this frame hook.
+    for (let k=0;k<4;k++) {
+      const plane=frustum.planes[k];
+      if (plane.distanceToPoint(start) < -pad && plane.distanceToPoint(end) < -pad) return true;
+    }
+    return false;
+  }
+  function updatePieces(camera, near, pixelWorld, changed) {
+    const eye = camera.position;
+    // Both endpoints inside this sphere imply the entire segment is inside.
+    // nearFade uses the dash centre after a sideways shift of max(2.5 m,
+    // 0.8 pixels). Allow another metre for float precision at city scale.
+    const radius = Math.max(0, Math.min(near - 2.5, near / (1 + 0.8 * pixelWorld)) - 1);
+    // Leave a 96 m ring in the draw. Translation and shrinking the sphere
+    // consume the same margin, so ordinary turns need no scan or upload.
+    const useFrustum = Boolean(camera.isPerspectiveCamera && !camera.parent);
+    const sameView = useFrustum === usedFrustum && (!useFrustum ||
+      (pixelWorld <= lastPixelWorld && rotation.angleTo(camera.quaternion) < turn &&
+        [0,5,8,9].every(k=>Math.abs(lastProjection.elements[k]-camera.projectionMatrix.elements[k])<1e-8)));
+    if (!changed && sameView && anchor.distanceTo(eye) + Math.abs(radius - lastRadius) < margin) return false;
+    anchor.copy(eye);
+    lastRadius = radius;
+    lastPixelWorld = pixelWorld;
+    usedFrustum = useFrustum;
+    if (useFrustum) {
+      rotation.copy(camera.quaternion);
+      lastProjection.copy(camera.projectionMatrix);
+      clip.compose(eye,rotation,unit).invert().premultiply(lastProjection);
+      frustum.setFromProjectionMatrix(clip);
+    }
+    const cutoff = Math.max(0, radius - margin) ** 2;
+    let count = 0;
+    for (let i=0; i<windowIds.length; i++) {
+      const farthest = Math.max(distanceSquared(6*i),distanceSquared(6*i+3));
+      if (farthest < cutoff) continue;
+      if (useFrustum && outside(6*i,Math.sqrt(farthest)+margin,pixelWorld)) continue;
+      if (visible[count] !== i) changed = true;
+      visible[count++] = i;
+    }
+    if (!changed && count === quad.instanceCount) return false;
+    localLinks.clear();
+    for (let i=0; i<count; i++) {
+      const j=6*visible[i], id=windowIds[visible[i]], n=lines.pieces.link[id], slot=linkSlots.get(n);
+      localLinks.set(n,slot);
+      for (let k=0; k<3; k++) {
+        p0[3*i+k]=linePositions[6*i+k]=endpoints[j+k];
+        p1[3*i+k]=linePositions[6*i+3+k]=endpoints[j+3+k];
+      }
+      piece[3*i]=lines.pieces.offset[id]; piece[3*i+1]=lines.lengths[n]; piece[3*i+2]=slot;
+      for (let k=0; k<3; k++) linePiece[6*i+k]=linePiece[6*i+3+k]=piece[3*i+k];
+      along[2*i+1]=Math.hypot(lines.pieces.x1[id]-lines.pieces.x0[id],lines.pieces.z1[id]-lines.pieces.z0[id]);
+    }
+    quad.instanceCount=count;
+    lineGeometry.setDrawRange(0,2*count);
     for(const attr of [quad.attributes.p0,quad.attributes.p1,quad.attributes.piece,...Object.values(lineGeometry.attributes)])
       attr.needsUpdate=true;
-    refSeconds=null;
+    return true;
   }
   function refresh(seconds) {
     for (const [n,local] of localLinks) {
@@ -471,24 +541,27 @@ export async function createFarTraffic({manifest, baseUrl, scene, project, origi
       const centre=target?.() ?? camera.position;
       const ids=select(centre.x,centre.z);
       if(ids)bind(ids);
+      const near = nearMetres();
+      const pixelWorld = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.max(1, viewportHeight);
+      const changed = updatePieces(camera, near, pixelWorld, ids !== null);
       // A refresh at least 4 times a wall second, at once after a seek, and at each hour boundary.
       const jumped = refSeconds === null || Math.abs(seconds - refSeconds) > 900 ||
         Math.floor(seconds / 3600) !== Math.floor(refSeconds / 3600);
       if (jumped || wallMs - refWall > 250) { refresh(seconds); refWall = wallMs; }
+      else if (changed) refresh(refSeconds); // Newly visible links need the same phase reference.
       let dt = seconds - refSeconds;
       if (dt < -DAY / 2) dt += DAY;
       uniforms.dt.value = dt;
       uniforms.eye.value.copy(camera.position);
-      uniforms.pixelWorld.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.max(1, viewportHeight);
+      uniforms.pixelWorld.value = pixelWorld;
       const altitude = Math.asin(THREE.MathUtils.clamp(sun?.y ?? 1, -1, 1)) * 180 / Math.PI;
       uniforms.night.value = 1 - THREE.MathUtils.smoothstep(altitude, -4, 4);
       uniforms.wall.value = (wallMs / 1000) % 1000;
       const nightMode = uniforms.night.value > 0.5;
       if ((dashes.material.blending === THREE.AdditiveBlending) !== nightMode)
         dashes.material.blending = nightMode ? THREE.AdditiveBlending : THREE.NormalBlending;
-      const near = nearMetres();
       uniforms.nearStart.value = near; uniforms.nearEnd.value = near * 1.3;
-      return ids !== null || clockSpeed > 0;
+      return changed || clockSpeed > 0;
     },
     dispose() {
       group.removeFromParent(); quad.dispose(); lineGeometry.dispose(); texture.dispose();

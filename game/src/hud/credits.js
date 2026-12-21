@@ -25,6 +25,11 @@ function section(root,title) {
   return details;
 }
 
+function contributorLink([, name, url]) {
+  const href = webLink(url);
+  return href?.startsWith('https://') ? link(name, href) : null;
+}
+
 async function register(root, profile, data, scene) {
   const intro = el('section');
   root.append(intro);
@@ -36,6 +41,18 @@ async function register(root, profile, data, scene) {
     if (profile.adaptation) intro.append(el('p',profile.adaptation));
     intro.append(el('p','Third-party data, references, trademarks and software retain their own terms.'));
     if (webLink(profile.repository)) intro.append(link(profile.harness+' · GPL-3.0-or-later', profile.repository));
+  }
+  const contributors = el('section');
+  for (const card of profile?.cards ?? []) {
+    const person = contributorLink(card);
+    if (!person) continue;
+    const row = el('p');
+    row.append(person, document.createTextNode(' · ' + card[0]));
+    contributors.append(row);
+  }
+  if (contributors.childElementCount) {
+    contributors.prepend(el('h3','Contributors'));
+    root.append(contributors);
   }
   if (data.sources?.some(s => /openstreetmap/i.test([s.name,s.url].join(' '))) || profile?.usesOSM)
     intro.append(el('h3','Geography'),link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),
@@ -129,8 +146,11 @@ export function openCredits({profile,data,scene,reducedMotion}) {
   function show(index) {
     i = (index+pages.length)%pages.length;
     const [role,names] = pages[i];
-    const panel = el('div');
-    panel.append(el('p',role,'film-label'),el('strong',names));
+    const panel = el('div'), credit = el('strong');
+    const person = contributorLink(pages[i]);
+    if (person) person.onfocus = () => { paused = true; playback(); };
+    credit.append(person ?? names);
+    panel.append(el('p',role,'film-label'),credit);
     page.replaceChildren(panel);
     find('.film-count').textContent = String(i+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
     playback();

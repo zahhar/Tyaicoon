@@ -7,6 +7,7 @@ import re
 
 from shapely.geometry import Point, Polygon, shape
 
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 from .geography_osm import _coordinates, _tags, area_document
 
 
@@ -96,16 +97,37 @@ def compile_architecture(context, buildings, geography):
     """Resolve recipes against stable geographic IDs before the game loads."""
     if not (context.config.get("architecture_file") or context.config.get("architecture_imports")):
         return []
+    from .city_defaults import DECK_RECIPES, FIT_DECK, LANDMARKS
+    from .landmark_community_pitch import community_football_pitch
+    from .landmark_facades import diagonal_office, panel_hotel
     from .landmark_generic import GENERIC
+    from .landmark_halls import air_dome, clock_office, factory_hall
+    from .landmark_market import market_glazed_hall, market_hall, market_kiosks, market_pyramids
+    from .landmark_perimeter import glazed_highrise, panel_point_block, perimeter_bays
     from .landmark_ribbon import ribbon_block
-
-    from .city_defaults import LANDMARKS, DECK_RECIPES, FIT_DECK
-    recipes = dict(GENERIC, ribbon_block=ribbon_block)
+    from .model_platforms import coach_platform, platform_canopy
+    recipes = dict(GENERIC, ribbon_block=ribbon_block,
+        market_pyramids=market_pyramids,
+        market_glazed_hall=market_glazed_hall,
+        market_hall=market_hall,
+        market_kiosks=market_kiosks,
+        platform_canopy=platform_canopy,
+        coach_platform=coach_platform,
+        community_football_pitch=community_football_pitch,
+        diagonal_office=diagonal_office,
+        panel_hotel=panel_hotel,
+        air_dome=air_dome,
+        factory_hall=factory_hall,
+        clock_office=clock_office,
+        perimeter_bays=perimeter_bays,
+        panel_point_block=panel_point_block,
+        glazed_highrise=glazed_highrise,
+    )
     if LANDMARKS:
         recipes.update(LANDMARKS())
     features = {f["id"]: f for layer in (buildings, geography) for f in layer["features"]}
     _, south, _, north = context.bbox
-    metres_lon = 111320 * math.cos(math.radians((south + north) / 2))
+    metres_lon = metres_per_degree_lon((south + north) / 2)
     result = []
     targets = set()
     osm = None
@@ -123,7 +145,7 @@ def compile_architecture(context, buildings, geography):
         lon, lat = footprint.centroid.coords[0]
 
         def local(coords):
-            return [[(x - lon) * metres_lon, (lat - y) * 111132] for x, y in coords]
+            return [[(x - lon) * metres_lon, (lat - y) * METRES_PER_DEGREE_LAT] for x, y in coords]
 
         ring = local(footprint.coords if point_model else footprint.exterior.coords)
         x, z = zip(*ring)
@@ -160,7 +182,7 @@ def compile_architecture(context, buildings, geography):
             frame["carriageway_width_m"] = feature["properties"]["carriageway_width_m"]
         if spec["recipe"] in DECK_RECIPES:
             def geographic(point):
-                return [lon + point[0] / metres_lon, lat - point[1] / 111132]
+                return [lon + point[0] / metres_lon, lat - point[1] / METRES_PER_DEGREE_LAT]
 
             FIT_DECK(frame, feature, geography["features"], local, geographic)
         frame["part_rings"], frame["part_attributes"] = {}, {}
@@ -191,7 +213,6 @@ def compile_architecture(context, buildings, geography):
             if not line or line["geometry"]["type"] != "LineString":
                 raise ValueError(f"Missing deck alignment for {target}.")
             frame["line"] = local(line["geometry"]["coordinates"])
-        model = Model()
         if access := spec.get("roof_access"):
             for ramp in [access, *access.get("other_ramps", [])]:
                 drive = features.get(ramp["feature"])
@@ -216,15 +237,26 @@ def compile_architecture(context, buildings, geography):
                 frame["roof_aisles"].append(local(aisle["geometry"]["coordinates"]))
         if spec["recipe"] not in recipes:
             raise ValueError(f"Unknown recipe {spec['recipe']!r} for {target}. Choose from {sorted(recipes)}")
-        recipes[spec["recipe"]](model, frame)
-        if not model.parts:
-            raise ValueError(f"Empty landmark model for {target}.")
+
+        def compile_model():
+            model = Model()
+            recipes[spec["recipe"]](model, frame)
+            if not model.parts:
+                raise ValueError(f"Empty landmark model for {target}.")
+            return model.parts
+
+        if root := getattr(context, "build_cache", None):
+            from .build_cache import recipe
+
+            parts = recipe(root, spec, feature, frame, compile_model)
+        else:
+            parts = compile_model()
         result.append(
             dict(
                 target=target,
                 origin=[round(lon, 10), round(lat, 10)],
                 name=spec.get("name") or feature["properties"].get("name"),
-                parts=model.parts,
+                parts=parts,
                 evidence=spec["evidence"],
                 sources=spec["sources"],
             )

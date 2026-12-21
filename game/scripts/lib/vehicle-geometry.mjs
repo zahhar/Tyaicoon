@@ -42,7 +42,9 @@ export function sampleGeometry({includeStaged = false}) {
         boundingBox: box, computeBoundingBox() {},
       }, section.matrixWorld));
       const [x, y, z] = object.getWorldPosition(position).toArray();
-      if (sections.length) buses.push({id:stagedBus?staged:object.name.slice(10), x, y, z, xy:debug.streaming.model.unproject(x,z), sections, centerOnScreen:screen(x,y+1,z)});
+      const heading = new T.Vector3(1,0,0).transformDirection(object.matrixWorld);
+      if (sections.length) buses.push({id:stagedBus?staged:object.name.slice(10), type:'transit', x, y, z,
+        dx:heading.x, dz:heading.z, xy:debug.streaming.model.unproject(x,z), sections, centerOnScreen:screen(x,y+1,z)});
       return;
     }
     const far = object.name.startsWith('Far road traffic ');
@@ -50,18 +52,23 @@ export function sampleGeometry({includeStaged = false}) {
     if (!object.isInstancedMesh || (!far && (object.name !== 'paint' || !parent?.name.startsWith('Road traffic ')))) return;
     for (let i = 0; i < object.count; i++) {
       const hit = parent.userData.inspectMoving?.({instanceId:i})?.read?.();
-      const id = hit?.id?.slice('traffic-'.length);
+      // Far transit uses the same instanced renderer, but its inspection ID
+      // starts with "trip-" rather than "traffic-".
+      const transit = hit?.id?.startsWith('trip-');
+      const id = transit ? hit.id.slice(5) : hit?.id?.startsWith('traffic-') ? hit.id.slice(8) : null;
       if (!id) continue;
       object.getMatrixAt(i, matrix);
       world.multiplyMatrices(object.matrixWorld, matrix);
       const [x, y, z] = position.setFromMatrixPosition(world).toArray();
       const sections = [bound(object.geometry, world)];
-      const car = known.get(id);
+      const car = transit ? undefined : known.get(id);
       const lane=traffic.simulation?.net.lanes.get(car?.lane);
       const heading = new T.Vector3(1,0,0).transformDirection(world);
-      vehicles.push({id, x, y, z, sections, speed:car?.speed, lane:car?.lane, deck:car?.deck??lane?.deck, braking:car?.braking,
+      vehicles.push({id, type:transit?'transit':'road', mode:transit?hit.properties?.kind:undefined,
+        x, y, z, sections, speed:car?.speed, lane:car?.lane, deck:car?.deck??lane?.deck,
+        turn:car?.indicator, braking:car?.braking,
         predicted:car && {x:car.x,z:car.z,xy:car.xy,dx:car.dx,dz:car.dz,length:car.length,m:car.m},
-        laneContext:lane&&{from:lane.from,to:lane.to,way:lane.way,next:lane.next.map(move=>[move.lane.id,move.turn])},
+        laneContext:lane&&{from:lane.from,to:lane.to,way:lane.way,next:(lane.next??[]).map(move=>[move.lane.id,move.turn])},
         dx:heading.x, dz:heading.z, laneSpeedKph:lane?.speedKph, centerOnScreen:screen(x,y+.7,z)});
     }
   });
@@ -104,6 +111,18 @@ export function projectedBusEnvelope(body, fallbackY) {
     const f=a*body.length/2, s=b*body.width/2;
     return [body.x + f*body.dx - s*body.dz,y,body.z + f*body.dz + s*body.dx];
   })));
+}
+
+// Keep the full geometry for detection and a bounded, rounded copy for reports.
+export function overlapParticipant({id,type,mode,x,y,z,dx,dz,lane,deck,turn,speed,sections,predicted,laneContext}) {
+  const round = n => Number.isFinite(n) ? +n.toFixed(3) : null;
+  return {id,type,mode,x:round(x),y:round(y),z:round(z),dx:round(dx),dz:round(dz),
+    lane,deck,turn,speed:round(speed),
+    predicted:predicted && {x:round(predicted.x),z:round(predicted.z),dx:round(predicted.dx),
+      dz:round(predicted.dz),length:round(predicted.length),m:round(predicted.m)},
+    laneContext:laneContext && {...laneContext,next:laneContext.next.slice(0,4)},
+    sections:sections.slice(0,4).map(section=>section.slice(0,8).map(point=>point.map(round))),
+    sectionCount:sections.length};
 }
 
 // Work in world space. On separate decks the same map footprint is legitimate.

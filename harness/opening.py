@@ -45,8 +45,8 @@ from pathlib import Path
 import numpy as np
 
 from .context import ROOT, write_json
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
-M_PER_DEG = 111_320.0
 VERSION = 1
 
 
@@ -58,13 +58,14 @@ class Frame:
     """Local metres east / north of an origin (equirectangular, as the tiles)."""
 
     def __init__(self, lon, lat):
-        self.lon, self.lat, self.k = lon, lat, math.cos(math.radians(lat))
+        self.lon, self.lat = lon, lat
+        self.kx, self.ky = metres_per_degree_lon(lat), METRES_PER_DEGREE_LAT
 
     def xy(self, lon, lat):
-        return ((lon - self.lon) * M_PER_DEG * self.k, (lat - self.lat) * M_PER_DEG)
+        return ((lon - self.lon) * self.kx, (lat - self.lat) * self.ky)
 
     def lonlat(self, x, y):
-        return (self.lon + x / (M_PER_DEG * self.k), self.lat + y / M_PER_DEG)
+        return (self.lon + x / self.kx, self.lat + y / self.ky)
 
 
 class Tiles:
@@ -82,7 +83,7 @@ class Tiles:
         return None
 
     def near(self, lon, lat, metres):
-        dlat, dlon = metres / M_PER_DEG, metres / (M_PER_DEG * math.cos(math.radians(lat)))
+        dlat, dlon = metres / METRES_PER_DEGREE_LAT, metres / metres_per_degree_lon(lat)
         return [
             t
             for t in self.entries
@@ -828,7 +829,7 @@ def mini_tile(tiles, shot, spec, radius=170):
     lon, lat = spec["origin"]
     entry = tiles.at(lon, lat)
     tile = tiles.data(entry)
-    dlat, dlon = radius / M_PER_DEG, radius / (M_PER_DEG * math.cos(math.radians(lat)))
+    dlat, dlon = radius / METRES_PER_DEGREE_LAT, radius / metres_per_degree_lon(lat)
     box = [lon - dlon, lat - dlat, lon + dlon, lat + dlat]
     terrain = crop_lattice(tile["terrain"], box) if tile.get("terrain") else None
     tbox = terrain["bbox"] if terrain else box

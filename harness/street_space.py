@@ -8,6 +8,7 @@ from shapely import STRtree
 from shapely.geometry import LineString
 
 from .street_graph import direction_masks
+from .geo import metres_per_degree_lon
 
 # Approximate carriageway/path widths in metres where OSM has no measured width.
 CLASS_WIDTH = {
@@ -176,7 +177,7 @@ class StreetIndex:
 
     def __init__(self, bbox):
         self.lon, self.lat = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
-        self.xscale = 111320 * math.cos(math.radians(self.lat))
+        self.xscale = metres_per_degree_lon(self.lat)
         self.paths = []
         self.labels = []
         self.tree = None

@@ -53,6 +53,21 @@ class HeritageBlockTest(unittest.TestCase):
         model = build(L_PLAN, params, anchors={"yard": (25, 22)})
         self.assertTrue({"#c4553f", "#3f7a5c"} <= {p["color"] for p in model.parts})
 
+    def test_round_window_heads_are_semicircles(self):
+        glass = "#123456"
+        windows = dict(bay_m=3.4, width_m=1.2, height_m=1.8, color=glass, arched=True)
+        pointed = build(L_PLAN, dict(PARAMS, windows=windows))
+        round_ = build(L_PLAN, dict(PARAMS, windows=dict(windows, arch="round")))
+
+        def glass_part(model):
+            return next(p for p in model.parts if p["color"] == glass)
+
+        # Same window bodies; each head grows from one triangle to ARCH_STEPS of them.
+        self.assertGreater(len(glass_part(round_)["faces"]), len(glass_part(pointed)["faces"]))
+        self.assertAlmostEqual(max(v[1] for v in glass_part(round_)["vertices"]),
+                               max(v[1] for v in glass_part(pointed)["vertices"]), places=6)
+        self.assertEqual(build(L_PLAN, dict(PARAMS, windows=windows)).parts, pointed.parts)
+
     def test_far_city_proxy_is_a_hipped_body(self):
         spec = dict(recipe="heritage_block", target="test", params=PARAMS)
         pieces = massing_proxy(spec, Polygon(L_PLAN), lambda lon, lat: (lon, lat))

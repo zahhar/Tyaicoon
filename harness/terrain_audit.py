@@ -13,6 +13,7 @@ from shapely.geometry import Point, box
 
 from .base_layer import undelta_rows
 from .scene_tiles import Frame, elevation
+from .geo import METRES_PER_DEGREE_LAT
 
 
 def sample_tile(entry, lon, lat, frame):
@@ -45,8 +46,8 @@ def sample_tile(entry, lon, lat, frame):
     edge = min(
         (lon - west) * frame.metres_lon,
         (east - lon) * frame.metres_lon,
-        (lat - south) * 111132,
-        (north - lat) * 111132,
+        (lat - south) * METRES_PER_DEGREE_LAT,
+        (north - lat) * METRES_PER_DEGREE_LAT,
     )
     t = min(1, edge / patch["fade_m"])
     return base + (h - base) * t * t * (3 - 2 * t)

@@ -32,7 +32,7 @@ class Tracker(CityCommands):
         )
         self.cli("track", study, "transit", "--status", "skipped", "--note", "No routes in this area")
         result = self.cli("track", study)
-        self.assertIn("1/15 planned tasks complete", result)
+        self.assertIn("1/16 planned tasks complete", result)
         self.assertIn("1 in backlog", result)
         self.assertIn("Ask the surveyor", result)
         self.assertIn("Vertical datum \\| missing", result)
@@ -44,8 +44,21 @@ class Tracker(CityCommands):
         self.assertEqual(len(log["history"]), 7)
         self.assertEqual(log["tasks"]["east-bank"]["status"], "active")
         (study / "PROGRESS.md").unlink()
-        self.assertIn("2/16 planned tasks complete", self.cli("track", study))
+        self.assertIn("2/17 planned tasks complete", self.cli("track", study))
         self.assertIn("Check library archive", (study / "PROGRESS.md").read_text())
+
+    def test_registration_reminder_after_launch_including_existing_studies(self):
+        data = record(self.root, city="Harbor", task="brief", note="Keep this")
+        self.assertIn("registry", data["tasks"])
+        self.assertNotIn("After launch", self.cli("track", self.root))
+        del data["tasks"]["registry"]
+        path = self.root / "progress.json"
+        path.write_text(json.dumps(data))
+        self.cli("track", self.root, "release", "--status", "done", "--evidence", "launch.md")
+        self.assertIn("After launch", self.cli("track", self.root))
+        self.assertNotIn("registry", json.loads(path.read_text())["tasks"])
+        self.cli("track", self.root, "registry", "--status", "skipped", "--note", "Local only")
+        self.assertNotIn("After launch", self.cli("track", self.root))
 
     def test_existing_tracker_can_opt_in_to_water_without_losing_history(self):
         data = record(self.root, city="Old town", task="brief", note="Keep this")

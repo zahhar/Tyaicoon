@@ -10,7 +10,7 @@
 //            carry one; a richer thing spends its lines on itself
 //   city     legacy rotating line for kinds without discovery cards
 //   stories  optional longer notes. Short sourced threads are rendered in lines by discovery.js.
-//   note     for views that say "now" about vehicles: they follow the timetable, not a live position
+//   note     how the displayed times relate to the timetable and operator reports
 //   sources  the footnotes: who, when and how, identical sources sharing one numeral; past four, one publisher and date share one
 //            footnote; a line is never dropped to save a source line
 //
@@ -23,7 +23,7 @@
 import {sourceLine, sourceKey, numberSources, statusOf, floorsText, rankText, number, plural, km, ordinal, about, dateText, seriesAt} from './fact-text.js';
 import {streetGloss} from './walk.js';
 import {discovery, rideRows} from './discovery.js';
-import {metresBetween} from './transit-lookup.js';
+import {metresBetween, departureTime} from './transit-lookup.js';
 import {poolFor, chooseCity} from './city-pool.js';
 
 // Only an estimate carries a sign; a derived value is cited in its source line ("counted from …", "derived from …").
@@ -153,10 +153,15 @@ function buildingHeader(c) {
 // --- Stop ---------------------------------------------------------------------------------------------------------------------
 function stopLines(c) {
   const t = c.thing ?? {}, thing = [], place = [];
-  if (!t.stop) return {thing, place};          // no match in the timetable: place lines only (and the city line)
+  if (!t.stop && !c.transit?.next?.length) return {thing, place};          // no match in the timetable: place lines only (and the city line)
   const routes = val(t.routes) ?? {}, live = c.transit;
   const tt = sceneFact('Derived', 'gtfs', c.serviceDate ?? t.stop?.date);
-  if (live?.next?.length) thing.push(line(c, 'next', 'Next', live.next.map(d => `${d.route} ${d.time}`).join(' · '), tt, {why: 'Scheduled departures after the city time now; real delays are not known here.'}));
+  if (live?.next?.length) {
+    const predicted = live.next.some(d => d.expected != null || d.cancelled);
+    thing.push(line(c, 'next', 'Next', live.next.map(d => `${d.route} ${departureTime(d)}`).join(' · '), tt, {why: predicted
+      ? 'Times marked "live" use operator reports. Other times follow the timetable unless cancelled.'
+      : 'Scheduled departures after the city time now; real delays are not known here.'}));
+  }
   const refs = routeList(routes);
   if (refs.length) {
     const routeAction = ({ref, mode}) => {
@@ -185,7 +190,7 @@ function vehicleLines(c) {
   const r = c.route, live = c.live ?? {}, thing = [];
   const tt = sceneFact('Derived', 'gtfs', c.serviceDate);
   if (live.nextStop) thing.push(line(c, 'nextStop', 'Next stop', `${live.nextStop}${live.nextTime ? ` at ${live.nextTime}` : ''}`, tt,
-    {action: live.nextStopId && c.nextStopSelectable ? {do: 'stop', id: live.nextStopId} : null, why: 'From the simulated position on the scheduled trip.'}));
+    {action: live.nextStopId && c.nextStopSelectable ? {do: 'stop', id: live.nextStopId} : null, why: c.predicted ? 'Arrival estimated from the latest operator report.' : 'From the simulated position on the scheduled trip.'}));
   if (r) {
     const ends = val(r.ends);
     const route = [ends?.length === 2 ? `${ends[0]} to ${ends[1]}` : '', val(r.length_m) ? km(val(r.length_m)) : '', val(r.stops) ? `${val(r.stops)} stops` : ''].filter(Boolean).join(', ');
@@ -315,7 +320,7 @@ export function buildDetails(sel) {
   if (lead?.length) {
     const ids = new Set(lead.map(l => l.id));
     if (ids.has('discover-due')) {
-      const later = c.transit.next.slice(1).map(d => d.route + ' ' + d.time).join(' · ');
+      const later = c.transit.next.slice(1).map(d => d.route + ' ' + departureTime(d)).join(' · ');
       thing = thing.flatMap(item => item.id !== 'next' ? [item] : later ? [{...item, label:'Later', text:later}] : []);
     }
     // A local comparison has priority in the preview. Keep its direct ride in More.
@@ -333,6 +338,11 @@ export function buildDetails(sel) {
     }
     thing = [...lead, ...extra, ...thing.filter(l => !ids.has(l.id))];
     place = place.filter(l => !ids.has(l.id));
+  }
+  // The discovery preview may have rewritten the next stop. Mark its actual arrival in either layout.
+  if (c.type === 'vehicle' && c.predicted && c.live?.nextTime) {
+    const next = thing.find(item => item.id === 'nextStop');
+    if (next) next.text += ' (live)';
   }
   const glosses = c.city?.cards?.glosses;
   for (const line of [...thing, ...place]) {
@@ -374,7 +384,9 @@ export function buildDetails(sel) {
   const headerMark = marks[0];
   cited.forEach((l, i) => { l.mark = marks[i + 1]; });
   const sayNow = sel.type === 'vehicle' || (sel.type === 'stop' && thing.some(l => l.id === 'next' || l.id === 'discover-due'));
-  const note = sayNow ? `Follows the timetable for ${dateText(sel.serviceDate) || 'the service date'}, not a live position.` : null;
+  const prediction = c.predicted || c.transit?.next?.some(d => d.expected != null || d.cancelled);
+  const observation = c.observedTime ? 'Last report at '+c.observedTime+'. ' : '';
+  const note = sayNow && prediction ? observation+'Predictions use operator reports. Vehicle movement is simulated.' : sayNow ? `Follows the timetable for ${dateText(sel.serviceDate) || 'the service date'}, not a live position.` : null;
   const outbuilding = Boolean(val(c.thing?.outbuilding));
 
   // A stop's kind from the modes that call there: "Bus and trolleybus stop".

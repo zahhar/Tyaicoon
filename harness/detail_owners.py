@@ -27,10 +27,10 @@ from collections import defaultdict
 
 from shapely import STRtree, union_all
 from shapely.geometry import box, shape
+from .geo import METRES_PER_DEGREE_LON_EQUATOR as METRES_LON_EQUATOR
 
 OVERLAP = 0.5  # share of the smaller footprint, as the massing seams stage counts a pair
 METRES_LAT = 110_540  # local metric approximation for areas only; the decision uses lon/lat points and boxes
-METRES_LON_EQUATOR = 111_320
 
 
 def references(scene):

@@ -1,4 +1,5 @@
 import {AdditiveBlending, BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Points, ShaderMaterial} from 'three';
+import {uploadInstances} from './traffic-motion.js';
 
 // Smooth vehicle lamps through twilight using the city's solar elevation.
 // Values are shared by each instanced vehicle family; no per-car light objects are created.
@@ -57,22 +58,30 @@ export function trafficLampPoints(scene, capacity) {
   points.raycast=()=>{};
   scene.add(points);
   let count=0;
+  function write(start,matrix,spec) {
+    const m=matrix.elements;
+    const height=Math.min(.64,spec.height*.52-.31);
+    for(let i=0;i<4;i++){
+      const x=(i<2?1:-1)*(spec.length*.55),z=(i%2?1:-1)*spec.width*.32;
+      positions.setXYZ(start+i,m[12]+m[0]*x+m[4]*height+m[8]*z,
+        m[13]+m[1]*x+m[5]*height+m[9]*z,m[14]+m[2]*x+m[6]*height+m[10]*z);
+    }
+  }
   return {
     begin(amount){count=0;material.uniforms.amount.value=amount;},
     place(matrix,spec){
       if(material.uniforms.amount.value<.02 || count+4>positions.count)return;
-      const m=matrix.elements;
-      const height=Math.min(.64,spec.height*.52-.31);
-      for(let i=0;i<4;i++){
-        const x=(i<2?1:-1)*(spec.length*.55),z=(i%2?1:-1)*spec.width*.32;
-        positions.setXYZ(count++,m[12]+m[0]*x+m[4]*height+m[8]*z,
-          m[13]+m[1]*x+m[5]*height+m[9]*z,m[14]+m[2]*x+m[6]*height+m[10]*z);
-      }
+      const start=count;
+      write(start,matrix,spec);
+      count+=4;
+      return start;
     },
+    move:write,
+    upload(){uploadInstances(positions,count);},
     end(){
       geometry.setDrawRange(0,count);
       points.visible=count>0;
-      if(count)positions.needsUpdate=true;
+      uploadInstances(positions,count);
     },
     dispose(){points.removeFromParent();geometry.dispose();material.dispose();}
   };

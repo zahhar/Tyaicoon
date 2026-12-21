@@ -25,6 +25,10 @@ from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 
 from .traffic_controls import InventoryUnavailable, point_feature
+from .geo import NorthFrame
+
+# Kept importable: city code outside this repository imports it from here.
+Frame = NorthFrame
 
 # Coded values of the supports layer ("svfr_Atr_aukstis", "svfr_Atr_g_ilgis", "svfr_Atr_spalva", "svfr_Atr_tipas").
 HEIGHT_M = {1: 1.35, 2: 4.0, 3: 6.0, 4: 8.0}
@@ -130,20 +134,6 @@ def municipal_supports(context, boundary, spec):
     except (FileNotFoundError, InventoryUnavailable):
         return {}, {}, dict(availability="unavailable")
     return supports, arms, dict(availability="available", **stats)
-
-
-class Frame:
-    """Local metres around a WGS84 origin (equirectangular; ample for metre-scale checks within a district)."""
-
-    def __init__(self, lon, lat):
-        self.lon, self.lat = lon, lat
-        self.kx, self.ky = 111320 * math.cos(math.radians(lat)), 111132
-
-    def to(self, c):
-        return ((c[0] - self.lon) * self.kx, (c[1] - self.lat) * self.ky)
-
-    def back(self, xy):
-        return [round(xy[0] / self.kx + self.lon, 8), round(xy[1] / self.ky + self.lat, 8)]
 
 
 class Streets:
@@ -278,7 +268,7 @@ def mount_signals(features, supports=None, arms=None, rules=None, source=None):
         return dict(heads=0, supports=0)
     lon = sum(f["geometry"]["coordinates"][0] for f in heads) / len(heads)
     lat = sum(f["geometry"]["coordinates"][1] for f in heads) / len(heads)
-    frame = Frame(lon, lat)
+    frame = NorthFrame(lon, lat)
     streets = Streets(features, frame, rules["crossing_half_width_m"])
     groups = defaultdict(list)
     for f in heads:

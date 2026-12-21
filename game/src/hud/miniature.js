@@ -1,9 +1,22 @@
 import * as T from 'three';
 
+const paintMaterial = () => new T.MeshLambertMaterial({vertexColors:true, emissive:0x16121a});
+const inkMaterial = map => new T.MeshBasicMaterial({map,alphaTest:.32,side:T.DoubleSide});
+
+// Keep both programs available even after the last nearby discovery leaves
+// the scene. The templates have no geometry or lettering to upload.
+export function miniatureTemplate() {
+  const root = new T.Group();
+  const map = new T.Texture();
+  map.colorSpace = T.SRGBColorSpace;
+  root.add(new T.Mesh(new T.BufferGeometry(), paintMaterial()), new T.Mesh(new T.BufferGeometry(), inkMaterial(map)));
+  return root;
+}
+
 // Batch each independently animated part into one coloured mesh. Only lettering needs a texture.
 export function miniature(recipe) {
   const root = new T.Group(), motion = [], resources = new Set();
-  const material = new T.MeshLambertMaterial({vertexColors:true, emissive:0x16121a});
+  const material = paintMaterial();
   resources.add(material);
   function build(parent, draw) {
     const positions = [], normals = [], colors = [];
@@ -45,7 +58,7 @@ export function miniature(recipe) {
         ctx.fillText(label,256,canvas.height*.54,502);
         const map=new T.CanvasTexture(canvas);
         map.colorSpace=T.SRGBColorSpace;
-        const ink=new T.MeshBasicMaterial({map,alphaTest:.32,side:T.DoubleSide});
+        const ink=inkMaterial(map);
         const plane=new T.PlaneGeometry(w,h);
         for (const resource of [map,ink,plane]) resources.add(resource);
         const sign=new T.Mesh(plane,ink);

@@ -19,13 +19,14 @@ from . import city_defaults as defaults
 import hashlib
 import json
 import math
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from shapely.geometry import LineString, Point
 from shapely.ops import substring
 
-from .signal_supports import Frame
+from .geo import NorthFrame
 from .transit_junctions import DEFAULTS as STAGE1
 from .transit_junctions import (
     STAGE_NODES,
@@ -80,7 +81,7 @@ def load_network(bundle, nodes, rules):
         sum(c[0] for c in node_ll.values()) / len(node_ll),
         sum(c[1] for c in node_ll.values()) / len(node_ll),
     ]
-    frame = Frame(*centre)
+    frame = NorthFrame(*centre)
     network = Network(data, frame)
     network.by_segment = defaultdict(list)
     ways_at = defaultdict(set)
@@ -114,6 +115,57 @@ def load_network(bundle, nodes, rules):
         platforms=platforms,
         centre=centre,
     )
+
+
+def platform_aliases(platforms, stops, frame, limit):
+    """Find conservative, estimated aliases for stops without an explicit platform ID.
+
+    Names must agree and the observed coordinates must be close. A platform
+    already assigned to another GTFS stop is eligible only when that stop
+    has the same name and is within 3 m. Distinct nearby platforms remain
+    ambiguous. The normal lane and along-shape gates still apply afterwards.
+    """
+    from shapely.strtree import STRtree
+
+    def name(value):
+        return " ".join(unicodedata.normalize("NFKC", value or "").casefold().split())
+
+    if not platforms:
+        return {}
+    points = [Point(frame.to(p["xy"])) for p in platforms]
+    tree = STRtree(points)
+    explicit = {str(p["gtfsStopId"]) for p in platforms if p.get("gtfsStopId")}
+    aliases = {}
+    for stop_id, row in stops.items():
+        stop_id = str(stop_id)
+        if stop_id in explicit or len(row) < 3 or not name(row[0]):
+            continue
+        point = Point(frame.to((row[1], row[2])))
+        candidates = []
+        for i in tree.query(point, predicate="dwithin", distance=limit):
+            platform = platforms[i]
+            if name(platform.get("name")) != name(row[0]):
+                continue
+            other_id = platform.get("gtfsStopId")
+            eligible = True
+            if other_id:
+                other = stops.get(str(other_id))
+                eligible = bool(other and len(other) >= 3 and name(other[0]) == name(row[0])
+                                and point.distance(Point(frame.to((other[1], other[2])))) <= 3.0)
+            candidates.append((point.distance(points[i]), str(platform["id"]), i, eligible))
+        if not candidates:
+            continue
+        candidates.sort()
+        best = candidates[0][2]
+        if not candidates[0][3]:
+            continue
+        # Multiple representations of the same physical platform are safe
+        # only when they bind to the same lanes and lie within one metre.
+        if any(set(platforms[i].get("lanes", [])) != set(platforms[best].get("lanes", []))
+               or points[i].distance(points[best]) > 1.0 for _, _, i, _ in candidates[1:]):
+            continue
+        aliases[stop_id] = dict(platforms[best], binding="Estimated")
+    return aliases
 
 
 # ------------------------------------------------------------------------------------------------ lane choice
@@ -720,6 +772,7 @@ def shape_pieces(ctx, key, pts, patterns, rules, connectors, paved):
                 piece=here,
                 binding=platform.get("binding", "Estimated"),
                 platform=platform["id"],
+                **({"platformMatch": "name and proximity"} if s["stop"] in ctx.get("platform_aliases", ()) else {}),
             )
         )
 
@@ -932,6 +985,13 @@ def lane_slice(bundle, nodes=STAGE_NODES, rules=None, log=print):
             rects.append(_box(min(x0, x1), min(z0, z1), max(x0, x1), max(z0, z1)))
         ctx["region"] = unary_union(rects)
     transit = json.loads((bundle / ctx["scene"]["liveTransit"]["file"]).read_text())
+    aliases = platform_aliases(ctx["data"].get("platforms", []), transit["stops"], ctx["frame"],
+                               rules["stop_platform_m"])
+    for stop_id, platform in aliases.items():
+        ctx["platforms"][stop_id].append(platform)
+    ctx["platform_aliases"] = set(aliases)
+    ctx["stop_points"] = {str(k): Point(ctx["frame"].to((v[1], v[2])))
+                          for k, v in transit["stops"].items() if len(v) >= 3}
     by_shape = defaultdict(list)
     for pattern in transit["patterns"]:
         by_shape[pattern["shape"]].append(pattern)
@@ -975,6 +1035,21 @@ def gate(stage):
     network = stage["ctx"]["network"]
     split, problems, bridges = Counter(), [], []
     stops = Counter()
+    platform_evidence = Counter()
+    ctx = stage["ctx"]
+    for shape in stage["shapes"].values():
+        for stop in shape["stops"]:
+            if stop.get("lane"):
+                platform_evidence["linked by name and proximity" if stop.get("platformMatch")
+                                  else "linked by explicit ID"] += 1
+            elif stop["unlinked"] == "no platform with this stop's GTFS id in the lane network":
+                point = ctx.get("stop_points", {}).get(stop["stop"])
+                region = ctx.get("region")
+                category = ("missing platform outside coverage" if region is not None and point is not None
+                            and not region.covers(point) else "missing platform inside or unknown coverage")
+                platform_evidence[category] += 1
+            else:
+                platform_evidence["unlinked for other reasons"] += 1
     joints = Counter()
     for key, shape in stage["shapes"].items():
         pieces = shape["pieces"]
@@ -1133,6 +1208,7 @@ def gate(stage):
         shape_share={k: round(100 * v / total, 1) for k, v in sorted(split.items())},
         joints=dict(joints),
         stops=dict(stops),
+        platform_evidence=dict(platform_evidence),
         bridged_gaps=dict(
             count=len(bridges), metres=round(sum(bridges), 1), longest_m=round(max(bridges, default=0), 1)
         ),
@@ -1223,6 +1299,8 @@ def serialise(stage):
                     curbOffsetM=None,
                     platformDistanceM=platform.get("distanceM"),
                 )
+                if st.get("platformMatch"):
+                    entry["platformMatch"] = st["platformMatch"]
             else:
                 entry.update(lane=None, unlinked=st["unlinked"])
             stops.append(entry)
@@ -1377,7 +1455,7 @@ def command(args):
     (out / "transit-lanes-report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     print(
         json.dumps(
-            {k: report[k] for k in ("shapes", "connectors", "shape_share", "stops", "joints", "problems")},
+            {k: report[k] for k in ("shapes", "connectors", "shape_share", "stops", "platform_evidence", "joints", "problems")},
             ensure_ascii=False,
         )
     )

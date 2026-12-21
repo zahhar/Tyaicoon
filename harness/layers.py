@@ -135,7 +135,7 @@ def signs(context, scene, models):
             bool(signs.get("names")),
             models,
             inventory.get("osm_snapshot"),
-            fabric_of=fabric_preview(context),
+            fabric_of=fabric_preview(context, scene["buildings"]),
             form=signs.get("form", "city"),
             streets=signs.get("streets"),
             tiers=tuple(signs.get("tiers", (1, 2))),
@@ -166,3 +166,151 @@ def finish(context, scene, args):
         from .activity import compile_activity
 
         compile_activity(context, scene)
+
+
+def airfield_lights(context, slots, args):
+    """Runway, taxiway and approach lights and PAPI of an area with an `airfield` block (harness/airfield_lights.py)."""
+    if not context.config.get("airfield"):
+        return
+    from .airfield_lights import blocked_areas, light_layer
+    from .buildings import projection
+    from .geography_osm import area_document
+
+    metres, wgs84 = projection(context.bbox)
+    layer = light_layer(
+        context,
+        area_document(context),
+        metres,
+        wgs84,
+        blocked_areas(slots["buildings"], slots["geography"], metres),
+    )
+    if layer:
+        slots["metrics"]["airfield_lights"] = layer.pop("summary")
+        slots["airfield_lights"] = layer
+
+
+def airfield_objects(context, slots, args):
+    """Control tower, windsocks, jet bridges, floodlight masts, fence and ground vehicles of an area with an `airfield`
+    block (harness/airfield_objects.py)."""
+    if not context.config.get("airfield"):
+        return
+    from .airfield_objects import blocked_areas, object_layer
+    from .buildings import projection
+    from .geography_osm import area_document
+
+    metres, wgs84 = projection(context.bbox)
+    layer = object_layer(
+        context,
+        area_document(context),
+        metres,
+        wgs84,
+        blocked_areas(slots["buildings"], slots["geography"], metres),
+    )
+    if layer:
+        slots["metrics"]["airfield_objects"] = layer.pop("summary")
+        slots["airfield_objects"] = layer
+
+
+def airfield_network(context, slots, args):
+    """Taxi graph, runway ends, stands, holding positions and runway exits of an area with an `airfield` block
+    (harness/airfield_network.py): the `airfield_network` block of the scene, docs/SCENES.md."""
+    if not context.config.get("airfield"):
+        return
+    from .airfield_network import network_layer
+    from .geo import NorthFrame
+    from .geography_osm import area_document
+
+    west, south, east, north = context.bbox
+    origin = [(west + east) / 2, (south + north) / 2]
+    frame = NorthFrame(*origin)
+    layer = network_layer(context, area_document(context), lambda lon, lat: frame.to((lon, lat)), origin)
+    if layer:
+        slots["metrics"]["airfield_network"] = layer.pop("summary")
+        slots["airfield_network"] = layer
+
+
+def fabric_reference_check(context, s, args):
+    """The reviewed places (`fabric_reference_file`) against the finished fabric: after the education and activity
+    stages, because the street check reads the address labels the activity stage writes and counts only buildings the
+    rules decided. A mismatch stops the build (the engine's architecture stage does the same after its education and
+    fountain builders). A district scene is a partial check, as in the engine: the file lists the whole city, so `min`
+    and the entries of other districts are not checked here (`fabric_reference_scope: "city"` in the area configuration
+    keeps the whole check, for an area that is the whole city). The refine pass and the review of the joined atlas are
+    the whole check."""
+    if reference := context.config.get("fabric_reference_file"):
+        from . import fabric_reference
+
+        scope = context.config.get("fabric_reference_scope", "district")
+        if scope not in ("district", "city"):
+            raise ValueError(f'fabric_reference_scope must be "district" or "city", not {scope!r}')
+        partial = scope == "district"
+        check = fabric_reference.Check(
+            fabric_reference.load_file(context.reference(reference)), partial=partial
+        )
+        targets = {model["target"] for model in s.get("architecture", [])}
+        for feature in s["buildings"]["features"]:
+            check.see(feature["id"], feature["properties"], feature["id"] in targets)
+        mismatches, unmatched = check.result()
+        if mismatches:
+            raise ValueError(
+                f"{reference}: the built fabric differs from the reference places\n"
+                + fabric_reference.render(
+                    mismatches,
+                    unmatched,
+                    skipped=check.not_rule_decided(),
+                    not_checked=check.min_not_checked(),
+                    partial=partial,
+                )
+            )
+        s["metrics"]["buildings"]["fabric_reference"] = dict(
+            mismatches=0,
+            unmatched=unmatched,
+            not_rule_decided=check.not_rule_decided(),
+            **({"partial": True} if partial else {}),
+            **({"min_not_checked": dict(check.min_not_checked())} if check.min_not_checked() else {}),
+        )
+
+
+def fabric(context, s, args):
+    from .building_fabric import assign_fabric, fabric_metrics
+
+    # The engine matches the register records to these footprints, rejects those that do not describe them (docs/BUILD.md
+    # "Checked records") and returns the whole report: counts, `rejected_by`, `rejected_records` and the rest all go into the scene.
+    facts_report, reviewed_skips = {}, {}
+    counts = assign_fabric(context, s["buildings"], s.get("architecture", []), facts_report, reviewed_skips)
+    s["metrics"]["buildings"].update(fabric_metrics(s["buildings"]["features"]), fabric_families=counts)
+    if reviewed_skips:  # the decisions the profile's reviewed contexts refused each rule (docs/BUILD.md)
+        s["metrics"]["buildings"]["fabric_reviewed_skipped"] = dict(sorted(reviewed_skips.items()))
+    if facts_report:
+        known = {source["url"] for source in s["sources"]}
+        s["sources"].extend(credit for credit in facts_report.pop("credits") if credit["url"] not in known)
+        s["metrics"]["buildings"]["fabric_fact_records"] = facts_report
+
+
+def architecture(context, scene, args, *, signs_first=False):
+    from .architecture import compile_architecture
+    from .streetscape import compile_streetscapes
+
+    config = context.config
+    models = compile_architecture(context, scene["buildings"], scene["geography"])
+    if "monuments" in config:
+        from .monuments import compile_monuments
+
+        public_art, scene["monument_views"], scene["metrics"]["monuments"] = compile_monuments(
+            config, scene["geography"], scene["buildings"]
+        )
+        models.extend(public_art)
+    if signs_first:
+        signs(context, scene, models)
+    models.extend(compile_streetscapes(context, scene["buildings"]))
+    if profile := config.get("fuel_stations_file") or getattr(args, "fuel_profile", None):
+        from .fuel_stations import compile_stations, load_catalog
+
+        compile_stations(scene, *load_catalog(context.reference(profile)), models)
+    if not signs_first:
+        signs(context, scene, models)
+    if models:
+        scene["architecture"] = models
+        if len({model["target"] for model in models}) != len(models):
+            raise ValueError("A feature can have only one architectural treatment.")
+    return models

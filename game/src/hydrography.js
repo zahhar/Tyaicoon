@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {subdivideTriangle} from './roofs.js';
+import {weather} from './weather.js';
+import {bankSections} from './city-ranges.js';
 
 export function pointInRings(x, y, rings) {
   let inside = false;
@@ -10,6 +12,15 @@ export function pointInRings(x, y, rings) {
     }
   }
   return inside;
+}
+
+function surfaceBounds(rings) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const ring of rings) for (const [x, z] of ring) {
+    x0 = Math.min(x0, x); z0 = Math.min(z0, z);
+    x1 = Math.max(x1, x); z1 = Math.max(z1, z);
+  }
+  return [x0, z0, x1, z1];
 }
 
 function segments(points) {
@@ -23,14 +34,43 @@ function fractionAlong(x, z, edge) {
   return THREE.MathUtils.clamp(((x-edge.a[0])*edge.dx+(z-edge.a[1])*edge.dz)/edge.length**2, 0, 1);
 }
 
-function nearest(x, z, edges) {
-  let min = Infinity, hit;
-  for (const e of edges) {
-    const fraction = fractionAlong(x, z, e);
-    const d = (x-e.a[0]-fraction*e.dx)**2 + (z-e.a[1]-fraction*e.dz)**2;
-    if (d < min) { min = d; hit = e; }
+function distanceSquared(x, z, edge) {
+  const fraction = fractionAlong(x, z, edge);
+  return (x-edge.a[0]-fraction*edge.dx)**2 + (z-edge.a[1]-fraction*edge.dz)**2;
+}
+
+// Consecutive edges usually follow the same reach. Bound them in short runs
+// so a sample can skip distant bends without changing the order of the edges.
+function nearestSegment(edges) {
+  const blocks = [], size = 12;
+  for (let start = 0; start < edges.length; start += size) {
+    const end = Math.min(start + size, edges.length);
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (let i = start; i < end; i++) {
+      const {a, b} = edges[i];
+      x0 = Math.min(x0, a[0], b[0]); z0 = Math.min(z0, a[1], b[1]);
+      x1 = Math.max(x1, a[0], b[0]); z1 = Math.max(z1, a[1], b[1]);
+    }
+    // Allow for rounding in the projection onto an endpoint.
+    blocks.push({start, end, x0:x0-1e-8, z0:z0-1e-8, x1:x1+1e-8, z1:z1+1e-8});
   }
-  return hit;
+  // Nearby samples often share an edge. Its distance is an upper bound only:
+  // the first edge in source order must still win every tie.
+  let last = 0;
+  return (x, z) => {
+    if (!edges.length) return;
+    let best = last, min = distanceSquared(x, z, edges[last]);
+    for (const block of blocks) {
+      const dx = Math.max(block.x0-x, 0, x-block.x1), dz = Math.max(block.z0-z, 0, z-block.z1);
+      if (dx*dx + dz*dz > min) continue;
+      for (let i = block.start; i < block.end; i++) {
+        const d = distanceSquared(x, z, edges[i]);
+        if (d < min || (d === min && i < best)) { min = d; best = i; }
+      }
+    }
+    last = best;
+    return edges[best];
+  };
 }
 
 function waterMaterial(style, clock) {
@@ -42,7 +82,8 @@ function waterMaterial(style, clock) {
     shader.uniforms.glint = {value: style?.glint ?? .12};
     shader.vertexShader = 'attribute vec2 current; varying vec2 waterPoint; varying vec2 drift;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nwaterPoint=position.xz; drift=current;');
-    shader.fragmentShader = `uniform float waterTime, glint;
+    shader.fragmentShader = `#define SNOW_WATER
+      uniform float waterTime, glint;
       uniform vec3 skyTint;
       varying vec2 waterPoint, drift;
       float hashPoint(vec2 v) { return fract(sin(dot(mod(v,193.),vec2(57.17,113.51)))*4375.13); }
@@ -60,6 +101,7 @@ function waterMaterial(style, clock) {
         float w=mix(waves(waterPoint-drift*cycle*.80,t*.44*stillness),
                     waves(waterPoint-drift*mod(cycle+8.,16.)*.80,t*.44*stillness),blend);
         float detail=1.-smoothstep(.2,2.,max(fwidth(waterPoint.x),fwidth(waterPoint.y)));
+        detail*=1.-cityWeather.ice;
         float fresnel=pow(1.-abs(dot(normalize(vViewPosition),mat3(viewMatrix)*vec3(0.,1.,0.))),2.);
         float reflection=.12+fresnel*(.20+.32*noiseAt(waterPoint*.073));
         diffuseColor.rgb=mix(diffuseColor.rgb,skyTint,reflection);
@@ -101,7 +143,7 @@ function* waterSteps(layer, model, scene, datum, summer, fixedFrame, ground, pro
   const terrain = (x, z) => building ? ground(x, z) : model.elevation(x, z);
   const records = layer.features.filter(f => !f.properties.underground);
   const surfaces = [], pickable = [], time = {value:0}, materials = new Map(), boats = [];
-  const banks = [];
+  const banks = [], sections = bankSections();
   const channels = records.filter(f => f.properties.role === 'channel').map(f => ({
     f, edges: segments(f.geometry.coordinates.map(model.project)),
   }));
@@ -124,18 +166,20 @@ function* waterSteps(layer, model, scene, datum, summer, fixedFrame, ground, pro
     // Profile points carry absolute elevations in the same datum as a water plane.
     const profile = segments((level?.profile ?? []).map(([lon, lat, elevation]) =>
       [...model.project([lon, lat]), elevation - datum]));
+    const nearestProfile = nearestSegment(profile);
     const planeOrigin = level?.origin ? model.project(level.origin) : null;
     const height = (x, z) => {
       if (profile.length) {
-        const edge = nearest(x, z, profile);
+        const edge = nearestProfile(x, z);
         return THREE.MathUtils.lerp(edge.a[2], edge.b[2], fractionAlong(x, z, edge));
       }
       if (!planeOrigin) return terrain(x, z) + .22;
       const [ox, oz] = planeOrigin;
       return level.elevation - datum + (x-ox)*level.east - (z-oz)*level.north;
     };
-    surfaces.push({rings, height, bankApron: profile.length > 0});
+    surfaces.push({rings, bounds: surfaceBounds(rings), height, bankApron: profile.length > 0});
     // Close the vertical face between the locally horizontal water and the shoreline cut in the terrain.
+    let previousRing;
     for (const ring of rings) for (const edge of segments(ring)) {
       // A clipped river may meet lower terrain beyond the detailed surface.
       // Continue the existing vertical face beneath long, axis-aligned cuts
@@ -145,14 +189,23 @@ function* waterSteps(layer, model, scene, datum, summer, fixedFrame, ground, pro
       const depth = cut ? 10 : .75;
       const steps=Math.ceil(edge.length/3);
       yield;
-      for (let i=0;i<steps;i++) {
-        const a=[edge.a[0]+edge.dx*i/steps,edge.a[1]+edge.dz*i/steps];
-        const b=[edge.a[0]+edge.dx*(i+1)/steps,edge.a[1]+edge.dz*(i+1)/steps];
-        const bottom=p=>[p[0],Math.min(height(...p),ground(...p))-depth,p[1]];
+      // The two wall triangles and the next step share the same vertical edge.
+      // Sample its water profile and terrain once, including at a clipped bank.
+      const bankAt = i => {
+        const x = edge.a[0] + edge.dx*i/steps, z = edge.a[1] + edge.dz*i/steps;
+        const water = height(x, z), land = ground(x, z);
         // Tile skirts close high shores. While the base loads, a remote height can belong
         // to an unrelated hill. Keep the temporary lip just above the water surface.
-        const top=p=>[p[0],(provisional ? height(...p) : Math.max(height(...p),ground(...p)))+.10,p[1]];
-        banks.push(...bottom(a),...top(a),...bottom(b),...bottom(b),...top(a),...top(b));
+        return {x, z, bottom: Math.min(water, land)-depth, top: (provisional ? water : Math.max(water, land))+.10};
+      };
+      let a = bankAt(0);
+      for (let i=1;i<=steps;i++) {
+        const b = bankAt(i);
+        sections.segment(banks.length / 3, a, b, previousRing !== ring);
+        previousRing = ring;
+        banks.push(a.x,a.bottom,a.z, a.x,a.top,a.z, b.x,b.bottom,b.z,
+          b.x,b.bottom,b.z, a.x,a.top,a.z, b.x,b.top,b.z);
+        a = b;
       }
     }
     const axes = channels.filter(({f:c}) => f.properties.channelIds?.includes(c.properties.hydroId));
@@ -160,13 +213,25 @@ function* waterSteps(layer, model, scene, datum, summer, fixedFrame, ground, pro
     shape.holes = rings.slice(1).map(r => new THREE.Path(r.map(([x,z])=>new THREE.Vector2(x,-z))));
     const flat = new THREE.ShapeGeometry(shape), pos = flat.attributes.position;
     const coords = [], currents = [], edges = axes.flatMap(({f:c,edges}) => edges.map(e => ({...e, flow:c.properties.flow})));
+    const nearestCurrent = nearestSegment(edges);
+    // Keep a single sample for every shared corner and subdivision midpoint.
+    // Emit the same unindexed triangles so normals and picking stay unchanged.
+    const corners = new Array(pos.count);
+    const corner = i => corners[i] ??= new THREE.Vector2().fromBufferAttribute(pos,i);
     for (let i=0;i<flat.index.count;i+=3) {
       yield;
-      const tri = [0,1,2].map(j=>new THREE.Vector2().fromBufferAttribute(pos,flat.index.getX(i+j)));
+      const tri = [0,1,2].map(j=>corner(flat.index.getX(i+j)));
       // A plane survives coarse triangulation. A profiled reach needs samples around bends.
       subdivideTriangle(...tri, profile.length ? 12 : edges.length ? 55 : Infinity, (...points)=>{
-        for (const {x,y} of points) {
-          const e = nearest(x,-y,edges), sign = e?.flow === 'downstream' ? 1 : e?.flow === 'reverse' ? -1 : 0;
+        for (const point of points) {
+          const {x, y, waterIndex} = point;
+          if (waterIndex !== undefined) {
+            coords.push(x,coords[waterIndex*3+1],-y);
+            currents.push(currents[waterIndex*2],currents[waterIndex*2+1]);
+            continue;
+          }
+          point.waterIndex = coords.length / 3;
+          const e = nearestCurrent(x,-y), sign = e?.flow === 'downstream' ? 1 : e?.flow === 'reverse' ? -1 : 0;
           coords.push(x,height(x,-y),-y); currents.push(sign ? sign*e.dx/e.length : 0,sign ? sign*e.dz/e.length : 0);
         }
       });
@@ -178,9 +243,18 @@ function* waterSteps(layer, model, scene, datum, summer, fixedFrame, ground, pro
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(banks,3));
     geometry.computeVertexNormals();
     const bank = new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#726c54',side:THREE.DoubleSide}));
+    sections.install(bank);
     bank.receiveShadow=true; scene.add(bank);
   }
-  function wetAt(x,z) { return surfaces.find(s => pointInRings(x,z,s.rings)); }
+  // Channel samples are only metres apart, but the surfaces span the whole city.
+  // Keep the original order and let pointInRings decide all shoreline ties.
+  function wetAt(x, z) {
+    for (const surface of surfaces) {
+      const b = surface.bounds;
+      if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue;
+      if (pointInRings(x, z, surface.rings)) return surface;
+    }
+  }
   for (const {f,edges} of channels) {
     const coords = [], currents = [];
     const radius = (f.properties.width_m ?? ({river:6,canal:4,stream:1.6}[f.properties.waterType] ?? 1))*.5;
@@ -194,25 +268,34 @@ function* waterSteps(layer, model, scene, datum, summer, fixedFrame, ground, pro
       yield;
       const count = Math.ceil(e.length/3);
       const sign = f.properties.flow === 'downstream' ? 1 : f.properties.flow === 'reverse' ? -1 : 0;
+      const currentX = sign*e.dx/e.length, currentZ = sign*e.dz/e.length;
+      const at = u => {
+        const x=e.a[0]+e.dx*u, z=e.a[1]+e.dz*u, offset=sides[j].clone().lerp(sides[j+1],u);
+        const lx=x+offset.x, lz=z+offset.y, rx=x-offset.x, rz=z-offset.y;
+        return [[lx,ground(lx,lz)+.2,lz],[rx,ground(rx,rz)+.2,rz]];
+      };
+      let previous;
       for (let i=0;i<count;i++) {
-        const at = u=>{
-          const x=e.a[0]+e.dx*u, z=e.a[1]+e.dz*u, offset=sides[j].clone().lerp(sides[j+1],u);
-          return [[x+offset.x,z+offset.y],[x-offset.x,z-offset.y]];
-        };
-        if (wetAt(e.a[0]+e.dx*(i+.5)/count,e.a[1]+e.dz*(i+.5)/count)) continue;
-        const [al,ar]=at(i/count), [bl,br]=at((i+1)/count);
-        for (const [x,z] of [al,bl,ar,ar,bl,br]) {
-          coords.push(x,ground(x,z)+.2,z); currents.push(sign*e.dx/e.length,sign*e.dz/e.length);
+        // Adjacent strips share their terrain samples. A submerged gap breaks the strip.
+        if (wetAt(e.a[0]+e.dx*(i+.5)/count,e.a[1]+e.dz*(i+.5)/count)) {
+          previous = null;
+          continue;
+        }
+        const [al,ar] = previous ?? at(i/count);
+        previous = at((i+1)/count);
+        const [bl,br] = previous;
+        for (const [x,y,z] of [al,bl,ar,ar,bl,br]) {
+          coords.push(x,y,z); currents.push(currentX,currentZ);
         }
       }
     }
     makeSurface(f,coords,currents);
   }
   const routes = records.filter(f=>f.properties.role==='route').map(f=>({f,edges:segments(f.geometry.coordinates.map(model.project))}));
-  const routeEdges = routes.flatMap(r=>r.edges);
+  const nearestRoute = nearestSegment(routes.flatMap(r=>r.edges));
   const piers = records.filter(f=>f.properties.role==='pier');
   for (const f of piers) {
-    const [x,z] = model.project(f.geometry.coordinates), e = nearest(x,z,routeEdges);
+    const [x,z] = model.project(f.geometry.coordinates), e = nearestRoute(x,z);
     const dock = new THREE.Mesh(new THREE.BoxGeometry(2.4,.55,10), new THREE.MeshStandardMaterial({color:'#857e6a'}));
     dock.position.set(x,(wetAt(x,z)?.height(x,z) ?? ground(x,z))+.3,z);
     if (e) dock.rotation.y = Math.atan2(e.dx,e.dz);
@@ -235,8 +318,8 @@ function* waterSteps(layer, model, scene, datum, summer, fixedFrame, ground, pro
   for (const mesh of boundsMeshes) bounds.expandByObject(mesh);
   const frustum = new THREE.Frustum(), matrix = new THREE.Matrix4();
   building = false;
-  return {pickable, surfaces, heightAt: (x, z) => wetAt(x, z)?.height(x, z), tick(ms,camera) {
-    if (!pickable.length || ms-previous<40) return false;
+  return {pickable, surfaces, heightAt: (x, z) => wetAt(x, z)?.height(x, z), tick(ms,camera,interval=40) {
+    if (!pickable.length || ms-previous<interval || (weather.ice === 1 && !boats.length)) return false;
     const dt = Number.isFinite(previous) ? Math.min((ms-previous)/1000,.25) : 0;
     previous=ms;
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -318,37 +401,58 @@ let skirtMaterial = null;
 export function tileBankSkirt(surfaces, square, elevation, origin = [0, 0]) {
   if (!surfaces?.length || !elevation) return null;
   const [x0, z0, x1, z1] = square;
+  const [ox, oz] = origin;
   const inside = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1;
   const positions = [];
-  for (const {rings, height, bankApron} of surfaces) {
+  // The wall and its apron share a vertical edge with the next step. Keep two
+  // endpoints and reuse a sample only at exactly the same world coordinates.
+  function sample(point, x, z, height) {
+    if (point.x === x && point.z === z) return;
+    point.x = x;
+    point.z = z;
+    point.ground = elevation(x, z);
+    point.water = height(x, z);
+  }
+  function outer(point, a, b, t) {
+    const x = point.x + (a.x + (b.x - a.x) * t);
+    const z = point.z + (a.y + (b.y - a.y) * t);
+    if (point.outerX === x && point.outerZ === z) return;
+    point.outerX = x;
+    point.outerZ = z;
+    point.land = elevation(x, z);
+  }
+  for (const {rings, bounds, height, bankApron} of surfaces) {
+    if (bounds && (bounds[2] < x0 || bounds[3] < z0 || bounds[0] > x1 || bounds[1] > z1)) continue;
     for (const [ringIndex, ring] of rings.entries()) {
       const offsets = bankApron && ring.length >= 4 ? apronOffsets(ring, ringIndex > 0) : null;
+      let p = {}, q = {};
       for (let i = 1; i < ring.length; i++) {
         const a = ring[i - 1], b = ring[i];
         if (Math.max(a[0], b[0]) < x0 || Math.min(a[0], b[0]) > x1 || Math.max(a[1], b[1]) < z0 || Math.min(a[1], b[1]) > z1) continue;
         const dx = b[0] - a[0], dz = b[1] - a[1], steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / SKIRT_STEP_M));
         for (let k = 0; k < steps; k++) {
-          const p = [a[0] + dx * k / steps, a[1] + dz * k / steps], q = [a[0] + dx * (k + 1) / steps, a[1] + dz * (k + 1) / steps];
-          if (!inside((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)) continue;
-          const gp = elevation(...p), gq = elevation(...q), wp = height(...p), wq = height(...q);
-          if (!(Number.isFinite(gp) && Number.isFinite(gq) && Number.isFinite(wp) && Number.isFinite(wq))) continue;
-          if (!offsets && Math.max(gp - wp, gq - wq) < SKIRT_MIN_RISE_M) continue;
-          const bottom = (x, z, w) => [x - origin[0], w - 0.75, z - origin[1]];
-          const top = (x, z, g, w) => [x - origin[0], Math.max(g, w) + 0.05, z - origin[1]];
-          const ap = bottom(p[0], p[1], wp), bq = bottom(q[0], q[1], wq), tp = top(p[0], p[1], gp, wp), tq = top(q[0], q[1], gq, wq);
-          positions.push(...ap, ...tp, ...bq, ...bq, ...tp, ...tq);
+          const x = a[0] + dx * k / steps, z = a[1] + dz * k / steps;
+          const u = a[0] + dx * (k + 1) / steps, v = a[1] + dz * (k + 1) / steps;
+          if (!inside((x + u) / 2, (z + v) / 2)) continue;
+          const scratch = p;
+          p = q;
+          q = scratch;
+          sample(p, x, z, height);
+          sample(q, u, v, height);
+          if (!(Number.isFinite(p.ground) && Number.isFinite(q.ground) && Number.isFinite(p.water) && Number.isFinite(q.water))) continue;
+          if (!offsets && Math.max(p.ground - p.water, q.ground - q.water) < SKIRT_MIN_RISE_M) continue;
+          const px = x - ox, pz = z - oz, qx = u - ox, qz = v - oz;
+          const tp = Math.max(p.ground, p.water) + .05, tq = Math.max(q.ground, q.water) + .05;
+          positions.push(px, p.water - .75, pz, px, tp, pz, qx, q.water - .75, qz,
+            qx, q.water - .75, qz, px, tp, pz, qx, tq, qz);
           if (offsets) {
-            const offset = (point, fraction) => {
-              const {x, y} = offsets[i - 1].clone().lerp(offsets[i], fraction);
-              return [point[0] + x, point[1] + y];
-            };
-            const outerP = offset(p, k / steps), outerQ = offset(q, (k + 1) / steps);
-            const gOuterP = elevation(...outerP), gOuterQ = elevation(...outerQ);
-            if (!(Number.isFinite(gOuterP) && Number.isFinite(gOuterQ))) continue;
+            outer(p, offsets[i - 1], offsets[i], k / steps);
+            outer(q, offsets[i - 1], offsets[i], (k + 1) / steps);
+            if (!(Number.isFinite(p.land) && Number.isFinite(q.land))) continue;
             // Some terrain samples sit on the bed. Extend below ground past
             // the mask edge here too, or the sky shows through at low banks.
-            const land = (point, groundHeight) => [point[0] - origin[0], groundHeight + .05, point[1] - origin[1]];
-            positions.push(...tp, ...land(outerP, gOuterP), ...tq, ...land(outerP, gOuterP), ...land(outerQ, gOuterQ), ...tq);
+            positions.push(px, tp, pz, p.outerX - ox, p.land + .05, p.outerZ - oz, qx, tq, qz,
+              p.outerX - ox, p.land + .05, p.outerZ - oz, q.outerX - ox, q.land + .05, q.outerZ - oz, qx, tq, qz);
           }
         }
       }

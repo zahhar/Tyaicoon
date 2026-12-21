@@ -8,6 +8,7 @@ import { computeVegetation, packVegetation } from './vegetation.js';
 import { surface } from './terrain-palette.js';
 import { plazaLayout } from './plaza-material.js';
 import { ordinaryBuilding, appendOrdinaryBuilding, createBuildingBatches } from './building-fabric.js';
+import { weldEntries } from './geometry-optimize.js';
 import { fabricLayers } from './fabric-materials.js';
 import { landmarkGeometry, createLandmarkBatches } from './architecture.js';
 import { geometryFor as buildV1 } from './tile-build.js';
@@ -194,7 +195,7 @@ const SECTION = 2 ** 24;
 // courts, building meshes with fittings, geography surfaces) is merged with the others of the same material,
 // shadow flags and lighting receiver into one draw. Parents are not picked, so per-feature meshes are not
 // needed there.
-function tileOutput(tile, vegetationSource, {merge = false} = {}) {
+function tileOutput(tile, vegetationSource, {merge = false, indexed = false, lean = false} = {}) {
   const refs = new Map();
   [tile.buildings ?? [], tile.geography ?? [], tile.context ?? [], vegetationSource ?? []].forEach((list, section) =>
     list.forEach((feature, index) => { if (!refs.has(feature)) refs.set(feature, section * SECTION + index); }));
@@ -216,12 +217,14 @@ function tileOutput(tile, vegetationSource, {merge = false} = {}) {
       return key;
     },
     mesh(geometry, material, options = {}) {
-      if (merge && (options.type ?? 'mesh') === 'mesh' && options.visible !== false && material !== 'tile:landcover') {
+      if (merge && !options.keepFeature && (options.type ?? 'mesh') === 'mesh' && options.visible !== false && material !== 'tile:landcover') {
         collect(geometry, material, options);
         return;
       }
       if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-      items.push({type: 'mesh', geometry: packGeometry(geometry), material, ...options});
+      // Single meshes are one entry: their vertices are welded as a whole, the triangles keep their order.
+      const pack = packGeometry(geometry);
+      items.push({type: 'mesh', geometry: indexed && options.type === undefined ? indexPack(pack, null, {normalBytes: lean ? 3 : 12}).pack : pack, material, ...options});
     },
     // Appends the merged meshes; called once, after everything else was emitted.
     flush() {
@@ -261,6 +264,59 @@ function tileOutput(tile, vegetationSource, {merge = false} = {}) {
   }
 }
 
+// A packed non-indexed geometry as an indexed one (geometry-optimize.js weldEntries): `ends` are the cumulative triangle
+// counts of its entries (default one entry), whose vertices are welded separately. Returns {pack, vertexEnds}; the
+// pack is returned as it is when it is indexed already, is not a triangle list, or welding does not make it smaller
+// (strips of separate quads with per-quad normals share almost nothing, and the index costs six bytes a triangle).
+// `normalBytes`: what a normal costs once the worker has narrowed it (3 on the lean profile, else 12).
+export function indexPack(pack, ends = null, {normalBytes = 12} = {}) {
+  const position = pack.attributes.position;
+  const count = position ? position.array.length / 3 : 0;
+  if (pack.index || !count || count % 3) return {pack, vertexEnds: null};
+  const {attributes, index, vertexEnds} = weldEntries(pack.attributes, ends ?? [count / 3]);
+  const bytes = (set, vertices) => Object.entries(set).reduce((sum, [name, {array, itemSize}]) =>
+    sum + (name === 'normal' && itemSize === 3 && array instanceof Float32Array ? normalBytes : array.BYTES_PER_ELEMENT * itemSize) * vertices, 0);
+  if (bytes(attributes, attributes.position.array.length / 3) + index.byteLength >= bytes(pack.attributes, count)) return {pack, vertexEnds: null};
+  return {pack: {...pack, attributes, index}, vertexEnds};
+}
+
+// The finished output of an HLOD parent (decodeBaked(...).value or hlod-bake.js parentOutput(...).result, triangle
+// soup) as the indexed form the leaves have, in place: every mesh item, building batch (roofs and walls: height
+// colours welded with the rest, entries welded separately so `ends` stay valid, `vertexEnds` added) and street surface
+// goes through indexPack, which leaves what is not a plain triangle list, is indexed already or would not get smaller
+// as it is. Triangle order never changes, so expandIndexed of the result is the soup; the baked file format and what
+// computeTile returns for a parent stay the same. Runs in the tile worker (tile-worker.js) or inline (tile-build.js),
+// before the normals are narrowed. `info.indexed === false` (tests) and version 1 scenes keep soup; `info.lean`
+// prices normals as the worker will leave them (1 byte a component).
+export function indexOutput(result, info = {}) {
+  if (info.indexed === false || result.frame?.v1) return result;
+  const normalBytes = info.lean ? 3 : 12;
+  for (const item of result.items) {
+    if (item.type === 'mesh') item.geometry = indexPack(item.geometry, null, {normalBytes}).pack;
+    else if (item.type === 'batch' && !item.vertexEnds) indexBatchItem(item, normalBytes);
+  }
+  for (const street of [result.street, ...(result.decks ?? []).map(deck => deck.street)]) {
+    for (const surface of street?.surfaces ?? []) {
+      if (surface.vertexEnds) continue;
+      const {pack, vertexEnds} = indexPack(surface.geometry, surface.ends);
+      if (vertexEnds) Object.assign(surface, {geometry: pack, vertexEnds});
+    }
+  }
+  return result;
+}
+
+// A batch item with its height colours welded as one more attribute (they are per vertex, one colour per entry).
+function indexBatchItem(item, normalBytes) {
+  const {geometry, heightColors, ends} = item;
+  const joined = heightColors ? {...geometry, attributes: {...geometry.attributes, heightColor: {array: heightColors, itemSize: 3}}} : geometry;
+  const {pack, vertexEnds} = indexPack(joined, ends, {normalBytes});
+  if (!vertexEnds) return;
+  const {heightColor, ...attributes} = pack.attributes;
+  item.geometry = {...pack, attributes};
+  if (heightColor) item.heightColors = heightColor.array;
+  item.vertexEnds = vertexEnds;
+}
+
 export function packGeometry(geometry) {
   const attributes = {};
   for (const [name, attribute] of Object.entries(geometry.attributes)) {
@@ -297,27 +353,36 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
   // Context features (neighbouring tiles' streets) feed queries and deck profiles but emit nothing.
   const geography = tile.context?.length ? [...(tile.geography ?? []), ...tile.context] : tile.geography ?? [];
   const vegetationSource = tile.vegetation ?? tile.geography ?? [];
-  const out = decksOnly ? {use: key => key, ref: () => -1, param() {}} : tileOutput(tile, vegetationSource, {merge: Boolean(info.level)});
+  // Leaves are indexed here (geometry-optimize.js). computeTile still returns HLOD parents as triangle soup, the form
+  // their baked files encode (hlod-bake.js), and so does a version 1 scene (Survey); the tile worker and the inline
+  // builder index a parent's finished output afterwards (indexOutput), whether it was built or decoded.
+  // info.indexed === false asks for soup in every case (tests).
+  const indexed = !info.level && !frame.v1 && info.indexed !== false;
+  const out = decksOnly ? {use: key => key, ref: () => -1, param() {}} : tileOutput(tile, vegetationSource, {merge: Boolean(info.level), indexed, lean: Boolean(info.lean)});
   const {use, ref} = out;
   // Landmarks, memorials, overlay shells and facades: one batch per shared material and flag set
   // (architecture.js createLandmarkBatches). HLOD parents merge them like every other single mesh.
   const landmarks = decksOnly || info.level ? null : createLandmarkBatches();
+  // Detail tiers of leaf landmarks (info.landmarkTiers, scene setting geometry.landmark_tiers; landmark-tiers.js). HLOD parents
+  // never have them: they merge landmarks like any other mesh, and parentInfo drops the setting.
+  const landmarkTiers = landmarks && info.landmarkTiers ? {tiers: true} : {};
   const landmarkEntries = [];
-  function landmarkMesh(geometry, material, {bankSamples, ...options}) {
+  function landmarkMesh(geometry, material, {bankSamples, tiers, ...options}) {
     if (!landmarks) return out.mesh(geometry, material, options);
     const entry = {index: landmarkEntries.length, feature: options.feature, architecture: options.architecture ?? -1, modeledRoof: options.user?.modeledRoof};
     landmarkEntries.push(entry);
     landmarks.add(geometry, material, {entry, castShadow: options.castShadow, receiveShadow: options.receiveShadow, list: options.list,
-      assumed: options.user?.assumed, lightingReceiver: options.user?.lightingReceiver, bankSamples});
+      assumed: options.user?.assumed, lightingReceiver: options.user?.lightingReceiver, bankSamples, tiers});
     geometry.dispose();
   }
   function flushLandmarks() {
     if (!landmarks) return null;
     for (const record of landmarks.finish()) {
-      const {geometry, material, castShadow, receiveShadow, list, assumed, lightingReceiver, bankSamples, entries, ends, vertexEnds} = record;
+      const {geometry, material, castShadow, receiveShadow, list, assumed, lightingReceiver, bankSamples, entries, ends, vertexEnds,
+        tierSizes, tierEnds, tierEntryEnds} = record;
       out.items.push({type: 'landmarks', geometry: packGeometry(geometry), material, castShadow, receiveShadow, list, assumed,
         lightingReceiver, bankSamples, entries: Int32Array.from(entries, entry => entry.index), ends: Float64Array.from(ends),
-        vertexEnds: Int32Array.from(vertexEnds)});
+        vertexEnds: Int32Array.from(vertexEnds), ...(tierEnds ? {tierSizes, tierEnds, tierEntryEnds} : {})});
     }
     return {
       refs: Int32Array.from(landmarkEntries, entry => entry.feature),
@@ -957,9 +1022,9 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
         const sculptureDeck = monumentDecks.get(spec.monument_deck);
         const base = sculptureDeck ? sculptureDeck(...project(spec.origin)) : anchor ? elevation(...project(anchor.location)) + anchor.offset_m
           : feature.geometry.type === 'Point' ? elevation(...project(spec.origin)) + offset : null;
-        const landmark = landmarkGeometry(spec, project, (x, z) => base ?? (deck(x, z) + deckOffset), uvOrigin, {dropBelow});
+        const landmark = landmarkGeometry(spec, project, (x, z) => base ?? (deck(x, z) + deckOffset), uvOrigin, {dropBelow, ...landmarkTiers});
         landmarkMesh(landmark.geometry, landmarkKeys(landmark.finishes), {
-          castShadow: true, receiveShadow: true, feature: ref(feature), architecture: out.spec(spec),
+          tiers: landmark.tiers, castShadow: true, receiveShadow: true, feature: ref(feature), architecture: out.spec(spec),
           user: kind === "bridge" ? {lightingReceiver: feature.id} : {}, list: 'detailed',
           bankSamples: Boolean(feature.properties.bank_samples),
         });
@@ -1281,7 +1346,7 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
   const statusKey = status => Object.hasOwn(statuses, status) ? status : 'Estimated';
   // Raycasts in addRoofRuns read only the material side.
   const castSide = {status: {side: THREE.FrontSide}, shell: {side: THREE.DoubleSide}};
-  const batches = createBuildingBatches({heightColors: !info.lean});
+  const batches = createBuildingBatches({heightColors: !info.lean, indexed, roofTolerance: indexed ? info.roofTolerance ?? 0 : 0});
   const fabricOut = {positions: [], uvs: [], colors: []};
   function flatBuilding(shape, base, height) {
     const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
@@ -1316,9 +1381,10 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
           }
           renderSpec = {...detail, parts: [...detail.parts, {kind: 'mesh', color: landStyles.road.color, vertices, faces}]};
         }
-        const landmark = landmarkGeometry(renderSpec, project, () => base, uvOrigin, {dropBelow});
+        const landmark = landmarkGeometry(renderSpec, project, () => base, uvOrigin, {dropBelow, ...landmarkTiers});
         landmarkMesh(landmark.geometry, landmarkKeys(landmark.finishes), {
-          castShadow: true, receiveShadow: true, feature: ref(feature), architecture: out.spec(detail),
+          tiers: landmark.tiers, castShadow: true, receiveShadow: true, feature: ref(feature), architecture: out.spec(detail),
+          ...(info.steadyIds?.has(feature.id) ? {keepFeature:true} : {}),
           user: {assumed: status === 'Estimated' || status === 'Synthetic'}, list: 'buildings',
         });
         continue;
@@ -1344,7 +1410,7 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
           if (runs?.length) {
             // Roof fittings sit on the footprint's own roof, found by casting rays at a single mesh.
             // Raycasting a grouped mesh needs a material side for both wall and roof.
-            const mesh = ordinaryBuilding(feature, shape, base, elevation, () => [castSide.shell, castSide.shell], uvOrigin);
+            const mesh = ordinaryBuilding(feature, shape, base, elevation, () => [castSide.shell, castSide.shell], uvOrigin, {roofDetail: info.roofDetail});
             addRoofRuns(mesh, runs, project, mesh.userData.roofDeckY, 1);
             const {position, uv, color, normal} = mesh.geometry.attributes;
             source = {positions: position.array, uvs: uv.array, colors: color.array};
@@ -1354,18 +1420,21 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
           } else {
             fabricOut.positions.length = fabricOut.uvs.length = fabricOut.colors.length = 0;
             source = fabricOut;
-            part = appendOrdinaryBuilding(feature, shape, base, elevation, fabricOut, uvOrigin, {dropBelow, roofGrid: info.roofGrid ?? 0});
+            part = appendOrdinaryBuilding(feature, shape, base, elevation, fabricOut, uvOrigin, {dropBelow, roofGrid: info.roofGrid ?? 0, roofDetail: info.roofDetail});
             normals = part.surfaceNormals;
             normalsStart = part.surfaceStart;
           }
           // One wall and one roof material for all fabric; facade and roof finish are texture array layers.
-          const [wallLayer, roofLayer] = fabric.layers(part.family, part.seed, part.roofFinish, part.wallColor);
+          // A shopfront's walls are two ranges, the ground floor and the storeys above it (building-fabric.js).
+          const groundEnd = part.groundEnd ?? part.wallEnd, split = groundEnd < part.wallEnd;
+          const [wallLayer, roofLayer, upperLayer] = fabric.layers(part.family, part.seed, part.roofFinish, part.wallColor, split);
           const entry = {feature, modeledRoof: part.modeledRoof};
           const options = {normals, normalsStart, heightColor};
           use('fabric');
-          batches.add(batches.batchFor(`wall|${assumed}`, 'fabric:wall', {assumed, role: 0, heightMaterial: 'heightVertex', layered: true}),
-            entry, source, part.start, part.wallEnd, {...options, layer: wallLayer});
-          batches.add(batches.batchFor(`roof|${assumed}`, 'fabric:roof', {assumed, role: 1, heightMaterial: 'heightVertex', layered: true}),
+          const wallBatch = batches.batchFor(`wall|${assumed}`, 'fabric:wall', {assumed, role: 0, heightMaterial: 'heightVertex', layered: true});
+          batches.add(wallBatch, entry, source, part.start, groundEnd, {...options, layer: wallLayer});
+          if (split) batches.add(wallBatch, entry, source, groundEnd, part.wallEnd, {...options, layer: upperLayer});
+          batches.add(batches.batchFor(`roof|${assumed}`, 'fabric:roof', {assumed, role: 1, heightMaterial: 'heightVertex', layered: true, simplify: true}),
             entry, source, part.wallEnd, part.end, {...options, layer: roofLayer});
           continue;
         }
@@ -1396,9 +1465,9 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
           architecture: detail?.overlay ? out.spec(detail) : -1,
         });
         if (detail?.overlay) {
-          const facade = landmarkGeometry(detail, project, () => base, uvOrigin, {dropBelow});
+          const facade = landmarkGeometry(detail, project, () => base, uvOrigin, {dropBelow, ...landmarkTiers});
           landmarkMesh(facade.geometry, landmarkKeys(facade.finishes), {
-            castShadow: true, receiveShadow: true, feature: ref(feature), architecture: out.spec(detail),
+            tiers: facade.tiers, castShadow: true, receiveShadow: true, feature: ref(feature), architecture: out.spec(detail),
             user: {...user}, list: 'buildings',
           });
         }
@@ -1417,6 +1486,7 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
         receiveShadow: record.receiveShadow, role: record.role,
         heightColors: record.heightColors?.array ?? null,
         entries: Int32Array.from(indices), ends: Float64Array.from(record.ends),
+        ...(record.vertexEnds ? {vertexEnds: Int32Array.from(record.vertexEnds)} : {}),
       });
     }
     const table = {refs: new Int32Array(entries.size), modeledRoof: new Uint8Array(entries.size)};
@@ -1431,7 +1501,8 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
   }
   ground();
   addGeography(geography);
-  const street = computeStreetSpace(geography, project, elevation, roadDecks, {uvOrigin, dropBelow});
+  const streetOptions = {uvOrigin, dropBelow, stripTolerance: info.stripTolerance, mergeUnpaved: !frame.v1 && info.mergeUnpaved !== false};
+  const street = computeStreetSpace(geography, project, elevation, roadDecks, streetOptions);
   const adPaving = (tile.outdoor_advertising ?? []).flatMap(feature => {
     if (feature.properties.mount !== 'freestanding' || !feature.properties.renderable) return [];
     const [x, z] = project(feature.geometry.coordinates);
@@ -1473,7 +1544,7 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
       originals.set(copy, f);
       return copy;
     });
-    const deckStreet = computeStreetSpace(ways, project, deckHeight, new Map(), {uvOrigin, dropBelow});
+    const deckStreet = computeStreetSpace(ways, project, deckHeight, new Map(), streetOptions);
     // Reference the originals here; tile-build.js hands picking the same deckWay copies as before.
     for (const batch of [...deckStreet.surfaces, ...deckStreet.furniture]) {
       batch.features = batch.features.map(copy => originals.get(copy) ?? copy);
@@ -1487,7 +1558,7 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
   const entries = addBuildings((tile.buildings ?? []).filter(f => !shelterBuildings.has(f.id)));
   const landmarkTable = flushLandmarks();
   out.flush();
-  const finished = finishTile(out, {lean: info.lean,
+  const finished = finishTile(out, {indexed, sparseTrees: info.lean || !!info.level,
     frame, hasTerrain, landCover, plazas, entries, landmarks: landmarkTable, fabric: fabric.table(), street, trees, decks, adPaving,
     counts: {buildings: tile.buildings?.length ?? 0, geography: tile.geography?.length ?? 0,
       context: tile.context?.length ?? 0, trees: trees.reduce((sum, cell) => sum + cell.entries.length, 0)},
@@ -1497,7 +1568,7 @@ export function computeTile(tile, info = {}, {decksOnly = false} = {}) {
 }
 
 // Typed arrays for the street space, vegetation and deck results, bounds and counts; see packStreet.
-function finishTile(out, {lean, frame, hasTerrain, landCover, plazas, entries, landmarks, fabric, street, trees, decks, adPaving, counts}) {
+function finishTile(out, {indexed, sparseTrees, frame, hasTerrain, landCover, plazas, entries, landmarks, fabric, street, trees, decks, adPaving, counts}) {
   const {ref} = out;
   const bounds = new THREE.Box3();
   const box = new THREE.Box3();
@@ -1527,7 +1598,10 @@ function finishTile(out, {lean, frame, hasTerrain, landCover, plazas, entries, l
     surfaces: surfaces.map(({kind, geometry, features, ends}) => {
       addGeometry(geometry);
       triangles += geometry.attributes.position.count / 3;
-      return {kind, geometry: packGeometry(geometry), features: Int32Array.from(features, ref), ends: Float64Array.from(ends)};
+      // Each mapped feature's run of triangles is one entry; indexed surfaces also give its vertex run.
+      const {pack, vertexEnds} = indexed ? indexPack(packGeometry(geometry), ends) : {pack: packGeometry(geometry), vertexEnds: null};
+      return {kind, geometry: pack, features: Int32Array.from(features, ref), ends: Float64Array.from(ends),
+        ...(vertexEnds ? {vertexEnds} : {})};
     }),
     furniture: furniture.map(({kind, matrices, features}) => {
       addInstances(matrices);
@@ -1546,7 +1620,7 @@ function finishTile(out, {lean, frame, hasTerrain, landCover, plazas, entries, l
     frame: {v1: frame.v1, originLon: frame.originLon, originLat: frame.originLat, metresLon: frame.metresLon,
       offset: frame.offset, width: frame.width, depth: frame.depth, ground: frame.ground},
     hasTerrain, order: out.order, params: out.params, items: out.items, landCover, plazas, entries, landmarks, fabric,
-    street: packedStreet, decks: packedDecks, adPaving, vegetation: packVegetation(trees, ref, lean).cells,
+    street: packedStreet, decks: packedDecks, adPaving, vegetation: packVegetation(trees, ref, sparseTrees).cells,
     bounds: bounds.isEmpty() ? null : [...bounds.min.toArray(), ...bounds.max.toArray()],
     counts: {...counts, triangles: Math.round(triangles)},
   };

@@ -8,6 +8,8 @@ from collections import Counter
 
 from shapely import contains_xy, get_parts, make_valid, union_all
 from shapely.geometry import LineString, Point, box, mapping, shape
+from .geo import METRES_PER_DEGREE_LAT, METRES_PER_DEGREE_LON_EQUATOR
+from .osm_values import length_m
 
 CHANNELS = {"river", "stream", "canal", "drain", "ditch"}
 OSM = "https://www.openstreetmap.org/copyright"
@@ -48,10 +50,7 @@ def attributes(tags, linear=False):
     )
     props = dict(waterType=kind, flow=flow, underground=hidden)
     if linear:
-        try:
-            width = float(str(tags.get("width", "")).removesuffix(" m"))
-        except ValueError:
-            width = 0
+        width = length_m(tags.get("width")) or 0
         observed = math.isfinite(width) and width > 0
         props.update(
             width_m=width if observed else {"river": 6, "stream": 1.6, "canal": 4}.get(kind, 1),
@@ -335,8 +334,8 @@ def surface_levels(layer, terrain):
         ix = int(np.clip(round((anchor.x - w) / (e - w) * (cols - 1)), 0, cols - 1))
         iy = int(np.clip(round((n - anchor.y) / (n - s) * (rows - 1)), 0, rows - 1))
         level = float(np.median(grid[inside])) if inside.any() else grid[iy, ix]
-        dx = (lon - anchor.x) * 111320 * math.cos(math.radians(anchor.y))
-        dz = (lat - anchor.y) * 111132
+        dx = (lon - anchor.x) * METRES_PER_DEGREE_LON_EQUATOR * math.cos(math.radians(anchor.y))
+        dz = (lat - anchor.y) * METRES_PER_DEGREE_LAT
         sx = sy = 0.0
         if p["waterType"] in CHANNELS and inside.sum() >= 12:
             # Robust along-river gradient. Keep bridge/deck returns out of the fit.

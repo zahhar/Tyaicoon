@@ -53,6 +53,7 @@ Repeat on a second district and a cached rebuild. Review ordinary roofs, one lan
 | --- | --- | --- |
 | Navigation and drawing | `start`, `base`, `camera`, `mobile`, `roofs`, `district-ground` | Local viewer, clock, camera and viewport |
 | Streaming and scale | `baked`, `impostors`, `parent-costs`, `tile-release`, `worker-scale` | Tiles, appropriate baked assets, test path or network |
+| Geometry cost | `triangles` | A built tile bundle for the offline audit; a local preview and viewport for `--url`. See [the geometry audit](GEOMETRY-AUDIT.md) |
 | Local objects | `advertising`, `card-walk`, `cards`, `fountains`, `monuments`, `structures` | Area IDs, story fixtures, inventory and reviewed targets |
 | Lane behaviour | `junction-conflicts`, `permitted-left`, `signal-greens`, `traffic-density`, `traffic-liveness`, `traffic-onset` | Network, demand and observation window. The left-turn example is synthetic |
 | Service | `followed-transit`, `plan-lateness`, `transit-articulation`, `transit-carriageway`, `transit-gaps`, `transit-holds` | Service date, timetable, fleet, lane network and representative trips |
@@ -60,3 +61,18 @@ Repeat on a second district and a cached rebuild. Review ordinary roofs, one lan
 | Compare algorithms | `flow-equivalence`, `flow-merges`, `sim-equivalence` | Reference build or network and reproducible profiles |
 
 Keep defaults in the host's `game/quality.json` or set `CITY_QA_PROFILE` to a JSON file outside the repository. Keys are diagnostic names with argument defaults, for example `{"traffic-liveness":{"scene":"generated/harbor-tiles/scene.json","center":"0,0"}}`. Supply missing profiles and locations explicitly. A host may register additional checks for its providers or release. Share fixes in the original upstream file and add a fictional regression case.
+
+### Signal clearance and vehicle identities
+
+The junction check records the front of a vehicle reaching the approach edge
+at half-second intervals. The centre's stop inset includes a 0.6 m standstill
+gap before that edge. Keep lane changes on red as a separate measurement so
+a car clearing a junction on red after entering on green can be audited. If no
+edge observation exists, retain the previous lane-transition check. The edge
+check also covers clipped approaches with no outgoing movement.
+
+Browser QA preserves complete trip IDs on the far instanced vehicle mesh.
+Count overlaps across every sample, retaining at most 20 examples per device
+profile with rounded section geometry for diagnosis. A pair seen in multiple
+frames contributes multiple observations. These are geometric measurements,
+not distinct crashes.

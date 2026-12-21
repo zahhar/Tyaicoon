@@ -22,6 +22,7 @@ import math
 import numpy as np
 from shapely import STRtree
 from shapely.geometry import Point, shape
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 # Clearance a crossed way needs below the deck underside (geometry.js withClearance uses the same values) and the
 # drawing offsets between a profile and what is seen: a street 0.62 m above its ground, a deck underside 0.72 m below.
@@ -40,7 +41,7 @@ class Lattice:
     def __init__(self, terrain):
         self.t = terrain
         w, s, e, n = terrain["bbox"]
-        self.mx, self.mz = 111320 * math.cos(math.radians((s + n) / 2)), 111132
+        self.mx, self.mz = metres_per_degree_lon((s + n) / 2), METRES_PER_DEGREE_LAT
         self.E = np.array(terrain["elevations"], dtype=float).reshape(terrain["rows"], terrain["columns"])
         self.dx = (e - w) * self.mx / (terrain["columns"] - 1)
         self.dz = (n - s) * self.mz / (terrain["rows"] - 1)

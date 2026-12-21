@@ -113,6 +113,7 @@ self.onmessage = ({data}) => {
     return;
   }
   if (data.type === 'bubble') { pendingCenter=data.center; schedule(); return; }
+  if (data.type === 'live') { simulation?.setLiveDelays(data.delays); return; }
   if (data.type === 'obstacles') { simulation.setDisplayBodies(data.groups); return; }
   if (data.type === 'service') {
     // A new timetable rebuilds the drivers: a new generation.

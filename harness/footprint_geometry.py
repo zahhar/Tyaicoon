@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Repair polygonal parts while retaining courtyards."""
-import math
 
 from shapely import make_valid
 from shapely.geometry import MultiPolygon
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 
 def _polygon_parts(geometry):
@@ -29,7 +29,7 @@ def projection(bbox):
     """Use one local tangent plane for masks and footprints, metres east and north."""
     west, south, east, north = bbox
     lon, lat = (west + east) / 2, (south + north) / 2
-    kx, ky = 111320 * math.cos(math.radians(lat)), 111132
+    kx, ky = metres_per_degree_lon(lat), METRES_PER_DEGREE_LAT
 
     def metres(x, y):
         return (x - lon) * kx, (y - lat) * ky

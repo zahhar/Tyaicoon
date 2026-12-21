@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Grade configured sports grounds on the coarse terrain grid."""
 
-from math import cos, radians
 
 from shapely import affinity
 from shapely.geometry import Point, shape
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 
 def grade_sports_surfaces(context, geography, terrain):
@@ -15,8 +15,8 @@ def grade_sports_surfaces(context, geography, terrain):
     by_id = {feature["id"]: feature for feature in geography["features"]}
     west, south, east, north = terrain["bbox"]
     columns, rows = terrain["columns"], terrain["rows"]
-    xscale = 111320 * cos(radians((north + south) / 2))
-    yscale = 111132
+    xscale = metres_per_degree_lon((north + south) / 2)
+    yscale = METRES_PER_DEGREE_LAT
     for target, grade in grades.items():
         feature = by_id[target]
         if feature["properties"]["kind"] != "stadium":

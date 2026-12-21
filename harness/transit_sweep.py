@@ -16,7 +16,8 @@ dimensions of common European city buses and trolleybuses (estimates, not a meas
 import math
 from collections import defaultdict
 
-from .signal_supports import Frame
+from .geo import NorthFrame
+from .geo import cumulative as _cumulative
 
 BODIES = {
     # wheelbase: front axle to rear (driven) axle; overhang: front axle to front bumper; for the articulated body,
@@ -105,13 +106,6 @@ def _inward(a, b, c):
     x, y = vx / nv - ux / nu, vy / nv - uy / nu
     n = math.hypot(x, y) or 1.0
     return (x / n, y / n)
-
-
-def _cumulative(points):
-    out = [0.0]
-    for a, b in zip(points, points[1:]):
-        out.append(out[-1] + math.dist(a, b))
-    return out
 
 
 def min_radius(points, probe, step=2.0):
@@ -217,7 +211,7 @@ def sweep(features, matched, bbox, rules=None, buildings=()):
 
     rules = DEFAULTS | (rules or {})
     bodies = rules.get("bodies") or BODIES
-    frame = Frame((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
+    frame = NorthFrame((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
     widest = max(bodies, key=lambda k: swept_width(20.0, bodies[k]))
     body = bodies[widest]
     ground = Ground(features, buildings, frame)

@@ -24,6 +24,7 @@ from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 
 from .landmark_next import _Side, _Surfaces
+from .geo import polygon_rings as _rings
 
 SINK_M = 1.5
 FLOOR_M = 3.6
@@ -39,13 +40,6 @@ def _height_fn(top, anchors):
     return lambda x, z: min(
         high, max(low, plane["z0_m"] + plane["rise_per_m"] * ((x - ox) * dx + (z - oz) * dz))
     )
-
-
-def _rings(polygon):
-    polygon = orient(polygon, sign=1)
-    yield list(polygon.exterior.coords)
-    for hole in polygon.interiors:
-        yield list(hole.coords)
 
 
 def _volume(surface, polygon, base, height, facade, colour, roof="#5d6468"):

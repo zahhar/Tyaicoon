@@ -1,0 +1,32 @@
+{
+  "code": "WZZ",
+  "name": "Wizz Air",
+  "status": "Observed",
+  "date": "2026-12-20",
+  "reference": "https://www.airbus.com/sites/g/files/jlcbta136/files/0a79a063e6b57e2f267808907067e53a_EN-Wizz-Air-1st-delivery-A321neo.pdf",
+  "base": "#f3f1f3",
+  "belly": "#f3f1f3",
+  "tail": "#472b83",
+  "tailShape": "solid",
+  "accent": "#d32080",
+  "engine": "#d32080",
+  "winglet": "#472b83",
+  "title": {
+    "text": "WIZZ",
+    "color": "#472b83",
+    "weight": 700,
+    "x": 0.18,
+    "y": 0.3,
+    "size": 0.36
+  },
+  "aft": {
+    "color": "#472b83",
+    "from": 0.76,
+    "slant": -0.09,
+    "band": 0.07
+  },
+  "tailMark": {
+    "kind": "ribbons",
+    "ink": "#f63c99"
+  }
+}

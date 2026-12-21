@@ -10,6 +10,7 @@ from shapely.geometry.polygon import orient
 from .architecture import Model
 from .landmark_next import _Side, _Surfaces
 from .residential import courtyard_front, panel_front, residential_roof, timber_front
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 
 class Wall:
@@ -241,7 +242,7 @@ def compile_streetscapes(context, buildings):
     specs = json.loads(context.reference(catalog).read_text())
     features = {feature["id"]: feature for feature in buildings["features"]}
     _, south, _, north = context.bbox
-    scale_x = 111320 * math.cos(math.radians((north + south) / 2))
+    scale_x = metres_per_degree_lon((north + south) / 2)
     results = []
     assigned = set()
     for spec in specs["frontages"]:
@@ -254,7 +255,7 @@ def compile_streetscapes(context, buildings):
         lon, lat = footprint.centroid.coords[0]
 
         def local(boundary):
-            return [((x - lon) * scale_x, (lat - y) * 111132) for x, y in boundary.coords]
+            return [((x - lon) * scale_x, (lat - y) * METRES_PER_DEGREE_LAT) for x, y in boundary.coords]
 
         parcel = orient(Polygon(local(footprint.exterior), [local(r) for r in footprint.interiors]), sign=1)
         ring = parcel.exterior
@@ -312,7 +313,7 @@ def compile_streetscapes(context, buildings):
             _secondary_elevations(model, parcel, drawn, wall_top, floors)
         if turret := spec.get("clock_turret"):
             tx, ty = turret["centre"]
-            centre = ((tx - lon) * scale_x, (lat - ty) * 111132)
+            centre = ((tx - lon) * scale_x, (lat - ty) * METRES_PER_DEGREE_LAT)
             if not parcel.contains(Point(centre)):
                 raise ValueError(f"Clock outside mapped host {target}")
             _clock_turret(model, centre, height, turret)

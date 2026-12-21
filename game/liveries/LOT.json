@@ -1,0 +1,31 @@
+{
+  "code": "LOT",
+  "name": "LOT Polish Airlines",
+  "status": "Observed",
+  "date": "2026-12-20",
+  "reference": "https://airlinegeeks.com/2026/08/07/livery-of-the-week-lot-polish-airlines/",
+  "base": "#f4f4f1",
+  "belly": "#e1e4e6",
+  "tail": "#142d51",
+  "tailShape": "solid",
+  "accent": "#d72339",
+  "engine": "#d5d9dc",
+  "winglet": "#142d51",
+  "title": {
+    "text": "LOT",
+    "color": "#142d51",
+    "weight": 700,
+    "x": 0.16,
+    "y": 0.32,
+    "size": 0.24
+  },
+  "cheatline": {
+    "color": "#244872",
+    "y": 0.58,
+    "width": 0.035
+  },
+  "tailMark": {
+    "kind": "crane",
+    "ink": "#ffffff"
+  }
+}

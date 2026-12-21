@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .atlas_io import read_detail
 from .context import digest, write_json
-from .signal_supports import Frame
+from .geo import NorthFrame
 from .street_atlas import store
 from .transit_match import match_calls_hinted, mid_route_folds, replace_shapes, retraces
 from .transit_setbacks import derive
@@ -27,7 +27,7 @@ def corridor(ways, spec):
 
         if len(chain) != 1 or ways[chain[0]]["properties"].get("oneway") not in (None, "no"):
             raise ValueError("A local turn needs a single two-way street")
-        frame = Frame(*spec["start"])
+        frame = NorthFrame(*spec["start"])
         road = LineString([frame.to(p) for p in ways[chain[0]]["geometry"]["coordinates"]])
         points = [spec["start"], *spec["turn"], spec["end"]]
         if (
@@ -165,7 +165,7 @@ def apply(root, city, profile_path):
             if feature["id"] in wanted:
                 ways[wanted[feature["id"]]] = feature
     details = {d["id"]: d for d in views[atlas]["details"]}
-    frame = Frame(*profile["origin"])
+    frame = NorthFrame(*profile["origin"])
     edits, log = {}, {}
     for spec in specs:
         roads = ways

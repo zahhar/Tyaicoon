@@ -1,7 +1,10 @@
 import * as THREE from 'three';
-import {tileFrame, computeTile, statuses, courtMaterial, deckWay, streetBlind} from './geometry.js';
+import {tileFrame, computeTile, indexOutput, statuses, courtMaterial, deckWay, streetBlind} from './geometry.js';
+import {geometryReady} from './geometry-optimize.js';
+import {ROOF_DETAILS} from './fabric-roofs.js';
 import {makeStreetSpace, createStreetMaterials, streetInstanceGeometry} from './street-space.js';
-import {makeVegetation, vegetationResources, unpackVegetation} from './vegetation.js';
+import {clearedStreet, unlitWater} from './snow.js';
+import {streamedVegetation, vegetationResources} from './vegetation.js';
 import {landCoverMaterial, landCoverGrain, terrainParcels, parcelRaster} from './land-cover.js';
 import {paintPlaza} from './plaza-material.js';
 import {batchMesh, featureOutlineGeometries} from './building-fabric.js';
@@ -11,7 +14,7 @@ import {addWindowAttributes, nightLook, noteHousing} from './building-light.js';
 import {fabricLayers} from './fabric-materials.js';
 import {installArchitecturalLight, landmarkMaterials, landmarkBatchMesh} from './architecture.js';
 import {shellMaterial} from './roof-plans.js';
-import {releaseAfterUpload} from './gpu-upload.js';
+import {releaseAfterUpload, requestFrame} from './gpu-upload.js';
 import {parentInfo} from './hlod.js';
 import {parentOutput, decodeBaked, BAKE_FORMAT} from './hlod-bake.js';
 import {createPrefetcher, workerFetch} from './parent-prefetch.js';
@@ -45,6 +48,8 @@ export function wrapV1(scene) {
     land_cover: scene.land_cover ? scene.land_cover.features ?? [] : null,
     street_lighting: scene.street_lighting?.features ?? [],
     outdoor_advertising: scene.outdoor_advertising?.features ?? [],
+    ...(scene.airfield_lights ? {airfield_lights: scene.airfield_lights.rows} : {}),
+    ...(scene.airfield_objects ? {airfield_objects: scene.airfield_objects.rows} : {}),
     shorelines: scene.hydrography?.features.filter(f => f.properties.role === 'surface' && !f.properties.underground).map(f => f.geometry),
     architecture: scene.architecture ?? [],
     context: [],
@@ -84,19 +89,34 @@ export function tileInfo(manifest = {}, {parcels = 'scene'} = {}) {
     ground = {x0, z0, x1, z1, columns: Math.max(2, columns), rows: Math.max(2, rows), bbox: manifest.bbox,
       raster: [Math.max(2, Math.ceil(width * scale)), Math.max(2, Math.ceil(depth * scale))]};
   }
+  // Optional simplification of leaf roofs (geometry-optimize.js): metres of position error, absent or 0 = off.
+  const roofTolerance = manifest.geometry?.roof_tolerance_m;
+  // Optional cheaper roof surface of leaf tiles (fabric-roofs.js ROOF_DETAILS): `exact`; absent or unknown = full.
+  const roofDetail = ROOF_DETAILS.includes(manifest.geometry?.roof_detail) ? manifest.geometry.roof_detail : null;
+  // Optional merging of collinear points in leaf kerbs, markings and wires (street-space.js thinKeep): metres, absent or 0 = off.
+  const stripTolerance = typeof manifest.geometry?.strip_tolerance_m === 'number' ? manifest.geometry.strip_tolerance_m : 0;
+  // Optional detail tiers of leaf landmarks (landmark-tiers.js): only `true` turns them on.
+  const landmarkTiers = manifest.geometry?.landmark_tiers === true;
   return {
     origin, center, ground,
     tile_size_m: manifest.tile_size_m ?? 500,
     bbox: manifest.bbox ?? null,
     datum_m: manifest.terrain?.datum_m ?? null,
     land_cover: manifest.totals ? (manifest.totals.land_cover ?? 0) > 0 : undefined,
+    ...(roofTolerance > 0 ? {roofTolerance} : {}),
+    ...(roofDetail ? {roofDetail} : {}),
+    ...(stripTolerance > 0 ? {stripTolerance} : {}),
+    ...(landmarkTiers ? {landmarkTiers} : {}),
   };
 }
 
 function geographyMaterial(kind, color) {
-  return kind === 'water'
+  const material = kind === 'water'
     ? new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false })
     : new THREE.MeshStandardMaterial({ color, roughness: 0.95, side: THREE.DoubleSide });
+  if (kind === 'water') material.onBeforeCompile = unlitWater;
+  if (kind === 'road' || kind === 'bridge') material.onBeforeCompile = clearedStreet;
+  return material;
 }
 
 // Materials, textures and instanced geometries shared by every tile of a manifest. Created lazily by key
@@ -182,7 +202,7 @@ export function createSharedResources(manifest = {}, options = {}) {
 }
 
 const STREET_KINDS = ['pavement', 'marking', 'kerb', 'asphalt', 'transit', 'wire', 'gravel', 'stone', 'cycle',
-  'concrete', 'earth', 'sand', 'lawn', 'plazaWalk', 'cyclePavers', 'lightSetts', 'platform', 'pole', 'poleBlack', 'stopSign',
+  'concrete', 'earth', 'sand', 'lawn', 'unpaved', 'plazaWalk', 'cyclePavers', 'lightSetts', 'platform', 'pole', 'poleBlack', 'stopSign',
   'shelterRoof', 'signBack', 'signalCase', 'signalLens'];
 export const CANONICAL_MATERIALS = [
   'landmark', ...STREET_KINDS.map(kind => `street|main|${kind}`),
@@ -265,7 +285,7 @@ function remapLayers(attribute, map) {
 // hasTerrain, origin ([x, z] of the tile origin in world), timings.
 const FABRIC = Symbol('fabric');
 // makeTile runs the steps at once (version 1, tests); makeTileAsync (the builder) yields to the browser between
-// steps whenever a slice took more than 8 ms, and paints new fabric texture layers in slices, so a tile
+// steps whenever a slice took more than 4 ms, and paints new fabric texture layers in slices, so a tile
 // arriving never blocks a frame for long (docs/MUNICIPAL.md).
 export function makeTile(computed, tile, shared, options = {}) {
   const steps = makeTileSteps(computed, tile, shared, options);
@@ -277,13 +297,31 @@ export function makeTile(computed, tile, shared, options = {}) {
 
 export const pauseFrame = () => globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise(resolve => setTimeout(resolve, 0));
 
-export async function makeTileAsync(computed, tile, shared, options = {}, pause = pauseFrame) {
+// scheduler.yield() can run a whole chain of continuations between two paints.
+// Share one assembly turn per frame across arriving tiles during a pan. At
+// rest let the browser schedule the short tasks normally, including startup.
+export function assemblyPause(moving, frame = requestFrame, idle = pauseFrame) {
+  const queue = [];
+  function next() {
+    queue.shift()();
+    if (queue.length) frame(next);
+  }
+  return () => {
+    if (!moving()) return idle();
+    return new Promise(resolve => {
+      queue.push(resolve);
+      if (queue.length === 1) frame(next);
+    });
+  };
+}
+
+export async function makeTileAsync(computed, tile, shared, options = {}, pause = pauseFrame, moving = null) {
   const steps = makeTileSteps(computed, tile, shared, options);
   let slice = performance.now();
   for (let step = steps.next(); ; step = steps.next()) {
     if (step.done) return step.value;
     if (step.value === FABRIC) await shared.fabric.finishAsync(pause);
-    if (performance.now() - slice > 8) {
+    if (performance.now() - slice > (moving?.() ? 1.5 : 4)) {
       await pause();
       slice = performance.now();
     }
@@ -359,6 +397,7 @@ function* makeTileSteps(computed, tile, shared, {info = tile.v1 ? tileInfo(tile.
     return {feature: resolve(ref), architecture: spec >= 0 ? tile.architecture[spec] : undefined, modeledRoof: roof < 0 ? undefined : Boolean(roof)};
   }) : [];
   const lists = {buildings: [], detailed: [], blind: []};
+  const tieredLandmarks = [];
   const lightingDecks = [], surfaces = [];
   let streetSpace = null, vegetation = null;
   const geometry = pack => {
@@ -414,11 +453,11 @@ function* makeTileSteps(computed, tile, shared, {info = tile.v1 ? tileInfo(tile.
         geometry: made, material: material(item.material), heightMaterial: item.heightMaterial ? material(item.heightMaterial) : null,
         heightColors: item.heightColors && !leanTiles ? new THREE.BufferAttribute(item.heightColors, 3) : null, onUpload: tile.v1 ? null : releaseArray,
         assumed: item.assumed, receiveShadow: item.receiveShadow, role: item.role,
-        entries: Array.from(item.entries, index => entries[index]), ends: item.ends,
+        entries: Array.from(item.entries, index => entries[index]), ends: item.ends, vertexEnds: item.vertexEnds,
       });
       if (item.material === 'fabric:wall') {
         if (nightLook.profiles) noteHousing(mesh.userData.entries.map(entry => entry.feature));
-        addWindowAttributes(made,mesh.userData.entries,item.ends);
+        addWindowAttributes(made,mesh.userData.entries,item.ends,item.vertexEnds);
       }
       group.add(mesh);
       lists.buildings.push(mesh);
@@ -430,17 +469,21 @@ function* makeTileSteps(computed, tile, shared, {info = tile.v1 ? tileInfo(tile.
       const mesh = landmarkBatchMesh({...item, geometry: made, material: material(item.material),
         entries: Array.from(item.entries, index => landmarkEntries[index])});
       group.add(mesh);
+      // Tiered batches draw a prefix of their index far away (tiles.js updateLandmarkDetail).
+      if (item.tierEnds) tieredLandmarks.push(mesh);
       lists[item.list]?.push(mesh);
     } else if (item.type === 'street') {
       const street = unpackStreet(computed.street, resolve);
       for (const surface of street.surfaces) {
         own.geometries.push(surface.geometry);
-        if (!tile.v1) for (const name of ['normal', 'uv']) surface.geometry.getAttribute(name)?.onUpload(releaseArray);
+        if (!tile.v1) for (const name of ['normal', 'uv', 'color']) surface.geometry.getAttribute(name)?.onUpload(releaseArray);
       }
       streetSpace = makeStreetSpace(street, {material: shared.streetMaterials('main'), geometry: shared.streetGeometry});
       group.add(streetSpace);
     } else if (item.type === 'vegetation') {
-      vegetation = globalThis.__bisect?.has('noVegetation') ? null : makeVegetation(unpackVegetation(computed.vegetation, resolve), shared.vegetation());
+      if (!globalThis.__bisect?.has('noVegetation')) {
+        vegetation = yield* streamedVegetation(computed.vegetation, resolve, shared.vegetation());
+      }
       if (vegetation) group.add(vegetation.vegetation);
     } else if (item.type === 'deck') {
       const deck = computed.decks[item.index];
@@ -452,7 +495,7 @@ function* makeTileSteps(computed, tile, shared, {info = tile.v1 ? tileInfo(tile.
       const street = unpackStreet(deck.street, resolve, copy);
       for (const surface of street.surfaces) {
         own.geometries.push(surface.geometry);
-        if (!tile.v1) for (const name of ['normal', 'uv']) surface.geometry.getAttribute(name)?.onUpload(releaseArray);
+        if (!tile.v1) for (const name of ['normal', 'uv', 'color']) surface.geometry.getAttribute(name)?.onUpload(releaseArray);
       }
       const surface = makeStreetSpace(street, {material: shared.streetMaterials('deck:' + deck.id), geometry: shared.streetGeometry});
       if (deck.blind) {
@@ -495,7 +538,7 @@ function* makeTileSteps(computed, tile, shared, {info = tile.v1 ? tileInfo(tile.
     group, origin: [ox, oz], frame: computed.frame,
     trafficRoads: tile.parent ? [] : (tile.geography??[]).filter(f=>f.properties.kind==='signal' || f.properties.motorDirections?.some(Boolean)),
     selectables: [...buildings, ...detailedGeography, ...surfaces],
-    buildingBatches: buildings, buildingFeatures,
+    buildingBatches: buildings, buildingFeatures, tieredLandmarks,
     counts: computed.counts, bounds,
     elevation: ox || oz ? local(decks.elevation) : decks.elevation,
     localElevation: decks.elevation,
@@ -567,6 +610,38 @@ function projectV1([west, south, east, north]) {
   };
 }
 
+// A forest can have over 100,000 four-field picking records. Only compact
+// ordinary trees for worker messages. Baked files and other metadata keep
+// the original rows. Each index pair is an ID end offset and a leaf number.
+export function packTreeStubs(rows, transfers) {
+  if (!rows?.length) return rows;
+  const leaves = new Map(), ids = new Array(rows.length);
+  const index = new Uint32Array(2 * rows.length);
+  let end = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const [id, kind, leaf, light] = rows[i];
+    if (typeof id !== 'string' || kind !== 'tree' || light != null) return rows;
+    if (!leaves.has(leaf)) leaves.set(leaf, leaves.size);
+    ids[i] = id;
+    end += id.length;
+    index[2 * i] = end;
+    index[2 * i + 1] = leaves.get(leaf);
+  }
+  transfers.add(index.buffer);
+  return {ids: ids.join(''), leaves: [...leaves.keys()], index};
+}
+
+function unpackTreeStubs({ids, leaves, index}) {
+  const trees = new Array(index.length / 2);
+  let start = 0;
+  for (let i = 0; i < trees.length; i++) {
+    const end = index[2 * i];
+    trees[i] = {id: ids.slice(start, end), inspectionLeaf: leaves[index[2 * i + 1]], properties: {kind: 'tree'}};
+    start = end;
+  }
+  return trees;
+}
+
 export function makeParent(computed, slim, shared, info, timings = {}, maker = makeTile) {
   const stubs = list => list?.map(([id,kind,inspectionLeaf,buildingLight]) => ({
     id, inspectionLeaf, properties: {...(kind && {kind}),...(buildingLight && {buildingLight})},
@@ -574,7 +649,8 @@ export function makeParent(computed, slim, shared, info, timings = {}, maker = m
   const tile = {
     version: 3, level: slim.level, column: slim.column, row: slim.row, bbox: slim.bbox, parent: true,
     buildings: stubs(slim.ids.buildings) ?? [], geography: stubs(slim.ids.geography) ?? [],
-    context: stubs(slim.ids.context) ?? [], vegetation: stubs(slim.ids.vegetation),
+    context: stubs(slim.ids.context) ?? [],
+    vegetation: slim.ids.vegetation?.index ? unpackTreeStubs(slim.ids.vegetation) : stubs(slim.ids.vegetation),
     architecture: slim.architecture, land_cover: [], terrain: null, terrainMosaic: slim.terrainMosaic,
   };
   const made = maker(computed, tile, shared, {info, timings});
@@ -637,15 +713,37 @@ export function workerCount() {
 // parent leaves 160–580 MB of garbage in the worker's heap until its collector runs, and the next parent could
 // start on top of it (REPORT.md sections 22 and 26); a fresh worker gives that memory back at once. The
 // replacement loads its script while the other workers build (about 0.8 s on a phone-class CPU).
-export function createTileBuilder({manifest = {}, shared = createSharedResources(manifest), workers: poolSize = workerCount(),
+export function createTileBuilder({manifest = {}, shared = createSharedResources(manifest), workers: poolSize = workerCount(), assemblyFrame,
   generator = GENERATOR, prefetchConcurrency = 16, recycleParentWorkers = false, recycleEvery = 0} = {}) {
   const useWorkers = poolSize > 0 && typeof Worker !== 'undefined';
   const useBaked = bakedParents(manifest, generator);
+  // The offline builder uses full resolution tiles and no per-landmark
+  // lighting overrides. Preserve those runtime variants when requested.
+  const canUseBake = spec => useBaked && spec.baked && !leanTiles && !nightLook.profiles?.steadyLights;
   const pool = [];
   const queue = [];
   const stats = {recycled: 0};
   let nextId = 1;
   let disposed = false;
+  // During continuous movement several completed workers can flood the
+  // main thread with mesh assembly, even on a machine with spare cores.
+  // Keep the pool warm. Resume the whole queue after the last camera move,
+  // including when the viewer no longer requests animation frames.
+  let movingUntil = 0, resumeTimer;
+  const moving = () => performance.now() < movingUntil;
+  const pause = assemblyPause(moving, assemblyFrame);
+  const assemble = (computed, tile, resources, options) => makeTileAsync(computed, tile, resources, options, pause, moving);
+  function cameraMoved() {
+    if (!useWorkers || disposed) return;
+    movingUntil = performance.now() + 180;
+    if (poolSize > 2 && resumeTimer == null) resumeTimer = setTimeout(resume, 180);
+  }
+  function resume() {
+    const remaining = movingUntil - performance.now();
+    if (remaining > 0) { resumeTimer = setTimeout(resume, Math.ceil(remaining)); return; }
+    resumeTimer = null;
+    pump();
+  }
   // Inputs of runtime parents, downloaded ahead of their jobs (parent-prefetch.js); a parent job goes to a
   // worker once its inputs have arrived, with the bodies transferred.
   // The bodies are read in a worker of their own (parent-fetch-worker.js), not on the busy main thread.
@@ -674,6 +772,7 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
   }
   function pump() {
     while (queue.length && !disposed) {
+      if (resumeTimer != null && pool.filter(slot => slot.job).length >= 2) return;
       let slot = pool.find(candidate => !candidate.job);
       if (!slot && pool.length < poolSize) slot = spawn();
       if (!slot) return;
@@ -687,7 +786,11 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
       clearTimeout(slot.idle);
       slot.job = job;
       job.posted = performance.now();
-      job.onPosted?.();
+      job.onPosted?.(Boolean(job.parent?.baked));
+      if (job.bytes) {
+        slot.worker.postMessage({id: job.id, bytes: job.bytes, info: job.info}, [job.bytes]);
+        continue;
+      }
       if (inputsOf(job.parent)) {
         const buffers = prefetcher.take(job.parent.urls);
         job.claimed = false;
@@ -730,7 +833,10 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
     }
     pump();
     if (!job || job.id !== data.id) return;
-    job.signal?.removeEventListener('abort', job.onAbort);
+    if (job.signal?.aborted || disposed) {
+      job.signal?.removeEventListener('abort', job.onAbort);
+      return job.reject(abortError());
+    }
     // The URL did not hold a version 1 scene (e.g. a street scene built from the atlas): send the tile.
     if (data.notScene && job.url) {
       job.url = null;
@@ -747,15 +853,32 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
       pump();
       return;
     }
+    job.signal?.removeEventListener('abort', job.onAbort);
     if (data.error) return job.reject(new Error(data.error));
-    if (job.signal?.aborted || disposed) return job.reject(abortError());
     try {
       const timings = {...data.timings, queued: job.posted - job.created, roundTrip: performance.now() - job.posted, done: performance.now()};
       // `before` (ordered streaming, screenshots): wait for the tiles requested earlier, so shared materials
       // and fabric layers are created in the same order on every run.
-      const made = Promise.resolve(job.before?.()).then(() => data.slim
-        ? makeParent(data.result, data.slim, shared, job.info, timings, makeTileAsync)
-        : makeTileAsync(data.result, job.tile, shared, {info: job.info, timings}));
+      const made = Promise.resolve(job.before?.()).then(async () => {
+        if (data.slim || data.source == null) {
+          if (moving()) await pause();
+          if (job.signal?.aborted || disposed) throw abortError();
+          if (data.slim) return makeParent(data.result, data.slim, shared, job.info, timings, assemble);
+          return assemble(data.result, job.tile, shared, {info: job.info, timings});
+        }
+        // Give input a chance between message delivery, parsing and assembly.
+        // Recheck after each yield so a cancelled leaf never starts the next step.
+        await pause();
+        if (job.signal?.aborted || disposed) throw abortError();
+        const start = performance.now();
+        const render = JSON.parse(data.source);
+        data.source = null;
+        if (performance.now() - start > 4) await pause();
+        if (job.signal?.aborted || disposed) throw abortError();
+        const result = await assemble(data.result, render, shared, {info: job.info, timings});
+        result.render = render;
+        return result;
+      });
       made.then(job.resolve, job.reject);
     } catch (error) {
       job.reject(error);
@@ -764,20 +887,22 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
   // `url`: where a version 1 scene came from. The worker then fetches and parses it itself instead of the
   // main thread structured-cloning the whole scene (about 80 ms for the pilot); references resolve against
   // the main thread's own parse, which has the same order.
-  function build(render, {signal, url = null, before = null} = {}) {
+  function build(render, {signal, url = null, bytes = null, before = null} = {}) {
     if (disposed) return Promise.reject(new Error('Tile builder disposed'));
-    const tile = render.version === 1 && !render.v1 ? wrapV1(render) : render;
+    const tile = render?.version === 1 && !render.v1 ? wrapV1(render) : render;
     // `lean`: the worker skips data only Survey reads (height-mode colours); v1 scenes are Survey's.
-    const info = tile.v1 ? tileInfo(tile.manifest) : leanTiles ? {...shared.info, lean: true} : shared.info;
+    const info = tile?.v1 ? tileInfo(tile.manifest) : leanTiles ? {...shared.info, lean: true} : shared.info;
     if (signal?.aborted) return Promise.reject(abortError());
     if (!useWorkers) {
-      return new Promise(resolve => setTimeout(resolve, 0)).then(() => {
+      return new Promise(resolve => setTimeout(resolve, 0)).then(async () => {
+        if (info.roofTolerance > 0) await geometryReady();
         if (signal?.aborted) throw abortError();
         return buildTileSync(tile, shared, info);
       });
     }
     return new Promise((resolve, reject) => {
-      const job = {id: nextId++, tile, info, signal, resolve, reject, created: performance.now(), url: tile.v1 ? url : null, before};
+      const job = {id: nextId++, tile, info, signal, resolve, reject, created: performance.now(),
+        url: tile?.v1 ? url : null, bytes: tile?.v1 ? null : bytes, before};
       job.onAbort = () => {
         const index = queue.indexOf(job);
         if (index >= 0) {
@@ -794,13 +919,15 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
   // are downloaded ahead as raw bytes (prefetch) and transferred to the worker, which parses and merges them, so
   // the main thread neither parses nor clones them; with `baked` (the
   // URL of the parent's file from bake-parents.mjs, docs/MUNICIPAL.md) it decodes that file instead.
-  // onPosted(): called when the job goes to a worker. From then on the merge runs to its end whatever the signal
-  // says, so the tile manager no longer cancels it (tiles.js) and keeps its result instead of dropping it.
+  // onPosted(baked): a runtime merge runs to completion once posted, but a
+  // baked download can still be interrupted. A fallback reports its new mode.
   function buildParent(spec, {signal, before = null, onPosted = null} = {}) {
     if (disposed) return Promise.reject(new Error('Tile builder disposed'));
     if (signal?.aborted) return Promise.reject(abortError());
     const info = parentInfo(leanTiles ? {...shared.info, lean: true} : shared.info, spec);
-    const baked = useBaked && spec.baked ? {url: spec.baked, generator, encoding: manifest.hlod.encoding ?? null} : null;
+    // A reviewed steady light needs its own feature when the worker merges a parent.
+    if (nightLook.profiles?.steadyLights) info.steadyIds = new Set(Object.keys(nightLook.profiles.steadyLights));
+    const baked = canUseBake(spec) ? {url: spec.baked, generator, key: spec.inputs, encoding: manifest.hlod.encoding ?? null} : null;
     const parent = {urls: spec.urls, level: spec.level, column: spec.column, row: spec.row, baked};
     if (!useWorkers) return buildParentInline(parent, info, signal);
     return new Promise((resolve, reject) => {
@@ -811,6 +938,9 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
           queue.splice(index, 1);
           unclaim(job);
           reject(abortError());
+        } else if (job.parent.baked) {
+          // Keep the slot occupied until the worker acknowledges this id.
+          pool.find(slot => slot.job === job)?.worker.postMessage({cancel: job.id});
         }
       };
       claim(job);
@@ -824,11 +954,12 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
     let output = null;
     if (parent.baked) {
       try {
-        const response = await fetch(parent.baked.url);
+        const response = await fetch(parent.baked.url, {signal});
         if (!response.ok) throw new Error(`request failed (${response.status})`);
         const body = parent.baked.encoding === 'gzip' ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response;
-        output = (await decodeBaked(await body.arrayBuffer(), {generator})).value;
+        output = (await decodeBaked(await body.arrayBuffer(), {generator, key: parent.baked.key})).value;
       } catch (error) {
+        if (signal?.aborted) throw abortError();
         console.warn(`Baked HLOD parent L${parent.level}:${parent.column},${parent.row} not used (${error.message}); building it at runtime.`);
       }
     }
@@ -839,6 +970,7 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
     }
     if (signal?.aborted) throw abortError();
     if (output.result.landCover && typeof document !== 'undefined') output.result.landCover.raster = parcelRaster(output.parcels, output.result.landCover);
+    indexOutput(output.result, info);
     return makeParent(output.result, output.slim, shared, info, {compute: performance.now() - t0});
   }
   // HLOD parents wanted now, nearest first ([{urls, baked}], as for buildParent): download the inputs of the
@@ -847,10 +979,12 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
   // `lead`: leaf render files downloaded before the parent inputs, for leaves to adopt (start-up, R8).
   function prefetch(parents, {keep = [], lead = []} = {}) {
     if (!prefetcher || disposed) return;
-    prefetcher.want(parents.filter(spec => !(useBaked && spec.baked)).flatMap(spec => spec.urls), {keep, lead});
+    prefetcher.want(parents.filter(spec => !canUseBake(spec)).flatMap(spec => spec.urls), {keep, lead});
   }
   return {
     build,
+    acceptsLeafBytes: useWorkers,
+    cameraMoved,
     buildParent,
     prefetch,
     // Starts the worker pool before its first job (start-up, docs/MUNICIPAL.md R8), so the workers' scripts are
@@ -875,6 +1009,7 @@ export function createTileBuilder({manifest = {}, shared = createSharedResources
     },
     dispose() {
       disposed = true;
+      clearTimeout(resumeTimer);
       prefetcher?.clear();
       fetchBody?.dispose();
       for (const job of queue.splice(0)) job.reject(abortError());

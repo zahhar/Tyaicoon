@@ -18,6 +18,14 @@ import unicodedata
 from shapely.geometry import LineString, Point, shape
 
 from .architecture import Model
+from .geo import NorthFrame
+
+
+class Frame(NorthFrame):
+    """The north-up frame of the signs, rounding to 7 places; kept importable for city code."""
+
+    def __init__(self, lon, lat):
+        super().__init__(lon, lat, digits=7)
 
 AMENITY = {
     "cafe",
@@ -108,14 +116,22 @@ WINDOW_ROWS = {
     "default": (24.0, 104.0),
 }
 GLAZED = {"office"}  # a curtain wall: letters stand on the glass, no strip to find
+# A shopfront's wall is two textures (building-fabric.js): the shop floor, a little taller than the storeys above it,
+# and the storeys above, each tile painted per its own height. On the shop floor the fascia is rows 12 to 32 and the
+# display windows rows 42 to 116; the awning of the third bay starts at row 36, so the opening is counted from 36.
+# An upper storey's window with its surround and sill spans rows 26 to 102.
+SHOP_FASCIA = (12.0, 32.0)
+SHOP_OPENINGS = (36.0, 116.0)
+SHOP_UPPER = (26.0, 102.0)
 
 
-def wall_strips(props):
-    """The facade's free bands by the game's layout: the parapet above the top window row, the wall strip between the
-    two top rows and the top storey's glass; heights in metres above the building's base."""
+def facade_storeys(props):
+    """The game's wall layout of a building: the eave, the wall top and the storeys from the ground up, each
+    (top, height, window rows of 128 counted from its top), in metres above the building's base."""
     height = float(props.get("height_m") or props.get("height") or 12.0)
     fabric = props.get("fabric") or {}
     family, flat = fabric.get("family", "default"), fabric.get("roof") == "flat"
+    shop = family == "shopfront"
     plant = not props.get("roof_plan") and flat and height > 7 and family in ("office", "panel", "hall")
     cap, sill = min(0.25, height * 0.06), min(height * 0.08, 0.48)
     eave = (
@@ -123,15 +139,43 @@ def wall_strips(props):
     )  # pitched roofs: the eave, approximately
     wall_top = eave - cap
     floors = props.get("floors")
-    levels = max(1, int(floors) if floors else round((wall_top - sill) / (6.5 if family == "hall" else 3.25)))
+    levels = max(
+        1,
+        int(floors)
+        if floors
+        else round((wall_top - sill - (0.8 if shop else 0.0)) / (6.5 if family == "hall" else 3.25)),
+    )
     storey = (wall_top - sill) / levels
-    y0, y1 = WINDOW_ROWS.get(family, WINDOW_ROWS["default"])
-    top_row_top = wall_top - storey * y0 / 128
-    top_row_bottom = wall_top - storey * y1 / 128
-    below_top = wall_top - storey - storey * y0 / 128
+    if not shop:
+        rows = WINDOW_ROWS.get(family, WINDOW_ROWS["default"])
+        storeys = [(sill + (k + 1) * storey, storey, rows) for k in range(levels)]
+        return dict(eave=eave, wall_top=wall_top, sill=sill, family=family, storeys=storeys)
+    ground = (
+        max(storey, min(storey * 1.25, 4.2, wall_top - sill - 2.7 * (levels - 1)))
+        if levels > 1
+        else wall_top - sill
+    )
+    storeys = [(sill + ground, ground, SHOP_OPENINGS)]
+    upper = (wall_top - sill - ground) / (levels - 1) if levels > 1 else 0.0
+    storeys += [(sill + ground + (k + 1) * upper, upper, SHOP_UPPER) for k in range(levels - 1)]
+    return dict(eave=eave, wall_top=wall_top, sill=sill, family=family, storeys=storeys, ground=ground)
+
+
+def wall_strips(props):
+    """The facade's free bands by the game's layout: the parapet above the top window row, the wall strip between the
+    two top rows and the top storey's glass; heights in metres above the building's base."""
+    layout = facade_storeys(props)
+    family, eave, storeys = layout["family"], layout["eave"], layout["storeys"]
+    top, storey, (y0, y1) = storeys[-1]
+    top_row_top = top - storey * y0 / 128
+    top_row_bottom = top - storey * y1 / 128
+    below_top = None
+    if len(storeys) > 1:
+        below, height_below, (below_y0, _) = storeys[-2]
+        below_top = below - height_below * below_y0 / 128
     return dict(
         parapet=(top_row_top, eave),
-        between=(below_top, top_row_bottom) if levels > 1 else None,
+        between=(below_top, top_row_bottom) if len(storeys) > 1 else None,
         glass=(top_row_bottom, top_row_top),
         glazed=family in GLAZED,
         family=family,
@@ -229,21 +273,18 @@ def read_way_names(path, bbox):
 
 def ground_strip(props):
     """The wall strip between the ground floor's openings and the first floor's, by the game's facade layout
-    (wall_strips), in metres above the building's base; the eave for a one-storey building."""
-    height = float(props.get("height_m") or props.get("height") or 12.0)
-    fabric = props.get("fabric") or {}
-    family, flat = fabric.get("family", "default"), fabric.get("roof") == "flat"
-    plant = not props.get("roof_plan") and flat and height > 7 and family in ("office", "panel", "hall")
-    cap, sill = min(0.25, height * 0.06), min(height * 0.08, 0.48)
-    eave = height - (0.8 if plant else 0.0) if flat else height * 0.85
-    wall_top = eave - cap
-    floors = props.get("floors")
-    levels = max(1, int(floors) if floors else round((wall_top - sill) / (6.5 if family == "hall" else 3.25)))
-    storey = (wall_top - sill) / levels
-    y0, y1 = WINDOW_ROWS.get(family, WINDOW_ROWS["default"])
-    lo = sill + storey - storey * y0 / 128
-    hi = sill + 2 * storey - storey * y1 / 128 if levels > 1 else eave
-    return lo, hi
+    (wall_strips), in metres above the building's base; the eave for a one-storey building. A shopfront's strip is
+    its fascia, the band above the display windows that the shop floor's texture paints for a sign."""
+    layout = facade_storeys(props)
+    storeys = layout["storeys"]
+    top, storey, (y0, y1) = storeys[0]
+    if layout["family"] == "shopfront":
+        return top - storey * SHOP_FASCIA[1] / 128, top - storey * SHOP_FASCIA[0] / 128
+    lo = top - storey * y0 / 128
+    if len(storeys) > 1:
+        upper_top, upper_storey, (_, upper_y1) = storeys[1]
+        return lo, upper_top - upper_storey * upper_y1 / 128
+    return lo, layout["eave"]
 
 
 def lighten(hex_colour, share):
@@ -329,18 +370,6 @@ def vertices_of(part):
             rows.get(unicodedata.normalize("NFD", c)[0], 0) * 6 + (3 if c == "Š" else 0) for c in part["text"]
         )
     return 0
-
-
-class Frame:
-    def __init__(self, lon, lat):
-        self.lon, self.lat = lon, lat
-        self.kx, self.ky = 111320 * math.cos(math.radians(lat)), 111132
-
-    def to(self, c):
-        return ((c[0] - self.lon) * self.kx, (c[1] - self.lat) * self.ky)
-
-    def back(self, xy):
-        return [round(xy[0] / self.kx + self.lon, 7), round(xy[1] / self.ky + self.lat, 7)]
 
 
 def compile_signs(

@@ -15,12 +15,39 @@ function setup(options = {}) {
 }
 
 // Simulates the renderer clearing the flags after a shadow pass.
-function frame({renderer, cascades, camera}) {
-  cascades.update(camera);
+function frame({renderer, cascades, camera}, trafficTick = false) {
+  cascades.update(camera, trafficTick);
   for (const light of cascades.lights) light.shadow.needsUpdate = false;
   renderer.shadowMap.needsUpdate = false;
   return cascades.stats();
 }
+
+test('a busy road frame can reuse a covered slice only once, without changing its resolution', () => {
+  const s = setup();
+  settle(s);
+  const before = s.cascades.stats().cascades[0];
+  const {u} = lightBasis({x: -0.65, y: 0.9, z: -0.38});
+  s.camera.position.addScaledVector(u, 17);
+  const busy = frame(s, true);
+  assert.deepEqual(busy.rendered, []);
+  assert.equal(busy.pending, 1);
+  assert.deepEqual(busy.cascades[0].origin, before.origin);
+  const next = frame(s, true);
+  assert.deepEqual(next.rendered, [0]);
+  assert.equal(next.cascades[0].texel, before.texel);
+  assert.equal(next.pending, 0);
+});
+
+test('a road tick never defers changed contents or an exposed frustum corner', () => {
+  const s = setup();
+  settle(s);
+  s.cascades.invalidate(1);
+  assert.deepEqual(frame(s, true).rendered, [1]);
+  s.camera.position.x += 120;
+  const f = frame(s, true);
+  assert.deepEqual(f.rendered, [0]);
+  assert.ok(f.reasons[0].includes('move'));
+});
 
 // Runs frames until no cascade is pending; returns the cascades rendered per frame.
 function settle(s, limit = 12) {

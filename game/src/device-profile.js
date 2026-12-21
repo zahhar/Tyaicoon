@@ -14,6 +14,12 @@ export const PROFILES = Object.freeze({
     name: 'high',
     pixelRatioMax: 2,                 // renderer pixel ratio cap
     loadRadius: Object.freeze({min: 2700, perDistance: 32, max: Infinity}),  // metres: clamp(perDistance · d, min, max)
+    // Balanced shortens the detailed horizon while keeping desktop traffic, tree detail and resolution.
+    massingDetail: Object.freeze({loadRadius: Object.freeze({min: 1200, perDistance: 3, max: 4000}), maxParentLevel: 2}),
+    // With the city massing drawn, a camera farther than beyondMetres from its target loads detail by this rule
+    // instead: the unbounded radius and parent levels above asked for every leaf of the city when zoomed out
+    // (a dead tab from 24 km; docs/PERFORMANCE.md). Closer views are unchanged and still cost up to 4 GB of tiles.
+    farDetail: Object.freeze({beyondMetres: 12000, loadRadius: Object.freeze({min: 1200, perDistance: 3, max: 4000}), maxParentLevel: 2}),
     tileBudgetMb: 1024,               // tiles above this are evicted when not wanted
     tileCeilingMb: Infinity,          // no new tile starts above this (Infinity: never stop)
     idleUnloadSeconds: Infinity,      // unload a tile neither wanted nor drawn for this long (Infinity: budget decides)
@@ -22,6 +28,7 @@ export const PROFILES = Object.freeze({
     maxParentLevel: Infinity,         // HLOD parents above this level are never shown (base layer instead)
     maxParentBuilds: Infinity,        // HLOD parents loading at once (each merges several leaves in a worker)
     maxHeavyBuilds: Infinity,         // heavy builds at once: parents and leaves predicted at 16 MB or more (tiles.js)
+    maxReachLeaves: Infinity,                // every long street leaf wanted for its reach is kept, as before the limit existed
     recycleParentWorkers: false,      // replace a tile worker after each runtime parent, returning its heap (tile-build.js)
     leafRawCacheMb: 0,                // raw bytes of recently loaded leaf files kept for a revisit (tiles.js; phones only)
     tileStartAllowanceMb: 0,          // a tile may start if it overshoots the ceiling by this much (no ceiling here)
@@ -31,11 +38,21 @@ export const PROFILES = Object.freeze({
     tileWorkersMax: 4,                // tile worker pool (min with hardwareConcurrency − 1)
     treeDetailMetres: null,           // null keeps the vegetation default (70 m)
     vehicleMinPixels: 0,              // vehicles projecting shorter than this are not drawn
+    thinStreetMinPixels: 0,           // a leaf's kerbs, markings and wires narrower than this many pixels are hidden (0: off, desktop; thin-visibility.js)
+    landmarkDetailMinPixels: 0,       // a leaf's landmark elements smaller than this many pixels are not drawn, tiered leaves only (0: off, desktop; landmark-tiers.js)
     vehicleDrawMetres: 3000,          // vehicles farther than this from the camera are not drawn (hysteresis 10 %)
     vehicleNearCapacity: 64,          // cars drawn as full models (nearest first)
     vehicleFarCapacity: 512,          // cars drawn as far boxes, per body family
     transitNearCapacity: 16,          // scheduled vehicles drawn as full models; farther ones as far boxes
+    liveTransitMinInterval: 0,        // live vehicle positions polled at most this often (s; 0: the scene's interval)
+    // A still camera (unmoved for afterMs) redraws the scenery that animates on its own (water, fountains, fades, far
+    // traffic boxes) at most every nearMs within nearMetres of its target, every farMs beyond; vehicles and a moving
+    // camera every road tick (40 ms). main.js.
+    idleFrames: Object.freeze({afterMs: 1500, nearMetres: 300, nearMs: 50, farMs: 100}),
     leanTiles: false,                 // drop CPU copies only Survey reads (height-mode colours)
+    airfieldLights: 12000,            // airfield lights drawn at most, one draw call whatever the airfield (airfield-lights.js)
+    airfieldObjects: 3000,            // airfield object instances drawn at most: tower, masts, bridges, fence, then ground vehicles last (airfield-objects.js)
+    airfieldMastPools: 24,            // floodlight masts that also light the ground at night (airfield-objects.js)
     traffic: true,                    // road traffic simulation and vehicles
     transit: true,                    // scheduled public transport
     trafficCheckpointMb: 16,          // rewind checkpoints of the lane simulation, by their measured cost (REPORT.md 21, 25)
@@ -50,6 +67,8 @@ export const PROFILES = Object.freeze({
   }),
   low: Object.freeze({
     name: 'low',
+    liveTransitMinInterval: 30,
+    idleFrames: Object.freeze({afterMs: 1000, nearMetres: 300, nearMs: 66, farMs: 125}),
     pixelRatioMax: 1.5,
     loadRadius: Object.freeze({min: 1200, perDistance: 3, max: 4000}),
     // ?detailRadius=short (main.js): with the city massing drawn, the detailed tiles only near the camera and no HLOD
@@ -65,6 +84,7 @@ export const PROFILES = Object.freeze({
     // The loading rules of REPORT.md section 13–14 (own cost, one heavy build, allowance, minimum display) made walks
     // heavier on the iPhone; phones load as before and keep the flight recorder until a kill shows what to target.
     maxHeavyBuilds: Infinity,
+    maxReachLeaves: 2,                       // reach-only leaves per view (tiles.js maxReachLeaves)
     recycleParentWorkers: true,
     leafRawCacheMb: 10,
     tileStartAllowanceMb: 40,
@@ -74,11 +94,16 @@ export const PROFILES = Object.freeze({
     tileWorkersMax: 1,
     treeDetailMetres: 45,
     vehicleMinPixels: 4,
+    thinStreetMinPixels: 0.75,
+    landmarkDetailMinPixels: 0.75,
     vehicleDrawMetres: 1600,
     vehicleNearCapacity: 48,
     vehicleFarCapacity: 256,
     transitNearCapacity: 10,
     leanTiles: true,
+    airfieldLights: 4000,
+    airfieldObjects: 1200,
+    airfieldMastPools: 8,
     traffic: true,
     transit: true,
     trafficCheckpointMb: 4,
@@ -90,6 +115,8 @@ export const PROFILES = Object.freeze({
   }),
   minimal: Object.freeze({
     name: 'minimal',
+    liveTransitMinInterval: 30,
+    idleFrames: Object.freeze({afterMs: 1000, nearMetres: 300, nearMs: 66, farMs: 125}),
     pixelRatioMax: 1,
     loadRadius: Object.freeze({min: 800, perDistance: 2, max: 2500}),
     massingDetail: Object.freeze({loadRadius: Object.freeze({min: 600, perDistance: 1, max: 1200}), maxParentLevel: 0}),
@@ -103,6 +130,7 @@ export const PROFILES = Object.freeze({
     // The loading rules of REPORT.md section 13–14 (own cost, one heavy build, allowance, minimum display) made walks
     // heavier on the iPhone; phones load as before and keep the flight recorder until a kill shows what to target.
     maxHeavyBuilds: Infinity,
+    maxReachLeaves: 1,
     recycleParentWorkers: true,
     leafRawCacheMb: 16,
     tileStartAllowanceMb: 40,
@@ -112,11 +140,16 @@ export const PROFILES = Object.freeze({
     tileWorkersMax: 1,
     treeDetailMetres: 30,
     vehicleMinPixels: 8,
+    thinStreetMinPixels: 0.75,
+    landmarkDetailMinPixels: 0.75,
     vehicleDrawMetres: 1000,
     vehicleNearCapacity: 24,
     vehicleFarCapacity: 128,
     transitNearCapacity: 6,
     leanTiles: true,
+    airfieldLights: 1500,
+    airfieldObjects: 400,
+    airfieldMastPools: 4,
     traffic: false,
     transit: false,
     massing: Object.freeze({pixelTarget: 24, radiusMin: 3000, radiusPerDistance: 3, workers: 1, inFlight: 2, hazeCap: 0.6}),
@@ -130,8 +163,16 @@ export const PROFILES = Object.freeze({
 export const drawingHeight = (profile, cssHeight, devicePixelRatio = 1) =>
   Math.floor(cssHeight * Math.min(devicePixelRatio || 1, profile.pixelRatioMax));
 
-export const loadRadiusFor = (profile, distance) =>
-  Math.min(profile.loadRadius.max, Math.max(profile.loadRadius.min, profile.loadRadius.perDistance * distance));
+// The detail rule at a camera distance: the profile's own, or its farDetail beyond that rule's distance.
+export const detailFor = (profile, distance) =>
+  profile.farDetail && distance > profile.farDetail.beyondMetres ? profile.farDetail : profile;
+
+export function loadRadiusFor(profile, distance) {
+  const {loadRadius} = detailFor(profile, distance);
+  return Math.min(loadRadius.max, Math.max(loadRadius.min, loadRadius.perDistance * distance));
+}
+
+export const parentLevelFor = (profile, distance) => detailFor(profile, distance).maxParentLevel;
 
 // The traffic worker's bounds for a profile (REPORT.md sections 21 and 25), passed to loadTrafficState. A missing
 // field keeps the simulation's own default.
@@ -240,7 +281,7 @@ export function crashGuard(storage = globalThis.sessionStorage, env = globalThis
 export function chooseProfile({search = '', survey = false, signals = null, guard = null} = {}) {
   const params = new URLSearchParams(search);
   const forced = params.get('profile');
-  if (forced && PROFILES[forced]) return {...PROFILES[forced], reasons: [`?profile=${forced}`], signals, forced: true};
+  if (Object.hasOwn(PROFILES, forced)) return {...PROFILES[forced], reasons: [`?profile=${forced}`], signals, forced: true};
   if (survey) return {...PROFILES.high, reasons: ['Survey mode'], signals, forced: false};
   const {name, reasons} = classify(signals ?? {});
   if (guard?.previous && name !== 'high') {

@@ -1,9 +1,11 @@
 import * as T from 'three';
-import {miniature} from './miniature.js';
+import {miniature, miniatureTemplate} from './miniature.js';
+import {registerWarmup} from '../warmup.js';
 import {createCollection} from './collection.js';
 import {visibleObject} from '../object-inspection.js';
 
 export function installSecrets({profile, model, scene, camera, canvas, streaming, hud, reducedMotion, render}) {
+  registerWarmup('discovery miniatures', miniatureTemplate);
   const collection=createCollection(profile,hud);
   const frame=streaming.sceneFrame;
   const nearby=new Map(), buckets=new Map(), cache=new Map();

@@ -111,12 +111,17 @@ def _coordinates(way, nodes):
     return [nodes[ref.get("ref")] for ref in way.findall("nd")]
 
 
-def area_document(context, include_points=False):
+def area_extract_path(context):
+    """The OSM extract of the area: the configured `osm_file`, else the cached bounding-box download."""
     if context.config.get("osm_file"):
-        return _document(context.reference(context.config["osm_file"]), include_points)
+        return context.reference(context.config["osm_file"])
     key = bbox_key(context.bbox)
     coordinates = ",".join(map(str, context.bbox))
-    return _document(context.fetch(f"osm-{key}.xml", f"{OSM_API}/map?bbox={coordinates}"), include_points)
+    return context.fetch(f"osm-{key}.xml", f"{OSM_API}/map?bbox={coordinates}")
+
+
+def area_document(context, include_points=False):
+    return _document(area_extract_path(context), include_points)
 
 
 def _area_from_relation(relation, ways, nodes):

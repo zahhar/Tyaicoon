@@ -16,6 +16,8 @@ if (!args.bundle) throw new Error('--bundle <dir with scene.json> is required');
 const bundle = resolve(args.bundle);
 const manifest = JSON.parse(await readFile(join(bundle, 'scene.json'), 'utf8'));
 if (!manifest.hlod) throw new Error(`${bundle} has no baked parents (scene.json hlod)`);
+const keys = args.only ? String(args.only).split(/,(?=L\d+:)/) : Object.keys(manifest.hlod.parents);
+for (const key of keys) if (!Object.hasOwn(manifest.hlod.parents, key)) throw new Error(`No baked parent for ${key}`);
 const server = await createServer({root, logLevel: 'error', server: {host: '127.0.0.1', port: 0}});
 await server.listen();
 const base = server.resolvedUrls.local[0];
@@ -50,13 +52,14 @@ try {
           let same = bx.length === by.length;
           for (let i = 0; same && i < bx.length; i++) if (bx[i] !== by[i]) same = false;
           if (same) return;
-          let count = 0, max = 0;
+          let count = 0, max = 0, sameFloat32 = x instanceof Float64Array;
           for (let i = 0; i < x.length; i++) {
             if (Object.is(x[i], y[i])) continue;
             count++;
             max = Math.max(max, Math.abs(x[i] - y[i]));
+            if (!Object.is(Math.fround(x[i]), Math.fround(y[i]))) sameFloat32 = false;
           }
-          return note(path, {kind: x.constructor.name, elements: x.length, count, maxAbs: max});
+          return note(path, {kind: x.constructor.name, elements: x.length, count, maxAbs: max, sameFloat32});
         }
         if (x instanceof Map || x instanceof Set) return visit([...x], y instanceof Map || y instanceof Set ? [...y] : y, `${path}<${x.constructor.name}>`);
         if (Array.isArray(x) || Array.isArray(y)) {
@@ -73,7 +76,8 @@ try {
         }
         out.values++;
         if (Object.is(x, y)) return;
-        note(path, {kind: typeof x, runtime: x, baked: y, maxAbs: typeof x === 'number' ? Math.abs(x - y) : null});
+        note(path, {kind: typeof x, runtime: x, baked: y, maxAbs: typeof x === 'number' ? Math.abs(x - y) : null,
+          sameFloat32: typeof x === 'number' && typeof y === 'number' && Object.is(Math.fround(x), Math.fround(y))});
       };
       visit(a, b, '');
       return out;
@@ -90,7 +94,7 @@ try {
         const t1 = performance.now();
         const response = await fetch('/bundle/' + entry.file);
         const body = manifest.hlod.encoding === 'gzip' ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response;
-        const decoded = (await decodeBaked(await body.arrayBuffer(), {generator: manifest.hlod.generator})).value;
+        const decoded = (await decodeBaked(await body.arrayBuffer(), {generator: manifest.hlod.generator, key: entry.inputs})).value;
         const t2 = performance.now();
         const {values, differ} = compare({result: runtime.result, slim: runtime.slim, parcels: runtime.parcels}, decoded);
         results.push({key: node.key, values, identical: !differ.length, differ,
@@ -99,7 +103,7 @@ try {
       return results;
     };
   });
-  report.parents = await page.evaluate(([m, only]) => window.__check(m, only), [manifest, args.only ? String(args.only).split(',') : null]);
+  report.parents = await page.evaluate(([m, only]) => window.__check(m, only), [manifest, keys]);
 } finally {
   await instance.close();
   await server.close();

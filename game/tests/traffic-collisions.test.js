@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {approachConflict,bodyOverlap,clearAdvance,collisionIndex,connectorExit,connectorPose,crossingClaimBlocked,junctionBlocked,junctionBodies,longitudinalObstacle,movementSweep,privateBody,scheduledBodies,sweptBusIndex} from '../src/traffic-collisions.js';
+import {approachConflict,bodyOverlap,clearAdvance,collisionIndex,connectorExit,connectorPose,crossingClaimBlocked,junctionBlocked,junctionBodies,longitudinalObstacle,movementSweep,privateAdvance,privateBody,scheduledBodies,sweptBusIndex} from '../src/traffic-collisions.js';
 import {createDrivers} from '../src/traffic-drivers.js';
 import {buildNetwork} from '../src/traffic-network.js';
 
@@ -356,4 +356,25 @@ test('two-way bends round the inside corner before the centreline node',()=>{
   const car=privateBody(driver,62,0);
   assert.ok(car.dz>0 && car.z>1.6);
   assert.equal(bodyOverlap(car,box(2,-.4,-.6,-.8,4.45,1.84),0),0);
+});
+
+test('the approach to a shared exit stays in its own queue before the merge',()=>{
+  const inner=straight('inner',-64,0),outer=straight('outer',-64,0,1,0,3.2);
+  inner.siblings=[outer];
+  const exit=straight('exit',0,0,1,0,3.2);
+  const a=privateBody({lane:inner,next:{lane:exit},length:4.7,width:1.9},58,0);
+  const b=privateBody({lane:outer,next:{lane:exit},length:4.7,width:1.9},58,0);
+  assert.equal(a.z,0);
+  assert.equal(bodyOverlap(a,b),0);
+});
+
+test('a private car waits for crossing traffic and resumes on its own path',()=>{
+  const lane=straight('east',0,0),car={id:'driver',lane,m:60,length:4,width:2};
+  const grid=collisionIndex();
+  grid.add({...box(64,0,0,1,4,2),lane:'north'});
+  const advance=privateAdvance(car,4,.5,grid);
+  assert.ok(advance>.9 && advance<=1);
+  assert.equal(privateAdvance(car,4,.5,collisionIndex()),4);
+  const link={...straight('link',64,0),length:1};
+  assert.equal(privateAdvance({...car,next:{lane:link}},7,.5,collisionIndex()),4.5);
 });

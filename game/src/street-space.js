@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {curbFrame, drawStop, stopGeometry, stopMaterial} from './transport-stops.js';
 import {surface, streetTexture} from './terrain-palette.js';
 import {entryIndexAt} from './feature-ranges.js';
+import {clearedStreet} from './snow.js';
 
 import overlays from '../../configs/terrain/overlays.json' with {type: 'json'};
 
@@ -113,17 +114,20 @@ export function createStreetMaterials() {
       // A pickable route over the visible plaza material.
       materials.set(kind, new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false, side: THREE.DoubleSide}));
     }
-    if (!materials.has(kind))
+    if (!materials.has(kind)) {
       materials.set(
         kind,
         new THREE.MeshStandardMaterial({
           color: colors[kind] ?? '#ffffff',
+          vertexColors: kind === 'unpaved',
           alphaTest: kind.startsWith('face:') ? .5 : 0,
           roughness: 1,
           side: THREE.DoubleSide,
           map: kind.startsWith('face:') ? signTexture(kind.slice(5)) : ['stone', 'lightSetts', 'pavement', 'cyclePavers', 'platform', 'asphalt', 'concrete', 'transit', 'cycle', 'gravel'].includes(kind) ? streetTexture(kind) : null,
         }),
       );
+      if (cleared.has(kind)) materials.get(kind).onBeforeCompile = clearedStreet;
+    }
     const layer = surfaceLayers[kind];
     if (layer && !materials.get(kind).polygonOffset) {
       const surface = materials.get(kind);
@@ -134,6 +138,9 @@ export function createStreetMaterials() {
     return materials.get(kind);
   };
 }
+// A batch can include paths and carriageways with the same finish. Keep their shared surface clear.
+const cleared = new Set(['asphalt', 'stone', 'lightSetts', 'pavement', 'concrete', 'gravel', 'earth', 'sand', 'lawn', 'unpaved',
+  'marking', 'transit', 'cycle', 'cyclePavers']);
 // Street surfaces of different kinds overlap at the same height where mapped ways cross or run side by
 // side (a cycleway over a footway, a footway over an earth path, light setts over setts). Their depths then
 // differ only by rounding, so the visible surface flickered and depended on draw order. A depth-only offset
@@ -143,6 +150,69 @@ export function createStreetMaterials() {
 // their order (markings, kerbs and lanes above paving).
 // Strips that only ever appear as thin lines (markings, kerbs, trolley wires).
 const thinKinds = new Set(['marking', 'kerb', 'wire']);
+// Distances along `line` at which a strip from `start` to `end` is sampled: the mapped vertices in between and at
+// most `spacing` metres apart, evenly within each stretch. `locked[i]` marks a sample that is a junction node of the
+// way (`line.junctions`), which a simplified strip keeps.
+function stripSamples(line, start, end, spacing) {
+  const knots = [start, ...line.distances.filter((d) => d > start && d < end), end];
+  const distances = [start],
+    locked = [true];
+  for (let i = 1; i < knots.length; i++) {
+    const steps = Math.ceil((knots[i] - knots[i - 1]) / spacing);
+    const fixed = i < knots.length - 1 && Boolean(line.junctions?.has(knots[i]));
+    for (let j = 1; j <= steps; j++) {
+      distances.push(lerp(knots[i - 1], knots[i], j / steps));
+      locked.push(j === steps && fixed);
+    }
+  }
+  return {distances, locked};
+}
+// Distance of `p` from the chord a-b in plan, and its height off the chord at the point of the chord nearest to it
+// (all three are [x, y, z]); the larger of the two.
+function chordError(a, b, p) {
+  const dx = b[0] - a[0],
+    dz = b[2] - a[2],
+    squared = dx * dx + dz * dz;
+  if (squared < 1e-12) return Math.max(Math.hypot(p[0] - a[0], p[2] - a[2]), Math.abs(p[1] - a[1]));
+  const t = THREE.MathUtils.clamp(((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / squared, 0, 1);
+  const plan = Math.abs((p[0] - a[0]) * dz - (p[2] - a[2]) * dx) / Math.sqrt(squared);
+  return Math.max(plan, Math.abs(p[1] - (a[1] + (b[1] - a[1]) * t)));
+}
+// Which samples of a thin strip stay (Uint8Array of 0 and 1). `edges[i]` is [left, right], the strip's two edge points at
+// sample i. Douglas-Peucker on each edge in 3D with plan distance and height checked separately: a sample goes when both
+// its edges lie within `tolerance` metres of the chord between the samples that stay beside it. The first and last
+// samples and the locked ones (junction nodes) always stay, so nothing moves where a strip begins, ends or meets another.
+function thinKeep(edges, locked, tolerance) {
+  const n = edges.length,
+    keep = new Uint8Array(n);
+  keep[0] = keep[n - 1] = 1;
+  for (let i = 0; i < n; i++) if (locked[i]) keep[i] = 1;
+  const ranges = [];
+  for (let i = 1, from = 0; i < n; i++)
+    if (keep[i]) {
+      if (i - from > 1) ranges.push([from, i]);
+      from = i;
+    }
+  while (ranges.length) {
+    const [from, to] = ranges.pop();
+    let worst = -1,
+      at = -1;
+    for (let k = from + 1; k < to; k++) {
+      let error = 0;
+      for (const side of [0, 1]) error = Math.max(error, chordError(edges[from][side], edges[to][side], edges[k][side]));
+      if (error > worst) {
+        worst = error;
+        at = k;
+      }
+    }
+    if (worst > tolerance) {
+      keep[at] = 1;
+      if (at - from > 1) ranges.push([from, at]);
+      if (to - at > 1) ranges.push([at, to]);
+    }
+  }
+  return keep;
+}
 const surfaceLayers = {
   gravel: 1, concrete: 2, asphalt: 3, pavement: 4, stone: 5, cycle: 6, cyclePavers: 7,
   lightSetts: 8, transit: 8, platform: 8, kerb: 9, marking: 10,
@@ -156,6 +226,32 @@ export function buildStreetSpace(features, project, elevation, roadDecks = new M
   return makeStreetSpace(computeStreetSpace(features, project, elevation, roadDecks));
 }
 
+// Only these surfaces have the same snow treatment, depth offset and visibility rules and use no map.
+// Replace the unused UVs with linear colours. Keep each kind's triangle order and feature boundaries.
+const unpavedKinds = new Set(['earth', 'sand', 'lawn']);
+function unpavedSurface(parts) {
+  const positions = new Float32Array(parts.reduce((sum, [, batch]) => sum + batch.pos.length, 0));
+  const colours = new Float32Array(positions.length);
+  const features = [], ends = [];
+  let offset = 0;
+  for (const [kind, batch] of parts) {
+    positions.set(batch.pos, offset);
+    const colour = new THREE.Color(colors[kind]);
+    for (let i = offset; i < offset + batch.pos.length; i += 3) colour.toArray(colours, i);
+    for (let i = 0; i < batch.ends.length; i++) {
+      features.push(batch.features[i]);
+      ends.push(offset / 9 + batch.ends[i]);
+    }
+    offset += batch.pos.length;
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return {kind: 'unpaved', geometry, features, ends};
+}
+
 // Compute part (worker-safe). Features marked `context` (copies of neighbouring tiles' streets,
 // docs/MUNICIPAL.md) take part in every query: junction degree, mapped-path sidewalk suppression,
 // stop orientation, kerb frames and the paving index behind pavingAt. They emit no faces or instances.
@@ -164,7 +260,13 @@ export function buildStreetSpace(features, project, elevation, roadDecks = new M
 // `uvOrigin` ([x, z] of the frame origin in the scene frame) keeps world-anchored texture phase per tile.
 // `dropBelow` (metres, HLOD parents, docs/MUNICIPAL.md): thin elements narrower than this are left out;
 // the level that uses it is only shown where they would be under one pixel wide.
-export function computeStreetSpace(features, project, elevation, roadDecks = new Map(), {uvOrigin = [0, 0], dropBelow = 0} = {}) {
+// `stripTolerance` (metres, 0 = off; leaf tiles, manifest geometry.strip_tolerance_m, docs/GEOMETRY-AUDIT.md): a marking, kerb
+// or wire strip drops the sample points that lie within this distance, in plan and in height, of the line through the
+// points that stay (thinKeep); a kerb run is then one strip from one gap to the next instead of 4 m pieces. Ignored
+// where dropBelow is set (parents).
+export function computeStreetSpace(features, project, elevation, roadDecks = new Map(),
+  {uvOrigin = [0, 0], dropBelow = 0, stripTolerance = 0, mergeUnpaved = false} = {}) {
+  const tolerance = !dropBelow && stripTolerance > 0 ? stripTolerance : 0;
   const stats = {};
   const batches = new Map(),
     instances = new Map(),
@@ -280,10 +382,11 @@ export function computeStreetSpace(features, project, elevation, roadDecks = new
       return Math.hypot(xx - a[0] - dx * t, zz - a[1] - dz * t) < 3.7;
     });
   }
-  function strip(line, f, kind, left, right, height, start = 0, end = line.end) {
+  // `samples` ({distances, locked} of stripSamples, from `start` to `end`) replaces the strip's own sampling: a kerb run
+  // made of several 4 m pieces passes the samples its pieces would have had.
+  function strip(line, f, kind, left, right, height, start = 0, end = line.end, samples = null) {
     if (end - start < 0.01 || right <= left) return;
     if (dropBelow && thinKinds.has(kind) && right - left < dropBelow) return;
-    const knots = [start, ...line.distances.filter((d) => d > start && d < end), end];
     const width = widthOf(f.properties);
     const joins = [];
     for (const [at, join] of [[0, f.properties.start_deck_join], [line.end, f.properties.end_deck_join]]) {
@@ -318,54 +421,57 @@ export function computeStreetSpace(features, project, elevation, roadDecks = new
         return [xx, y, zz];
       });
     }
-    let a = edge(start),
-      previous = start;
     const textured = ['lightSetts', 'stone', 'pavement', 'cyclePavers', 'platform'].includes(kind);
-    for (let i = 1; i < knots.length; i++) {
-      // A mapped stone route crossing a plaza can wind along a steep slope. Finer
-      // samples keep the strip close to the terrain between OSM vertices.
-      const spacing = localStonePaths.has(f) && kind === 'lightSetts' ? 1 : 3.5;
-      const steps = Math.ceil((knots[i] - knots[i - 1]) / spacing);
-      for (let j = 1; j <= steps; j++) {
-        const distance = lerp(knots[i - 1], knots[i], j / steps);
-        const b = edge(distance);
-        if (kind === 'pavement' || (['stone', 'lightSetts'].includes(kind) && f.properties.kind === 'path')) {
-          const center = ([left, right]) => [(left[0] + right[0]) / 2, (left[2] + right[2]) / 2];
-          const from = center(a),
-            to = center(b),
-            radius = (right - left) / 2;
-          indexSegment(paving, from, to, radius, {from, to, radius, height});
-        }
-        // Longitudinal UVs follow the curved street instead of a global cardinal grid.
-        const u = left / 1.5,
-          v = right / 1.5,
-          s = previous / 1.5,
-          t = distance / 1.5;
-        face(
-          kind,
-          f,
-          [a[0], a[1], b[0], a[1], b[1], b[0]],
-          textured ? [u, s, v, s, u, t, v, s, v, t, u, t] : null,
-        );
-        // A raised landing has a visible retaining face where the bank drops away.
-        if (joins.length && (kind === 'asphalt' || kind === 'pavement' || kind === 'cyclePavers'))
-          for (const side of [0, 1]) {
-            const topA = a[side], topB = b[side];
-            const low = ([x, y, z]) => [x, Math.min(y, elevation(x, z) + base - 0.10), z];
-            if (Math.max(topA[1] - low(topA)[1], topB[1] - low(topB)[1]) > 0.22)
-              face('kerb', f, [topA, low(topA), topB, topB, low(topA), low(topB)]);
-          }
-        if (kind === 'kerb')
-          for (const side of [0, 1]) {
-            const topA = a[side],
-              topB = b[side];
-            const bottomA = [topA[0], topA[1] - 0.14, topA[2]],
-              bottomB = [topB[0], topB[1] - 0.14, topB[2]];
-            face(kind, f, [topA, bottomA, topB, topB, bottomA, bottomB]);
-          }
-        previous = distance;
-        a = b;
+    // A mapped stone route crossing a plaza can wind along a steep slope. Finer
+    // samples keep the strip close to the terrain between OSM vertices.
+    const {distances, locked} = samples ?? stripSamples(line, start, end, localStonePaths.has(f) && kind === 'lightSetts' ? 1 : 3.5);
+    let edges = null, keep = null;
+    if (tolerance && thinKinds.has(kind) && distances.length > 2) {
+      edges = distances.map(edge);
+      keep = thinKeep(edges, locked, tolerance);
+    }
+    let a = edges ? edges[0] : edge(start),
+      previous = start;
+    for (let i = 1; i < distances.length; i++) {
+      if (keep && !keep[i]) continue;
+      const distance = distances[i];
+      const b = edges ? edges[i] : edge(distance);
+      if (kind === 'pavement' || (['stone', 'lightSetts'].includes(kind) && f.properties.kind === 'path')) {
+        const center = ([left, right]) => [(left[0] + right[0]) / 2, (left[2] + right[2]) / 2];
+        const from = center(a),
+          to = center(b),
+          radius = (right - left) / 2;
+        indexSegment(paving, from, to, radius, {from, to, radius, height});
       }
+      // Longitudinal UVs follow the curved street instead of a global cardinal grid.
+      const u = left / 1.5,
+        v = right / 1.5,
+        s = previous / 1.5,
+        t = distance / 1.5;
+      face(
+        kind,
+        f,
+        [a[0], a[1], b[0], a[1], b[1], b[0]],
+        textured ? [u, s, v, s, u, t, v, s, v, t, u, t] : null,
+      );
+      // A raised landing has a visible retaining face where the bank drops away.
+      if (joins.length && (kind === 'asphalt' || kind === 'pavement' || kind === 'cyclePavers'))
+        for (const side of [0, 1]) {
+          const topA = a[side], topB = b[side];
+          const low = ([x, y, z]) => [x, Math.min(y, elevation(x, z) + base - 0.10), z];
+          if (Math.max(topA[1] - low(topA)[1], topB[1] - low(topB)[1]) > 0.22)
+            face('kerb', f, [topA, low(topA), topB, topB, low(topA), low(topB)]);
+        }
+      if (kind === 'kerb')
+        for (const side of [0, 1]) {
+          const topA = a[side],
+            topB = b[side];
+          const bottomA = [topA[0], topA[1] - 0.14, topA[2]],
+            bottomB = [topB[0], topB[1] - 0.14, topB[2]];
+          face(kind, f, [topA, bottomA, topB, topB, bottomA, bottomB]);
+        }
+      previous = distance;
+      a = b;
     }
   }
   // Junction wedges below are drawn by the first of a node's widest roads. A tile also holds its neighbours'
@@ -420,6 +526,8 @@ export function computeStreetSpace(features, project, elevation, roadDecks = new
       continue;
     }
     const roadMaterial = surfaceMaterial(p.surface, 'asphalt');
+    // Junction nodes of the way stay in a simplified thin strip (thinKeep).
+    if (tolerance) line.junctions = new Set(pts.flatMap((v, i) => (segmentNodes.get(key(v, p.layer)).degree > 2 ? [line.distances[i]] : [])));
     strip(line, f, roadMaterial, -half, half, base);
     // Fill the small wedges between the square ends of joining ways.
     pts.forEach((v, i) => {
@@ -505,9 +613,19 @@ export function computeStreetSpace(features, project, elevation, roadDecks = new
         }
         if (!['yes', 'both', 'sidewalk'].includes(p.sidewalk?.[side])) continue;
         const offset = (half + 1.25) * sign;
+        const k = (half + 0.09) * sign;
+        // With a strip tolerance the 4 m pieces of an unbroken kerb are one strip, sampled where the pieces were.
+        let run = null;
+        const flushKerb = () => {
+          if (run) strip(line, f, 'kerb', k - 0.09, k + 0.09, base + 0.135, run.start, run.end, run.samples);
+          run = null;
+        };
         for (let d = a; d < b; d += 4) {
           const e = Math.min(b, d + 4);
-          if (mappedPath(line.at((d + e) / 2), offset, p.layer)) continue;
+          if (mappedPath(line.at((d + e) / 2), offset, p.layer)) {
+            flushKerb();
+            continue;
+          }
           strip(
             line,
             f,
@@ -518,9 +636,18 @@ export function computeStreetSpace(features, project, elevation, roadDecks = new
             d,
             e,
           );
-          const k = (half + 0.09) * sign;
-          strip(line, f, 'kerb', k - 0.09, k + 0.09, base + 0.135, d, e);
+          if (!tolerance) strip(line, f, 'kerb', k - 0.09, k + 0.09, base + 0.135, d, e);
+          else if (e - d >= 0.01) {
+            const piece = stripSamples(line, d, e, 3.5);
+            if (!run) run = {start: d, end: e, samples: piece};
+            else {
+              run.end = e;
+              run.samples.distances.push(...piece.distances.slice(1));
+              run.samples.locked.push(...piece.locked.slice(1));
+            }
+          }
         }
+        flushKerb();
       }
     }
     if (p.trolleyWire) {
@@ -722,7 +849,12 @@ export function computeStreetSpace(features, project, elevation, roadDecks = new
     }
   }
   const surfaces = [];
+  const unpaved = mergeUnpaved ? [...batches].filter(([kind]) => unpavedKinds.has(kind)) : [];
   for (const [kind, batch] of batches) {
+    if (unpaved.length > 1 && unpavedKinds.has(kind)) {
+      if (kind === unpaved[0][0]) surfaces.push(unpavedSurface(unpaved));
+      continue;
+    }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(batch.pos, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(batch.uv, 2));

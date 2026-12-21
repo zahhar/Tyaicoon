@@ -20,6 +20,22 @@ def make_zip(path, files):
 
 
 class SceneAssetsTest(unittest.TestCase):
+    def test_startup_verifies_offline_flight_day(self):
+        payload = json.dumps({"schedule": {"version": 1, "flights": []}}).encode()
+        digest = hashlib.sha256(payload).hexdigest()
+        name = f"flight-day-{digest[:16]}.json"
+        file = self.root / name
+        file.write_bytes(payload)
+        scene = dict(version=3, kind="city-tiles", tiles=[],
+                     flight_day=dict(version=1, file=name, sha256=digest, bytes=len(payload)))
+        path = self.root / "scene.json"
+        path.write_text(json.dumps(scene))
+        scene_assets.startup_assets(self.root)
+        self.assertEqual(json.loads(path.read_bytes()), scene)
+        file.write_bytes(b"corrupt")
+        with self.assertRaisesRegex(ValueError, "Flight-day size or hash"):
+            scene_assets.startup_assets(self.root)
+
     def test_startup_preserves_legend_sources_and_original_traffic(self):
         raw = b"VTFT" * 2048
         checksum = hashlib.sha256(raw).hexdigest()

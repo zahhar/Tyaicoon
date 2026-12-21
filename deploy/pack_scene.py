@@ -9,6 +9,11 @@ import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+if __package__:
+    from .scene_assets import flight_day_reference, read_flight_day
+else:
+    from scene_assets import flight_day_reference, read_flight_day
+
 LIMIT = 25 * 1024**2  # Cloudflare asset size limit
 
 
@@ -57,6 +62,10 @@ def pack_scene(source, target, *, transit_crossings=None, transit_bays=None, tra
     scene, manifest = scene_manifest(source, transit_crossings=transit_crossings,
                                      transit_bays=transit_bays, transit_joins=transit_joins)
     names = {tile[key] for tile in scene["tiles"] for key in ("file", "props")}
+    flight_ref = flight_day_reference(scene)
+    flight_data = read_flight_day(source, scene)
+    if flight_ref:
+        names.add(flight_ref["file"])
     for key in ("trafficNetwork", "liveTransit", "transitJunctions", "transitSetbacks", "unplaced", "base"):
         if scene.get(key):
             names.add(scene[key]["file"])
@@ -164,6 +173,8 @@ def pack_scene(source, target, *, transit_crossings=None, transit_bays=None, tra
                     raise ValueError(f"Refusing a linked asset: {name}")
                 if name == "scene.json":
                     data = manifest
+                elif flight_ref and name == flight_ref["file"]:
+                    data = flight_data
                 elif name == "near-ground/index.json":
                     data = near_index
                 elif name in facts or name in near:

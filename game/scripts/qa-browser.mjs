@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {launch, parseArgs, withParams} from './lib/browser.mjs';
-import {sampleGeometry, overlapPairs} from './lib/vehicle-geometry.mjs';
+import {sampleGeometry, overlapPairs, overlapParticipant} from './lib/vehicle-geometry.mjs';
 import {roofSamples} from './lib/roof-samples.mjs';
 
 const opts = parseArgs(process.argv.slice(2));
@@ -26,7 +26,10 @@ try {
     page.on('response', r => {
       if (r.status()>=400) errors.push(r.status()+' '+new URL(r.url()).pathname);
     });
-    const sceneRequest = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/scene.json'));
+    const requested = url.searchParams.get('scene');
+    const sceneRequest = page.waitForResponse(r => requested
+      ? new URL(r.url()).pathname === new URL(requested, url).pathname
+      : new URL(r.url()).pathname.endsWith('/scene.json'));
     const [response] = await Promise.all([sceneRequest, page.goto(withParams(opts.url, {
       intro:'0', survey:'0', time:'13:30', speed:'1', perf:'1', hud:'0', profile:mobile?'low':'high',
     }),{waitUntil:'domcontentloaded'})]);
@@ -40,7 +43,7 @@ try {
     const points = await page.evaluate(()=>window.__viewer.camera.roofPoints(20));
     const {share,black} = roofSamples(await shot('day'),points,viewport.width);
     if (points.length>=20 && share>0.05) errors.push(label+': more than 5% of daytime roof samples near black');
-    let bodies=0, buses=0, maxVisible=0;
+    let bodies=0, buses=0, maxVisible=0, overlapCount=0;
     const modes = new Set();
     for (let n=0;n<+opts.samples;n++) {
       const frame = await page.evaluate(sampleGeometry,{});
@@ -48,11 +51,13 @@ try {
       const visible = [...frame.vehicles,...frame.buses].filter(v=>v.centerOnScreen);
       bodies+=visible.length;
       maxVisible=Math.max(maxVisible,visible.length);
-      buses+=frame.buses.filter(v=>v.centerOnScreen).length;
+      buses+=visible.filter(v=>v.type==='transit').length;
       for (const pair of overlapPairs(visible)) {
+        // Limit saved examples per profile, never the failure count.
+        if (++overlapCount > 20) continue;
         const participants = visible.filter(v => v.id===pair.a || v.id===pair.b)
-          .map(({id,x,y,z,lane,speed,predicted})=>({id,x,y,z,lane,speed,predicted}));
-        if (overlaps.length<20) overlaps.push({label,frame:n,time:frame.time,mode:frame.mode,participants,...pair});
+          .map(overlapParticipant);
+        overlaps.push({label,frame:n,time:frame.time,mode:frame.mode,participants,...pair});
       }
       await page.waitForTimeout(125);
     }
@@ -74,8 +79,8 @@ try {
     await shot(distance.clock?'night':'zoom');
     views.push({label,viewport,distance,roofSamples:points.length,nearBlack:black,
       roofCheck:points.length<20?'insufficient samples':share>0.05?'failed':'passed',
-      trafficCheck:maxVisible<2?"insufficient samples":overlaps.some(v=>v.label===label)?"failed":"sampled",
-      modes:[...modes], trafficSamples:bodies,transitSamples:buses});
+      trafficCheck:maxVisible<2?"insufficient samples":overlapCount?"failed":"sampled",
+      overlapCount, modes:[...modes], trafficSamples:bodies,transitSamples:buses});
     await page.close();
   }
 } finally {

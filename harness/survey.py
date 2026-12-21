@@ -178,7 +178,7 @@ def run(config, out, extract=None, boundary_file=None):
 
 
 def inventory(config, boundary, path, info, out):
-    from . import education_inventory, fountain_inventory, fuel_inventory
+    from . import airports_inventory, education_inventory, fountain_inventory, fuel_inventory
 
     def profile(key):
         if file := config.get(key):
@@ -190,6 +190,7 @@ def inventory(config, boundary, path, info, out):
     stations = fuel_inventory.discover(path, boundary, profile("fuel_stations_file") or {"networks": {}})
     fountains = fountain_inventory.discover(path, boundary, water)
     schools = education_inventory.catalog(*education_inventory.collect(path, boundary))
+    airports = airports_inventory.discover(path, boundary, config.get("airports"), config["_directory"])
     networks = Counter(s["network"] for s in stations)
     results = {
         "inventory": dict(candidates=rows, counts=Counter(c for r in rows for c in r["discovery_channels"])),
@@ -201,12 +202,14 @@ def inventory(config, boundary, path, info, out):
             scenario_date=water.get("scenario_date"),
         ),
         "education": schools,
+        "airports": airports,
     }
     out.mkdir(parents=True, exist_ok=True)
     for name, payload in results.items():
         write_json(out / (name + ".json"), info | payload, pretty=True)
     print(
-        f"{len(rows)} candidates, {len(fountains)} fountains, {len(stations)} fuel sites, {len(schools['sites'])} education sites"
+        f"{len(rows)} candidates, {len(fountains)} fountains, {len(stations)} fuel sites, {len(schools['sites'])} education sites, "
+        f"{len(airports['airports'])} airports"
     )
     print(f"Review {out}. Ranking measures available signals, not cultural importance.")
 
@@ -220,6 +223,10 @@ def build_inventory(args):
 
     context = BuildContext(config, args.cache, args.offline)
     spec = json.loads(context.reference(config["inventory"]).read_text())
+    if "pilot_bbox" in spec:
+        from .inventory import build_inventory as reviewed_inventory
+
+        return reviewed_inventory(args, config_path=context.reference(config["inventory"]), city_id=config["id"])
     osm = spec["sources"]["osm"]
     regions = spec["sources"]["districts"]
     path = context.fetch(osm["key"], osm["url"])

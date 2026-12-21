@@ -404,12 +404,15 @@ function candidates(array, hint = {}, encoder) {
 // leave a step out and codecs: [names] limits the codecs}. Returns a Uint8Array.
 export function encodeBaked(value, {generator = null, key = null, encoder = null, measure = bytes => bytes.length, ...steps} = {}) {
   const arrays = [];
-  const options = {...steps, hints: new Map(), counts: countArrays(value)};
+  const options = {...steps, hints: new Map(), counts: steps.geometry === false ? null : countArrays(value)};
   const tree = encodeValue(value, arrays, new Map(), options);
   let offset = 0;
   const blobs = [];
   const table = arrays.map(array => {
-    const choices = candidates(array, options.hints.get(array), encoder);
+    // A local preview stores raw arrays. Avoid computing and then discarding
+    // run lengths and planar deltas for every tree transform.
+    const choices = steps.codecs?.length === 0 ? [{entry: {c: 'raw'}, blob: bytesOf(array)}]
+      : candidates(array, options.hints.get(array), encoder);
     const usable = steps.codecs ? choices.filter(({entry}) => entry.c === 'raw' || steps.codecs.includes(entry.c)) : choices;
     let chosen = usable[0], size = usable.length > 1 ? measure(usable[0].blob) : 0;
     for (const choice of usable.slice(1)) {
@@ -556,13 +559,14 @@ function decodeAttributes(tag, arrays) {
 // bytes: ArrayBuffer or Uint8Array of a baked file. `generator`: the generator hash this viewer was built with;
 // a file baked by another generator (or another format) is refused (thrown), so the caller builds the parent at
 // runtime instead. Asynchronous because the meshoptimizer decoder (WebAssembly) may have to start first.
-export async function decodeBaked(bytes, {generator} = {}) {
+export async function decodeBaked(bytes, {generator, key} = {}) {
   const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const {length, header} = bakedHeader(view);
   if (header.format !== BAKE_FORMAT) throw new Error(`Baked parent format ${header.format}, expected ${BAKE_FORMAT}`);
   if (generator !== undefined && header.generator !== generator) {
     throw new Error(`Baked parent generator ${header.generator} does not match this viewer (${generator})`);
   }
+  if (key !== undefined && header.key !== key) throw new Error('Baked parent inputs do not match the requested tile');
   if (header.arrays.some(entry => entry.c === 'meshopt' || entry.c === 'mindex')) await MeshoptDecoder.ready;
   const body = view.subarray(align(12 + length));
   // Each array is decoded into its own buffer (see the note at the top).

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import {buildVegetation, drawnTrees, partTrees} from '../src/vegetation.js';
+import {buildVegetation, computeVegetation, drawnTrees, makeVegetation, packVegetation, partTrees, streamedVegetation, vegetationResources} from '../src/vegetation.js';
+import {atlasLayout, createFadeUniforms, crownBounds} from '../src/tree-impostors.js';
 import {buildStreetSpace} from '../src/street-space.js';
 
 const project = (p) => p;
@@ -108,6 +109,45 @@ test('one draw per part: a group keeps one batch per part and form, however far 
   assert.equal(shown(vegetation.getObjectByName('birch overview')).length, 19);
 });
 
+test('full batches preserve matrices, tints and picking before culling and after refilling', () => {
+  const trees = Array.from({length: 40}, (_, i) => tree('full' + i, i * 40, 0, {form: 'lime', height_m: 8 + i % 5}));
+  const cells = computeVegetation(trees, project, elevation, () => ({height: 0, radius: .6, from: [0, 0], to: [1, 0]}));
+  const {vegetation, updateVegetation} = makeVegetation(cells);
+  const parts = [['Trunks', 'stem', 'bark'], ['Tree pits', 'pit'], ['lime overview', 'matrix', 'leaf']];
+  function verify(initial) {
+    for (const [name, transform, tint] of parts) {
+      const mesh = vegetation.getObjectByName(name);
+      assert.equal(mesh.count, trees.length);
+      assert.ok(mesh.visible);
+      const ids = drawnTrees(mesh);
+      assert.equal(new Set(ids).size, trees.length);
+      ids.forEach((id, i) => {
+        if (initial) assert.equal(id, i);
+        const t = cells[0].entries[id];
+        assert.equal(mesh.userData.featureAt({instanceId: i}), t.feature);
+        assert.deepEqual(mesh.instanceMatrix.array.slice(16*i, 16*i+16), Float32Array.from(t[transform].elements));
+        if (tint) assert.deepEqual(mesh.instanceColor.array.slice(3*i, 3*i+3), Float32Array.from(t[tint].toArray()));
+        else assert.equal(mesh.instanceColor, null);
+      });
+    }
+  }
+  verify(true);
+  const scene = new THREE.Scene();
+  scene.add(vegetation);
+  const camera = new THREE.OrthographicCamera(-40, 40, 40, -40, 1, 500);
+  camera.position.set(800, 0, 200);
+  camera.updateMatrixWorld();
+  updateVegetation(camera);
+  scene.onBeforeRender(null, scene, camera);
+  const trunks = vegetation.getObjectByName('Trunks');
+  assert.ok(trunks.count > 0 && trunks.count < trees.length);
+  camera.left = -1000;
+  camera.right = 1000;
+  camera.updateProjectionMatrix();
+  scene.onBeforeRender(null, scene, camera);
+  verify(false);
+});
+
 test('each camera draws only the trees it can see, and each cascade gets its own culled shadow copy', async () => {
   const {createCascades} = await import('../src/cascades.js');
   const features = [];
@@ -147,6 +187,54 @@ test('each camera draws only the trees it can see, and each cascade gets its own
   assert.equal(cascades.group.userData.beforeCascade.size, 0);
 });
 
+test('a stationary shadow camera picks up new detail parts and moved tiles independently of the view', () => {
+  const {vegetation, updateVegetation} = buildVegetation([
+    tree('near', 0, 0, {form: 'lime'}),
+    tree('other', 200, 0, {form: 'lime'}),
+  ], project, () => 0);
+  const scene = new THREE.Scene(), tile = new THREE.Group(), sun = new THREE.Group();
+  sun.name = 'sun-cascades';
+  sun.userData.beforeCascade = new Set();
+  scene.add(tile, sun);
+  tile.add(vegetation);
+  const shadow = new THREE.OrthographicCamera(-40, 40, 40, -40, 1, 1000);
+  shadow.position.set(0, 300, 0);
+  shadow.lookAt(0, 0, 0);
+  shadow.updateMatrixWorld();
+  const camera = new THREE.PerspectiveCamera(42, 1, 1, 1000);
+  function draw(distance) {
+    camera.position.set(0, 10, distance);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    updateVegetation(camera);
+    scene.onBeforeRender(null, scene, camera);
+    for (const hook of sun.userData.beforeCascade) hook(0, shadow);
+  }
+  draw(150);
+  const crowns = vegetation.getObjectByName('lime overview shadow 0');
+  assert.deepEqual(drawnTrees(crowns), [0]);
+  draw(20);
+  const branches = vegetation.getObjectByName('lime branches shadow 0');
+  assert.deepEqual(drawnTrees(crowns), []);
+  assert.deepEqual(drawnTrees(branches), [0]);
+  draw(150);
+  assert.deepEqual(drawnTrees(branches), []);
+  assert.deepEqual(drawnTrees(crowns), [0]);
+  // A cached tile stays attached. Neither pass should touch the buffers while
+  // hidden, and the first visible frame must reflect its new position.
+  tile.visible = false;
+  tile.position.x = -200;
+  const main = vegetation.getObjectByName('lime overview');
+  const before = drawnTrees(main);
+  draw(150);
+  assert.deepEqual(drawnTrees(main), before);
+  assert.deepEqual(drawnTrees(crowns), [0]);
+  tile.visible = true;
+  draw(150);
+  assert.deepEqual(drawnTrees(crowns), [1]);
+  assert.deepEqual(drawnTrees(main), [1]);
+});
+
 test('culling updates only the changed instances and keeps a margin before dropping a tree', () => {
   const features = [];
   for (let i = 0; i < 50; i++) features.push(tree('u' + i, i * 40, 0, {form: 'birch', height_m: 8}));
@@ -178,4 +266,138 @@ test('culling updates only the changed instances and keeps a margin before dropp
     crowns.getMatrixAt(slot, m);
     assert.ok(Math.abs(m.elements[12] - t * 40) < 1e-6);
   });
+});
+
+test('a whole group leaving the view keeps the exit margin and starts with empty slots on return', () => {
+  const stump = tree('stump', 0, 0, {form: 'stump'});
+  const {vegetation, updateVegetation} = buildVegetation([stump], project, elevation);
+  const scene = new THREE.Scene();
+  scene.add(vegetation);
+  const camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 1, 200);
+  const trunks = vegetation.getObjectByName('Trunks');
+  function pan(x, expected) {
+    camera.position.set(x, 0, 100);
+    camera.updateMatrixWorld();
+    updateVegetation(camera);
+    scene.onBeforeRender(null, scene, camera);
+    assert.deepEqual(drawnTrees(trunks), expected);
+    assert.equal(trunks.visible, expected.length > 0);
+  }
+  pan(0, [0]);
+  pan(25, [0]); // 15 m outside, still within the 20 m exit margin
+  pan(60, []);
+  pan(25, []); // not yet in view
+  pan(0, [0]);
+  assert.equal(trunks.userData.featureAt({instanceId: 0}), stump);
+});
+
+function enableLimeImpostors(resources) {
+  const model = resources.recipe('lime');
+  const bounds = crownBounds(model.far);
+  const atlas = {layout: atlasLayout(['lime']), albedo: new THREE.Texture(),
+    forms: {lime: {...bounds, unit: bounds, prescale: new THREE.Vector3(1, 1, 1)}}};
+  const perForm = new Map([['lime', {live: true, bounds, mid: model.material, nearSprays: model.material,
+    nearBranches: resources.wood, impostor: resources.wood}]]);
+  resources.configureTrees({mode: 'impostor', detailDistance: 70, nearBand: 10, slack: 12, impostors: {
+    ready: true, atlas, perForm, fade: createFadeUniforms(), rampStart: -1000,
+    renderer: {getDrawingBufferSize: size => size.set(1440, 960)},
+  }});
+}
+
+test('streamed trees match synchronous rendering across pans, zooms and shadow passes', () => {
+  const trees = Array.from({length: 120}, (_, i) => tree(String(i), i * 19, i % 8 * 32, {form: 'lime', height_m: 8 + i % 5}));
+  const cells = computeVegetation(trees, project, elevation, x =>
+    x % 2 ? undefined : {height: 0, radius: .6, from: [0, 0], to: [1, 0]});
+  cells[0].entries.forEach((t, i) => { if (i % 3 === 0) t.noTrunk = true; });
+  const camera = new THREE.PerspectiveCamera(42, 1, 1, 3000);
+  const snapshot = ({vegetation, updateVegetation}) => {
+    const scene = new THREE.Scene(), sun = new THREE.Group();
+    sun.name = 'sun-cascades';
+    sun.userData.beforeCascade = new Set();
+    scene.add(sun, vegetation);
+    vegetation.position.set(123, 0, -76);
+    vegetation.updateMatrixWorld(true);
+    return [0, 700, 2500, 100000, 30].map(x => {
+      camera.position.set(123 + x, 20, x === 700 ? 1000 : 0);
+      camera.updateMatrixWorld();
+      updateVegetation(camera);
+      scene.updateMatrixWorld();
+      scene.onBeforeRender(null, scene, camera);
+      for (let i = 0; i < 3; i++) for (const hook of sun.userData.beforeCascade) hook(i, camera);
+      return vegetation.children.filter(mesh => mesh.count).map(mesh => {
+        assert.equal(mesh.matrixWorld.elements[12], 123);
+        return [mesh.name, Array.from({length: mesh.count}, (_, instanceId) => mesh.userData.featureAt({instanceId}).id),
+          mesh.instanceMatrix.array.slice(0, mesh.count * 16), mesh.instanceColor?.array.slice(0, mesh.count * 3)];
+      }).sort(([a],[b]) => a.localeCompare(b));
+    });
+  };
+  for (const ready of [false, true]) {
+    const resources = vegetationResources();
+    if (ready) enableLimeImpostors(resources);
+    const expected = snapshot(makeVegetation(cells, resources));
+    for (const sparse of [false, true]) {
+      const packed = packVegetation(cells, f => +f.id, sparse);
+      const steps = streamedVegetation(packed.cells, i => trees[i], resources);
+      let step = steps.next(), count = 0;
+      while (!step.done) { count++; step = steps.next(); }
+      assert.ok(count > 2);
+      assert.deepEqual(snapshot(step.value), expected);
+    }
+  }
+});
+
+test('impostors refresh previous shadow casters even offscreen and skip newly streamed trees', () => {
+  for (const previousPass of [false, true]) for (const hidden of [false, true]) {
+    const resources = vegetationResources();
+    const cells = computeVegetation([tree('a', 0, 0, {form: 'lime'})], project, elevation);
+    const {vegetation, updateVegetation} = makeVegetation(cells, resources);
+    const scene = new THREE.Scene(), tile = new THREE.Group(), sun = new THREE.Group();
+    const requests = [];
+    sun.name = 'sun-cascades';
+    sun.userData.beforeCascade = new Set();
+    sun.userData.invalidate = which => requests.push(which);
+    scene.add(sun, tile);
+    tile.add(vegetation);
+    const eye = new THREE.PerspectiveCamera(42, 1, 1, 1000);
+    eye.position.set(0, 20, 200);
+    eye.lookAt(0, 20, 400);
+    eye.updateMatrixWorld();
+    const shadow = new THREE.OrthographicCamera(-50, 50, 50, -50, 1, 1000);
+    shadow.position.set(0, 300, 0);
+    shadow.lookAt(0, 0, 0);
+    shadow.updateMatrixWorld();
+    tile.visible = previousPass;
+    updateVegetation(eye);
+    scene.onBeforeRender(null, scene, eye);
+    for (const hook of sun.userData.beforeCascade) hook(2, shadow);
+    const old = vegetation.getObjectByName('lime overview shadow 2');
+    assert.equal(old.count, previousPass ? 1 : 0);
+    const retired = [old, vegetation.getObjectByName('Trunks shadow 1'), vegetation.getObjectByName('Trunks shadow 2')];
+    const disposed = [];
+    for (const mesh of retired) mesh.addEventListener('dispose', () => disposed.push(mesh.name));
+    old.geometry.addEventListener('dispose', () => assert.fail('Crown geometry is shared'));
+    tile.visible = !hidden;
+    enableLimeImpostors(resources);
+    updateVegetation(eye);
+    updateVegetation(eye);
+    assert.deepEqual(requests, previousPass ? ['all'] : []);
+    assert.deepEqual(disposed.sort(), retired.map(mesh => mesh.name).sort());
+    assert.equal(old.parent, null);
+    tile.visible = true;
+    updateVegetation(eye);
+    for (const hook of sun.userData.beforeCascade) hook(2, shadow);
+    assert.deepEqual(drawnTrees(vegetation.getObjectByName('lime impostor casters shadow 2')), [0]);
+  }
+});
+
+test('impostor near and mid sets include the exact fade and slack boundaries', () => {
+  const resources = vegetationResources();
+  enableLimeImpostors(resources);
+  const trees = [52.99, 53, 87, 87.01].map(x => tree(String(x), x, 0, {form: 'lime', height_m: 12}));
+  const {vegetation, updateVegetation} = makeVegetation(computeVegetation(trees, project, elevation), resources);
+  const camera = new THREE.PerspectiveCamera(42);
+  camera.position.set(0, 5, 0);
+  updateVegetation(camera);
+  assert.deepEqual(shown(vegetation.getObjectByName('lime branches')), trees.slice(0, 3));
+  assert.deepEqual(shown(vegetation.getObjectByName('lime overview')), trees.slice(1));
 });

@@ -2,6 +2,7 @@
 """Plan research, build offline districts and package scenes for a viewer."""
 
 import argparse
+import fcntl
 import json
 import os
 import sys
@@ -10,13 +11,22 @@ from pathlib import Path
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
-from . import experience, research, scene_tiles, stages
+from . import build_cache, experience, research, scene_tiles, stages
 from .area_pipeline import AREA, scene_of
 from .bundle_io import store
-from .context import DEFAULT_CACHE, ROOT, BuildContext, area, digest, write_json
+from .context import (
+    DEFAULT_CACHE,
+    ROOT,
+    BuildContext,
+    area,
+    digest,
+    recording_profile_reads,
+    unread_profile_keys,
+    write_json,
+)
 from .geography_osm import OSM_SOURCE
 from .package import package
-from .validation import validate_scene, verify
+from .validation import validate_scene, verify, verify_manifest
 
 OUTPUT = ROOT / "generated"
 
@@ -52,11 +62,46 @@ def export(path, out, city=None):
 
 
 def build(args):
+    with recording_profile_reads() as reads:
+        config, rows = _build(args)
+    # Only a --tiles build runs every builder (the tile export reads keys such as tile_size_m and stories_file),
+    # so a shorter build would report keys that are in use. Other commands (export, refine, facts, package)
+    # read their own keys; the message says what the build did not read rather than what has no effect.
+    if not args.tiles:
+        return
+    # Stages restored from the cache did not run, so add the keys each stage recorded when it last did.
+    for row in rows:
+        reads.update(row.get("dependencies", {}).get("config", {}))
+    for key, close in unread_profile_keys(config, reads):
+        hint = f" Did you mean {close!r}?" if close else ""
+        print(f"Warning: build --tiles did not read the profile key {key!r}.{hint}", file=sys.stderr)
+
+
+def _build(args):
     config = load_area(args.config)
+    directory = args.output / config["id"]
+    directory.mkdir(exist_ok=True, parents=True)
+    # A second build of the same output must not prune tiles the first is still publishing.
+    lock = os.open(directory, os.O_RDONLY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _build_locked(args, config, directory)
+    finally:
+        os.close(lock)
+
+
+def _build_locked(args, config, directory):
     if args.tiles:
         scene_tiles.city_frame(args.config)
     context = BuildContext(config, args.cache, offline=True)
-    stage_cache = None if args.no_stage_cache else stages.StageStore(stages.default_root(context.cache))
+    stage_cache = root = None
+    if not args.no_stage_cache:
+        stage_cache = stages.StageStore(stages.default_root(context.cache))
+        scope = build_cache.fingerprint(
+            [build_cache.source_key(), config["_directory"], list(map(str, context.roots))]
+        )
+        root = stage_cache.root / ".build" / config["id"] / scope
+        context.build_cache = root
     state = {}
     rows = AREA.run(context, state, args, store=stage_cache)
     scene, lanes = scene_of(state, config)
@@ -80,9 +125,8 @@ def build(args):
         from .presentation import compile_presentation
 
         scene["presentation"] = compile_presentation(context, scene)
-    validate_scene(scene)
-    directory = args.output / config["id"]
-    directory.mkdir(exist_ok=True, parents=True)
+    # The canonical writer rejects non-finite numbers when encoding the scene.
+    validate_scene(scene, check_json=False)
     if lanes:
         reference = store(directory, "traffic-network", lanes)
         scene["trafficNetwork"] = dict(
@@ -94,6 +138,16 @@ def build(args):
         archive = context.reference(feed["file"])
         schedule = service(archive, digest(archive), feed["date"], feed["url"], feed["terms"])
         scene["liveTransit"] = dict(**store(directory, "transit", schedule), version=1, date=schedule["date"])
+        if realtime := feed.get("realtime"):
+            # Live vehicle positions (game/src/transit-live.js, docs/LIVE_TRANSIT.md): a JSON feed of the
+            # GTFS-Realtime VehiclePositions, read by the browser. Only the address is stored; nothing is fetched here.
+            if not isinstance(realtime.get("url"), str) or not realtime["url"]:
+                raise ValueError("transit.realtime needs a url")
+            scene["liveTransit"]["realtime"] = {
+                k: realtime[k]
+                for k in ("url", "interval", "attribution", "onByDefault", "hideUnreported")
+                if k in realtime
+            }
         if model_file := config.get("live_transit_fleet"):
             from .live_transit import service_models
             from .vehicle_fleet import resolve_liveries
@@ -120,13 +174,17 @@ def build(args):
         inputs["fleet"] = digest(context.reference(profile).parent / fleet)
     if feed:
         scene["sources"].append(dict(name="GTFS", url=feed["url"], license=feed["terms"], date=feed["date"]))
+        if realtime := feed.get("realtime"):
+            scene["sources"].append(dict(name="Live vehicle positions", url=realtime.get("source", realtime["url"]),
+                                         license=realtime.get("attribution", "")))
         inputs["transit"] = schedule["source"]["sha256"]
         if config.get("live_transit_fleet"):
             inputs["transit_fleet"] = digest(context.reference(config["live_transit_fleet"]))
-    for label, name in config.items():
+    # Bookkeeping, not a read: hash every *_file the profile names without marking the whole profile read.
+    for label, name in dict.items(config):
         if label.endswith("_file") and isinstance(name, str):
             inputs[label] = digest(context.reference(name))
-    write_json(path, scene)
+    scene_hash, shared = build_cache.write_scene(path, scene)
     write_json(
         directory / "sources.json",
         dict(
@@ -135,30 +193,55 @@ def build(args):
             bbox=config["bbox"],
             sources=scene["sources"],
             inputs=inputs,
-            scene_sha256=digest(path),
+            scene_sha256=scene_hash,
         ),
     )
     hits = stages.write_manifest(directory / "stages.json", AREA, config["id"], rows, stage_cache)
     if stage_cache:
         stage_cache.record_run(config["id"])
-    verify(directory)
+    verify_manifest(directory, scene, validated=True)
     print(
         f"{scene['title']}  |  {len(scene['buildings']['features'])} buildings  |  "
         f"{len(scene['geography']['features'])} geographic features  |  "
         f"{len(scene['vegetation']['features'])} trees"
     )
-    print(f"{hits}/{len(rows)} stages cached  |  SHA-256 {digest(path)}")
+    print(f"{hits}/{len(rows)} stages cached  |  SHA-256 {scene_hash}")
+    if lights := scene["metrics"].get("airfield_lights"):
+        kinds = ", ".join(f"{kind} {count}" for kind, count in lights["byKind"].items())
+        statuses = ", ".join(f"{count} {status}" for status, count in lights["byStatus"].items())
+        print(f"Airfield lights: {lights['count']} ({kinds}); {statuses}")
+    if objects := scene["metrics"].get("airfield_objects"):
+        kinds = ", ".join(f"{kind} {count}" for kind, count in objects["byKind"].items())
+        statuses = ", ".join(f"{count} {status}" for status, count in objects["byStatus"].items())
+        print(f"Airfield objects: {objects['count']} ({kinds}); {statuses}")
+    if network := scene["metrics"].get("airfield_network"):
+        for field in network["airfields"]:
+            stands = field["stands"]
+            print(f"Airfield network {field['id']}: {field['nodes']} nodes, {field['edges']} edges, {field['lengthM']:g} m; "
+                  f"{stands['connected']} of {stands['count']} stands connected; {field['components']['count']} components")
     print(path)
     if args.tiles:
         bundle = directory.with_name(directory.name + "-tiles")
-        export(path, bundle, args.config)
-        if config.get("facts") or config.get("stories_file"):
-            from .district_facts import compile_facts
+        # Normalize tuples and mapping keys exactly as a standalone export does.
+        primary = json.loads(path.read_bytes())
+        with build_cache.TileWriter(bundle, root, shared) as writer:
+            manifest = scene_tiles.export_path(path, bundle, args.config, primary=primary, writer=writer)
+            if config.get("facts") or config.get("stories_file"):
+                from .district_facts import compile_facts
 
-            compile_facts(bundle, scene, config)
-            verify(bundle, json.loads(path.read_text()))
+                compile_facts(bundle, scene, config, cache=root)
+            verify_manifest(
+                bundle,
+                json.loads((bundle / "scene.json").read_bytes()),
+                primary,
+                validated=True,
+                receipts=writer,
+            )
+        print(scene_tiles.summary(manifest, bundle))
+        print(f"Verified {bundle / 'scene.json'}")
     if args.preview:
         preview(path)
+    return config, rows
 
 
 def preview(path):
@@ -204,12 +287,18 @@ def main():
     builder.add_argument("--preview", action="store_true", help="Write an illustrated SVG map.")
     builder.add_argument("--output", type=Path, default=OUTPUT)
     builder.add_argument("--cache", type=Path, default=os.environ.get("CITY_CACHE", DEFAULT_CACHE))
-    builder.add_argument("--no-stage-cache", action="store_true", help="Recompute all stages.")
+    builder.add_argument(
+        "--no-stage-cache", action="store_true", help="Recompute all stages, models, tiles and facts."
+    )
     builder.add_argument("--offline", action="store_true", help="Local inputs only (the default).")
     commands.add_parser("stages", help="List stages, versions and their dependencies.")
+    from . import fabric_review
+
+    fabric_review.add_command(commands)
     for command, help_text in [
         ("export-tiles", "Tile a version 1 scene and verify the feature round trip."),
         ("water", "Report open and buried water features in a built district or tiled scene."),
+        ("access-exits", "List street lanes whose only movement leads into a driveway or other access road."),
         ("verify", "Check a scene or bundle and its file hashes."),
         ("preview", "Draw a static SVG map of a version 1 scene."),
         ("package", "Stage a local preview site and a verified version 3 bundle for a viewer."),
@@ -229,8 +318,9 @@ def main():
                                  help=f"Require a non-buried {role} of this type. Repeat for more types.")
         if command == "verify":
             sub.add_argument("--against", help="Compare tiles with the original version 1 scene.")
-    from . import quality
+    from . import city_card, quality
 
+    city_card.register(commands)
     quality.register(commands)
     from . import visible_city
 
@@ -238,10 +328,15 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "refine":
-            visible_city.assemble(args.profile, args.base, args.output, args.passes)
+            visible_city.assemble(args.profile, args.base, args.output, args.passes, args.strict, args.report)
+            return
+        if args.command == "city-card":
+            city_card.command(args)
             return
         if args.command == "qa":
             parser.exit(quality.command(args))
+        if args.command == "fabric-review":
+            parser.exit(fabric_review.command(args))
         if args.command in {"intro", "credits"}:
             presentation.create(args)
         elif args.command == "track":
@@ -287,6 +382,15 @@ def main():
                           for kind in getattr(args, "expect_" + role)]
                 layer = scene.get("hydrography", {"features": []})
                 print(json.dumps(check_water(layer, checks), indent=2))
+            elif args.command == "access-exits":
+                from .traffic_network import access_only_exits
+
+                ref = json.loads(path.read_text()).get("trafficNetwork")
+                if not ref:
+                    raise ValueError("The scene has no traffic network")
+                traffic = json.loads((path.parent / ref["file"]).read_text())
+                found = access_only_exits(traffic["lanes"], traffic["movements"])
+                print(json.dumps(dict(count=len(found), lanes=found), indent=2))
             elif args.command == "export-tiles":
                 export(path, args.out, args.city)
             elif args.command == "package":

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PROFILES, chooseProfile, classify, crashGuard, onPageDiscard, hazeFor, loadRadiusFor} from '../src/device-profile.js';
+import {PROFILES, chooseProfile, classify, crashGuard, onPageDiscard, hazeFor, loadRadiusFor, parentLevelFor} from '../src/device-profile.js';
 import {hintText} from '../src/hud/entry-hint.js';
 
 const desktop = {coarsePointer: false, hover: true, screenShortSide: 1117, deviceMemoryGb: 8, maxTextureSize: 16384};
@@ -10,7 +10,9 @@ const ipad = {coarsePointer: true, hover: false, screenShortSide: 820, deviceMem
 test('the desktop profile keeps the values the viewer had before profiles', () => {
   const high = PROFILES.high;
   for (const d of [6, 40, 84.375, 300, 900, 2500, 40000]) {
-    assert.equal(loadRadiusFor(high, d), Math.max(2700, 32 * d));
+    // Beyond farDetail.beyondMetres the bounded rule takes over (tested below); without it, as before.
+    assert.equal(loadRadiusFor({...high, farDetail: null}, d), Math.max(2700, 32 * d));
+    if (d <= 12000) assert.equal(loadRadiusFor(high, d), Math.max(2700, 32 * d));
     assert.deepEqual(hazeFor(high, d), {near: Math.max(350, 6 * d), far: Math.max(2200, 30 * d)});
   }
   assert.equal(high.pixelRatioMax, 2);
@@ -35,6 +37,17 @@ test('the desktop profile keeps the values the viewer had before profiles', () =
   assert.equal(high.vehicleMinPixels, 0);
   assert.equal(high.leanTiles, false);
   assert.equal(high.traffic && high.transit, true);
+});
+
+test('short desktop detail limits distant tiles while keeping the foreground profile', () => {
+  const high = PROFILES.high;
+  const short = {...high, ...high.massingDetail};
+  assert.deepEqual([185, 800, 2000].map(d => loadRadiusFor(short, d)), [1200, 2400, 4000]);
+  assert.equal(short.maxParentLevel, 2);
+  for (const key of ['pixelRatioMax', 'treeDetailMetres', 'vehicleDrawMetres', 'trafficCars', 'transit']) {
+    assert.equal(short[key], high[key]);
+  }
+  assert.equal(loadRadiusFor(high, 185), 5920);
 });
 
 test('device signals choose the profile', () => {
@@ -135,13 +148,30 @@ test('discard releases once after a cached page returns, never on tab background
   assert.equal(calls, 1);
 });
 
-test('phone profiles carry a massing detail radius well inside their own; desktop has none', async () => {
-  const {PROFILES, loadRadiusFor} = await import('../src/device-profile.js');
+test('short phone profiles keep less detail than desktop and omit parent tiles', () => {
+  const desktop = {...PROFILES.high, ...PROFILES.high.massingDetail};
   for (const name of ['low', 'minimal']) {
     const p = PROFILES[name];
     assert.ok(p.massingDetail, name);
     assert.equal(p.massingDetail.maxParentLevel, 0);
-    assert.ok(loadRadiusFor({...p, ...p.massingDetail}, 900) <= loadRadiusFor(p, 900) / 2);
+    const short = {...p, ...p.massingDetail};
+    assert.ok(loadRadiusFor(short, 900) <= loadRadiusFor(p, 900) / 2);
+    assert.ok(loadRadiusFor(short, 900) < loadRadiusFor(desktop, 900));
   }
-  assert.equal(PROFILES.high.massingDetail, undefined);
+  assert.ok(desktop.maxParentLevel > 0);
+});
+
+test('the desktop profile bounds its detail when the camera is far from its target', () => {
+  const high = PROFILES.high;
+  // Near views keep the full rule; the far rule is the short desktop radius the massing stands beyond.
+  assert.deepEqual([185, 900, 12000].map(d => loadRadiusFor(high, d)), [5920, 28800, 384000]);
+  assert.deepEqual([12001, 24000, 46000].map(d => loadRadiusFor(high, d)), [4000, 4000, 4000]);
+  assert.deepEqual([900, 12000, 12001, 46000].map(d => parentLevelFor(high, d)), [Infinity, Infinity, 2, 2]);
+  // The haze still reaches the horizon the massing draws.
+  assert.deepEqual(hazeFor(high, 6000), {near: 36000, far: 180000});
+  // Without the rule (no massing to stand beyond it) the profile loads as before.
+  const plain = {...high, farDetail: null};
+  assert.equal(loadRadiusFor(plain, 24000), 768000);
+  assert.equal(parentLevelFor(plain, 24000), Infinity);
+  for (const name of ['low', 'minimal']) assert.equal(PROFILES[name].farDetail, undefined, name);
 });

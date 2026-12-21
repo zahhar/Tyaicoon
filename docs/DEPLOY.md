@@ -19,6 +19,10 @@ Open [the game](http://127.0.0.1:8000/?time=13:30&speed=1) and [the map](http://
 
 If the area uses [an opening or credits](PRESENTATION.md), check `?intro=3`, skip the opening, then review the names and source links in **Who made it?** before publishing. The private [work log](TRACKING.md) stays outside the package.
 
+### City registration
+
+For an opted-in game, set `VITE_CITY_TRAVEL=1` before building and [export the card](CITY-CARD.md) against the staged scene. After the production smoke test, complete the [registration checkpoint](TRACKING.md#registration-after-launch) with the operator’s permission. Repeat whenever the exported card changes.
+
 ### Map-only release
 
 After [setup](../README.md#build-your-first-district), run these commands from the repository root. Choose a new output directory for each release.

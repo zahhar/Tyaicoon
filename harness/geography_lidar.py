@@ -9,6 +9,7 @@ from shapely.geometry import shape
 
 from .context import BuildContext, digest, write_json
 from .osm_footprints import build_osm_footprints
+from .geo import METRES_PER_DEGREE_LAT, METRES_PER_DEGREE_LON_EQUATOR
 
 
 def prepare(config, out, cache):
@@ -28,12 +29,12 @@ def prepare(config, out, cache):
         raise ValueError("Choose a new LiDAR output directory")
     w, s, e, n = config["bbox"]
     lat = (s + n) / 2
-    kx = 111320 * np.cos(np.deg2rad(lat))
+    kx = METRES_PER_DEGREE_LON_EQUATOR * np.cos(np.deg2rad(lat))
     if kx < 1:
         raise ValueError("Use a non-polar district")
 
     def metres(lon, latitude):
-        return np.column_stack(((lon - w) * kx, (latitude - s) * 111132))
+        return np.column_stack(((lon - w) * kx, (latitude - s) * METRES_PER_DEGREE_LAT))
 
     radius = float(spec.get("max_gap_m", 15))
     step = float(spec.get("cell_m", 3))
@@ -44,7 +45,7 @@ def prepare(config, out, cache):
     if config.get("terrain_detail_normal"):
         raise ValueError("Set lidar.surface_crs for a detailed terrain patch")
     columns = 1 + int(np.ceil((e - w) * kx / step))
-    rows = 1 + int(np.ceil((n - s) * 111132 / step))
+    rows = 1 + int(np.ceil((n - s) * METRES_PER_DEGREE_LAT / step))
     if rows * columns > 4000000:
         raise ValueError("Use a smaller district or coarser cell size")
     parts = {2: [], 6: []}
@@ -68,8 +69,8 @@ def prepare(config, out, cache):
                 inside = (
                     (lon >= w - radius / kx)
                     & (lon <= e + radius / kx)
-                    & (latitude >= s - radius / 111132)
-                    & (latitude <= n + radius / 111132)
+                    & (latitude >= s - radius / METRES_PER_DEGREE_LAT)
+                    & (latitude <= n + radius / METRES_PER_DEGREE_LAT)
                     & np.isfinite(z)
                 )
                 for key, blocks in parts.items():

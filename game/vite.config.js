@@ -81,7 +81,8 @@ function startPageScript(postcard, clock) {
   let code = null;
   return {
     name: 'start-page',
-    async transformIndexHtml() {
+    async transformIndexHtml(html, context) {
+      if (context.path.endsWith('/aircraft.html') || context.path.endsWith('/flight-day.html')) return;
       if (!code) {
         const root = dirname(fileURLToPath(import.meta.url));
         const configs = join(root, '..', 'configs');
@@ -91,9 +92,11 @@ function startPageScript(postcard, clock) {
         });
         if (clock) profiles.unshift(clock);
         const {build} = await import('esbuild');
-        const extra = postcard ? `import {paintPostcard} from './src/postcard-page.js'; paintPostcard(${JSON.stringify(postcard).replaceAll('<','\\u003c')},page,${JSON.stringify(profiles)});` : '';
+        const extra = postcard ? `import {paintPostcard} from './src/postcard-page.js'; paintPostcard(${JSON.stringify(postcard).replaceAll('<','\\u003c')},page,${JSON.stringify(profiles)},${process.env.VITE_CITY_TRAVEL==='1'});` : '';
+        const transfer = process.env.VITE_CITY_TRAVEL==='1'
+          ? "import {showTransfer} from './src/journey-cover.js'; if(page.game) showTransfer(new URLSearchParams(location.search));" : '';
         const result = await build({bundle: true, write: false, minify: true, format: 'iife', target: 'es2020',
-          stdin: {contents: `import {applyStartPage} from './src/start-page.js'; const page=applyStartPage(document, window, ${JSON.stringify(profiles)}); ${extra}`,
+          stdin: {contents: `import {applyStartPage} from './src/start-page.js'; const page=applyStartPage(document, window, ${JSON.stringify(profiles)}); ${transfer} ${extra}`,
             resolveDir: root, loader: 'js'}});
         code = result.outputFiles[0].text.trim();
       }
@@ -136,7 +139,7 @@ function demoSite() {
   };
 }
 
-export default defineConfig(({command}) => {
+export default defineConfig(({command,mode}) => {
   const build = command === 'build' ? buildId() : null;
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const scene = process.env.VITE_DEFAULT_SCENE || '/generated/harbor-tiles/scene.json';
@@ -150,11 +153,24 @@ export default defineConfig(({command}) => {
   const clock = manifest?.clock;
   const initialClock = clock && {timeZone:clock.timeZone,date:clock.date,latitude:clock.latitude,longitude:clock.longitude};
   return {
+    // The catalogue is a separate opt-in site. City packages only build the game.
+    ...(['aircraft','flights'].includes(mode) ? {publicDir:false} : {}),
+    build: mode === 'flights'
+      ? {outDir:'output/flight-site',rollupOptions:{input:{flights:'flight-day.html'}}}
+      : mode === 'aircraft'
+      ? {outDir:'output/aircraft-site', rollupOptions:{input:{aircraft:'aircraft.html'}}}
+      : {},
     server: {host:'127.0.0.1'},
     // Keep worker URLs relative to the installed package in development.
     optimizeDeps: {exclude:['three-mesh-bvh']},
+    // Workers are classic scripts, which cannot be split into chunks: the roof simplifier that the tile worker loads
+    // with import() (geometry-optimize.js) is bundled into it. `worker.format: 'es'` would keep it a lazy chunk.
+    worker: {rollupOptions: {output: {inlineDynamicImports: true}}},
     define: build ? {__TILE_GENERATOR__: JSON.stringify(generatorHash()), __BUILD__: JSON.stringify(build)} : {},
-    plugins: [demoSite(),startPageScript(opening, initialClock), ...(build ? [{
+    plugins: [demoSite(),startPageScript(opening, initialClock),
+      process.env.VITE_CITY_TRAVEL==='1' && {name:'city-travel',
+        transformIndexHtml:()=>[{tag:'meta',attrs:{name:'tyaicoon-city',content:'1'},injectTo:'head'}]},
+       ...(build ? [{
       name: 'version-file',
       generateBundle() { this.emitFile({type: 'asset', fileName: 'version.json', source: JSON.stringify(build) + '\n'}); },
     }] : [])],

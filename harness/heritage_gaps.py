@@ -28,6 +28,16 @@ def _value(thing, key):
     return (thing.get(key) or {}).get("value")
 
 
+def is_notable(thing):
+    """The notable-building predicate: a fact record with a Wikidata item, a heritage register code, an architect or a style."""
+    return any(key in thing for key in NOTABLE_KEYS)
+
+
+def notable_ids(facts_dir):
+    """The ids of the notable buildings in a facts bundle directory."""
+    return set(_building_facts(facts_dir)[1])
+
+
 def _building_facts(facts_dir):
     """Read the scoped check's building inventory and its notable records from the facts tiles."""
     paths = sorted(Path(facts_dir).glob("facts-*.json"))
@@ -38,7 +48,7 @@ def _building_facts(facts_dir):
         for ident, thing in json.loads(path.read_text(encoding="utf-8"))["things"].items():
             if ident.startswith("building-"):
                 building_ids.add(ident)
-                if any(key in thing for key in NOTABLE_KEYS):
+                if is_notable(thing):
                     notable[ident] = thing
     return building_ids, notable
 

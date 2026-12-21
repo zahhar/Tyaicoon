@@ -2,23 +2,24 @@
 """Build a local city bundle or serve it with the game viewer."""
 
 import argparse
-import email.utils
-import gzip
-import io
 import json
 import math
 import os
-import re
 import subprocess
-import threading
-from collections import OrderedDict
 from functools import partial
-from http import HTTPStatus
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
-from .context import DEFAULT_CACHE, ROOT, BuildContext, area
+from . import city_defaults as host
+from .context import DEFAULT_CACHE, ROOT, BuildContext, area, digest, write_json
+from .viewer_server import ATLAS_HASHED as ATLAS_HASHED
+from .viewer_server import COMPRESSIBLE as COMPRESSIBLE
+from .viewer_server import IMMUTABLE as IMMUTABLE
+from .viewer_server import VITE_HASHED as VITE_HASHED
+from .viewer_server import GzipCache as GzipCache
+from .viewer_server import ViewerHandler, ViewerServer
+from .viewer_server import accepts_gzip as accepts_gzip
+from .viewer_server import cache_policy as cache_policy
+from .viewer_server import etag_matches as etag_matches
 
 
 def validate_scene(scene):
@@ -77,6 +78,9 @@ def validate_scene(scene):
             }
             if not ways or len(ways) != len(set(ways)) or not set(ways) <= mapped:
                 raise ValueError(f"Unresolved bridge centerlines for {view['id']}.")
+    from .validation import validate_airfield
+
+    validate_airfield(scene)
     terrain = scene["terrain"]
     if terrain["columns"] * terrain["rows"] != len(terrain["elevations"]):
         raise ValueError("Elevation grid dimensions do not match the sample count.")
@@ -99,6 +103,9 @@ def build(args):
 
         return build_atlas(context, args)
 
+    if host.district_sources:
+        return build_from_sources(context, config, args)
+
     from argparse import Namespace
 
     from .cli import build as district_build
@@ -108,17 +115,65 @@ def build(args):
     )
 
 
-from .viewer_server import (COMPRESSIBLE, VITE_HASHED, ATLAS_HASHED, IMMUTABLE, GzipCache,
-                            accepts_gzip, etag_matches, cache_policy, ViewerServer, ViewerHandler)
+def build_from_sources(context, config, args):
+    from .municipal_pipeline import AREA, scene_of
+    from .stages import DEFAULT_CAP_BYTES, StageStore, default_root, write_manifest
+
+    print(f"Building {config['title']} from {context.cache}", flush=True)
+    store = None
+    if not getattr(args, "no_stage_cache", False):
+        store = StageStore(getattr(args, "stage_cache", None) or default_root(context.cache))
+    state = {}
+    rows = AREA.run(context, state, args, store=store)
+    scene = scene_of(state)
+    directory = Path(args.output).resolve() / config["id"]
+    write_json(directory / "scene.json", scene)
+    checksum = digest(directory / "scene.json")
+    manifest = {
+        "area": config["id"],
+        "bbox": config["bbox"],
+        "scene_sha256": checksum,
+        "inputs": [context.records[k] for k in sorted(context.records)],
+    }
+    write_json(directory / "sources.json", manifest)
+    # Stage keys, hits, timings and load averages: provenance, outside the hashed scene.
+    hits = write_manifest(directory / "stages.json", AREA, config["id"], rows, store)
+    if store:
+        store.record_run(config["id"])
+        if getattr(args, "stage_prune", True):
+            store.prune(getattr(args, "stage_cache_cap", None) or DEFAULT_CAP_BYTES)
+    seconds = sum(r["seconds"] for r in rows)
+    print(
+        f"{directory / 'scene.json'}\n{len(scene['buildings']['features'])} buildings, "
+        f"{len(scene['geography']['features'])} geography features; SHA-256 {checksum}\n"
+        f"stages: {len(rows) - hits} run, {hits} cached, {seconds:.1f} s"
+    )
+    if lights := scene.get("metrics", {}).get("airfield_lights"):
+        kinds = ", ".join(f"{kind} {count}" for kind, count in lights["byKind"].items())
+        statuses = ", ".join(f"{count} {status}" for status, count in lights["byStatus"].items())
+        print(f"Airfield lights: {lights['count']} ({kinds}); {statuses}")
+    if objects := scene["metrics"].get("airfield_objects"):
+        kinds = ", ".join(f"{kind} {count}" for kind, count in objects["byKind"].items())
+        statuses = ", ".join(f"{count} {status}" for status, count in objects["byStatus"].items())
+        print(f"Airfield objects: {objects['count']} ({kinds}); {statuses}")
+    if network := scene["metrics"].get("airfield_network"):
+        for field in network["airfields"]:
+            stands = field["stands"]
+            print(
+                f"Airfield network {field['id']}: {field['nodes']} nodes, {field['edges']} edges, {field['lengthM']:g} m; "
+                f"{stands['connected']} of {stands['count']} stands connected; {field['components']['count']} components"
+            )
 
 
 def preview_bundles(name):
     """(bundle to open in the game, atlas bundle for Survey mode or None) for a preview argument.
 
-    No argument opens the default city's tiled scene when it is built, else the harbor. A street atlas
+    No argument opens the default city's tiled scene when it is built, else the configured home scene. A street atlas
     (version 2, a Survey tool) opens its `<id>-tiles` scene in the game when that exists."""
     if name is None:
-        name = "harbor-tiles"
+        name = host.PREVIEW_HOME
+        if host.CITY and (ROOT / "generated" / f"{host.CITY}-tiles" / "scene.json").is_file():
+            name = f"{host.CITY}-tiles"
     bundle = Path(name)
     if not bundle.is_dir():
         bundle = ROOT / "generated" / name
@@ -156,8 +211,8 @@ def preview(args):
         server.serve_forever()
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(prog="./city municipal", description=__doc__)
+def main(argv=None, *, build_fn=None):
+    parser = argparse.ArgumentParser(prog="./city" if host.CITY else "./city municipal", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     builder = commands.add_parser("build", help="Acquire data and generate a versioned scene.")
     builder.add_argument("config", help="Area configuration path or a bundled area ID.")
@@ -227,7 +282,12 @@ def main(argv=None):
     tiler.add_argument("scene", help="Built area ID, bundle directory or scene.json path.")
     tiler.add_argument("--out", required=True, help="Output directory for the version 3 bundle.")
     tiler.add_argument("--builds", type=Path, default=ROOT / "generated")
-    tiler.add_argument("--city", required=True, help="City configuration with the metric frame origin.")
+    tiler.add_argument(
+        "--city",
+        required=not host.CITY,
+        default=host.CITY,
+        help="City configuration with the metric frame origin.",
+    )
     tiler.add_argument(
         "--cache",
         default=os.environ.get("CITY_CACHE", DEFAULT_CACHE),
@@ -271,7 +331,7 @@ def main(argv=None):
         "build",
         nargs="?",
         default=None,
-        help="Built area directory or ID (default: the city's tiled scene, else harbor).",
+        help="Built area directory or ID (default: the city's tiled scene, else the configured home scene).",
     )
     viewer.add_argument("--port", type=int, default=8765)
     names = commands.add_parser(
@@ -298,6 +358,33 @@ def main(argv=None):
     fuel.add_argument("--cache", default=os.environ.get("CITY_CACHE", DEFAULT_CACHE))
     fuel.add_argument("--offline", action="store_true")
     fuel.add_argument("--out", type=Path, help="Override the derived inventory path in the city profile.")
+    from .flights import add_commands as flight_commands
+
+    flight_commands(commands)
+    airports = commands.add_parser(
+        "airports",
+        help="Find the airports in or near the area and say what the map knows (docs/AIRPORTS.md).",
+    )
+    airports.add_argument("city")
+    airports.add_argument("--cache", default=os.environ.get("CITY_CACHE", DEFAULT_CACHE))
+    airports.add_argument("--offline", action="store_true", help="Require locally cached sources.")
+    airports.add_argument(
+        "--map", type=Path, help="A local OSM XML or PBF extract instead of the profile's own."
+    )
+    airports.add_argument("--boundary", type=Path, help="Municipal GeoJSON in EPSG:4326 (default: the bbox).")
+    airports.add_argument(
+        "--ourairports",
+        type=Path,
+        metavar="DIR",
+        help="Folder with the OurAirports airports.csv and runways.csv.",
+    )
+    airports.add_argument(
+        "--ourairports-date", help="Date the OurAirports files were downloaded (YYYY-MM-DD)."
+    )
+    airports.add_argument("--out", type=Path, help="Output JSON (default <output>/<id>/airports.json).")
+    airports.add_argument(
+        "--output", type=Path, default=ROOT / "generated", help="Parent directory for output."
+    )
     structures = commands.add_parser(
         "structures", help="Inventory every mapped bridge, viaduct and tunnel in the municipality."
     )
@@ -337,8 +424,16 @@ def main(argv=None):
     monuments.add_argument("--areas", nargs="+", help="Limit review to named detailed scenes.")
     monuments.add_argument("--cache", default=os.environ.get("CITY_CACHE", DEFAULT_CACHE))
     monuments.add_argument("--builds", type=Path, default=ROOT / "generated")
-    monuments.add_argument("--output", type=Path, default=ROOT / "generated/city-monuments.json")
-    monuments.add_argument("--review", type=Path, required=True, help="Review JSON keyed by map ID.")
+    monuments.add_argument(
+        "--output", type=Path, default=ROOT / f"generated/{host.CITY or 'city'}-monuments.json"
+    )
+    monuments.add_argument(
+        "--review",
+        type=Path,
+        required=not host.CITY,
+        default=ROOT / f"configs/{host.CITY}-monument-review.json" if host.CITY else None,
+        help="Review JSON keyed by map ID.",
+    )
     discover = commands.add_parser(
         "discover", help="Search architecture, churches and malls in a built inventory."
     )
@@ -457,7 +552,12 @@ def main(argv=None):
     )
     base.add_argument("area", help="Area or city configuration ID (its tiled scene is generated/<id>-tiles).")
     base.add_argument("--bundle", help="Tiled scene directory (default generated/<id>-tiles).")
-    base.add_argument("--city", required=True, help="City configuration whose inventory names the sources.")
+    base.add_argument(
+        "--city",
+        required=not host.CITY,
+        default=host.CITY,
+        help="City configuration whose inventory names the sources.",
+    )
     base.add_argument("--offline", action="store_true", help="Require locally cached sources.")
     base.add_argument("--cache", default=os.environ.get("CITY_CACHE", DEFAULT_CACHE))
     near = commands.add_parser(
@@ -513,7 +613,10 @@ def main(argv=None):
     )
     network.add_argument("scene", help="Scene directory (a city -tiles bundle).")
     network.add_argument(
-        "--city", required=True, help="City configuration whose atlas the network comes from."
+        "--city",
+        required=not host.CITY,
+        default=host.CITY,
+        help="City configuration whose atlas the network comes from.",
     )
     network.add_argument("--offline", action="store_true", help="Require locally cached sources.")
     network.add_argument("--cache", default=os.environ.get("CITY_CACHE", DEFAULT_CACHE))
@@ -556,8 +659,33 @@ def main(argv=None):
     from .transit_lanes import add_parser as add_transit_lanes
 
     add_transit_lanes(commands)
+    from . import fabric_review, junction_review, quality, visible_city
+
+    junction_review.add_parser(commands)
+    quality.register(commands)
+    fabric_review.add_command(commands)
+    visible_city.register(
+        commands.add_parser("refine", help="Apply reviewed changes to a joined atlas and its tiles.")
+    )
+    if register := getattr(host, "register_commands", None):
+        register(commands)
     args = parser.parse_args(argv)
     try:
+        if run := getattr(host, "run_command", None):
+            result = run(args)
+            if result is not None:
+                if result:
+                    parser.exit(result)
+                return
+        if args.command == "transit-junctions":
+            parser.exit(junction_review.command(args) or 0)
+        if args.command == "qa":
+            parser.exit(quality.command(args))
+        if args.command == "fabric-review":
+            parser.exit(fabric_review.command(args))
+        if args.command == "refine":
+            visible_city.assemble(args.profile, args.base, args.output, args.passes, args.strict, args.report)
+            return
         if args.command in {"bench", "shots", "shots-compare", "camera-path"}:
             from .bench import dispatch
 
@@ -665,6 +793,14 @@ def main(argv=None):
             from .fuel_inventory import build_inventory
 
             build_inventory(args)
+        elif args.command in ("flights", "check-flights"):
+            from .flights import command as flights_command
+
+            flights_command(args)
+        elif args.command == "airports":
+            from .airports_inventory import build_inventory
+
+            build_inventory(args)
         elif args.command == "structures":
             from .structures import build as build_structures
 
@@ -692,7 +828,10 @@ def main(argv=None):
                 )
             )
         elif args.command == "inventory":
-            from .survey import build_inventory
+            if host.CITY:
+                from .inventory import build_inventory
+            else:
+                from .survey import build_inventory
 
             build_inventory(args)
         elif args.command == "heritage-gaps":
@@ -704,14 +843,14 @@ def main(argv=None):
 
             build_coverage(args)
         elif args.command == "build":
-            build(args)
+            (build_fn or build)(args)
             if args.tiles:
                 from .scene_tiles import export_command
 
                 config = area(args.config)
                 built = Path(args.output) / config["id"]
                 tile_bundle = built.with_name(built.name + "-tiles")
-                city = args.config
+                city = args.config if config.get("kind") == "municipal_streets" else host.CITY or args.config
                 export_command(
                     argparse.Namespace(
                         scene=str(built / "scene.json"),

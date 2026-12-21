@@ -4,9 +4,12 @@ import * as THREE from 'three';
 import {
   atlasLayout,
   atlasUV,
+  bakeImpostorAtlas,
+  bakeImpostorAtlasAsync,
   coverageMips,
   crownBounds,
   dilateAtlas,
+  dilateChannels,
   frameBasis,
   frameCoordinate,
   frameDirection,
@@ -124,6 +127,84 @@ test('atlas layout packs one power-of-two tile per form without overlap', () => 
   close(v * layout.height, 5 * 64 + 16);
   assert.deepEqual([atlasLayout(['one']).width, atlasLayout(['one']).height], [512, 512]);
   assert.deepEqual([atlasLayout(['a', 'b']).width, atlasLayout(['a', 'b']).height], [1024, 512]);
+});
+
+test('packed views keep each form and direction in matching colour and normal cells', async () => {
+  const sources = await midCrownSources(['lime', 'birch', 'conifer']);
+  const options = {views: 2, cell: 2, keepPixels: true, worker: false, frame: async () => {}, dilate: 0};
+  for (const bake of [bakeImpostorAtlas, bakeImpostorAtlasAsync]) {
+    const original = {}, clear = new THREE.Color(0x123456), tiles = new Map();
+    let target = original, alpha = 0.5, clears = 0, renders = 0, pending = 0, peak = 0;
+    const renderer = {
+      autoClear: true, shadowMap: {enabled: true}, async compileAsync() {},
+      getRenderTarget: () => target,
+      setRenderTarget(next) { target = next; },
+      getClearColor: out => out.copy(clear),
+      getClearAlpha: () => alpha,
+      setClearColor(color, opacity) { clear.set(color); alpha = opacity; },
+      clear(color, depth) {
+        assert.deepEqual([color, depth, clear.getHex(), alpha], [true, true, 0, 0]);
+        tiles.set(target, new Uint8Array(target.width * target.height * 4));
+        clears++;
+      },
+      render(scene, grid) {
+        assert.equal(pending, 0, 'wait for both reads before reusing a target');
+        assert.deepEqual([target.width, target.height, grid.cameras.length], [4, 4, 4]);
+        const {material, geometry} = scene.children[0];
+        const {center} = crownBounds(geometry);
+        const form = 1 + Math.floor(renders++ / 2);
+        for (const camera of grid.cameras) {
+          const [x, y, w, h] = camera.viewport.toArray();
+          assert.deepEqual([w, h], [2, 2]);
+          const direction = frameDirection(x / w, y / h, options.views);
+          close(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 2).distanceTo(direction), 0);
+          close(center.clone().project(camera).setZ(0).length(), 0);
+          material.onBeforeRender(this, scene, camera);
+          if (material.isShaderMaterial) close(material.uniforms.impDirection.value.distanceTo(direction), 0);
+          // Mark one texel per viewport so a swapped read buffer or a flipped row is visible.
+          tiles.get(target).set([form, x, y, material.isShaderMaterial ? 128 : 255], 4 * (y * target.width + x));
+        }
+      },
+      readRenderTargetPixels(source, x, y, w, h, out) {
+        assert.equal(target, original);
+        assert.deepEqual([clear.getHex(), alpha, this.autoClear, this.shadowMap.enabled], [0x123456, 0.5, true, true]);
+        assert.deepEqual([x, y, w, h], [0, 0, 4, 4]);
+        out.set(tiles.get(source));
+      },
+      async readRenderTargetPixelsAsync(...args) {
+        peak = Math.max(peak, ++pending);
+        await Promise.resolve();
+        this.readRenderTargetPixels(...args);
+        pending--;
+      },
+    };
+    const {layout, pixels} = await bake(renderer, sources, options);
+    assert.equal(renders, 2 * sources.length);
+    assert.equal(clears, renders);
+    assert.equal(tiles.size, 2);
+    assert.equal(peak, bake === bakeImpostorAtlasAsync ? 2 : 0);
+    for (const {index, x, y} of Object.values(layout.forms)) {
+      for (const dx of [0, 2]) for (const dy of [0, 2]) {
+        const at = 4 * ((y + dy) * layout.width + x + dx);
+        assert.deepEqual([...pixels.albedo.slice(at, at + 4)], [index + 1, dx, dy, 255]);
+        assert.deepEqual([...pixels.normal.slice(at, at + 4)], [index + 1, dx, dy, 128]);
+      }
+    }
+  }
+});
+
+test('dilation reaches diagonal neighbours one step per pass without wrapping rows', () => {
+  const data = new Uint8Array(5 * 5 * 4);
+  data.set([80, 60, 40, 255], 0);
+  data.set([40, 20, 10, 255], 4 * 4);
+  const pixel = (x, y) => [...data.slice(4 * (5 * y + x), 4 * (5 * y + x + 1))];
+  dilateChannels(data, 5, 5, 1, 4);
+  assert.deepEqual(pixel(1, 1), [80, 60, 40, 255]);
+  assert.deepEqual(pixel(3, 1), [40, 20, 10, 255]);
+  assert.deepEqual(pixel(2, 2), [0, 0, 0, 0]);
+  assert.deepEqual(pixel(0, 1), [80, 60, 40, 255]);
+  dilateChannels(data, 5, 5, 1, 4);
+  assert.deepEqual(pixel(2, 2), [60, 40, 25, 255]);
 });
 
 test('dilation fills empty texels from covered neighbours and keeps coverage', () => {

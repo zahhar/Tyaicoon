@@ -202,23 +202,26 @@ def register_storeys(path, records, frame):
     return storeys, stats
 
 
-def osm_height(record, register):
-    """(height_m, status, method, class) for an OSM outline outside the detailed scenes."""
+def osm_height(record, register, defaults=None):
+    """(height_m, status, method, class) for an OSM outline outside the detailed scenes. `defaults` (the city's
+    ordinary_defaults.Defaults) gives the metres per storey and the guess from the footprint; without it the
+    built-in values stand."""
     tags = record["tags"]
+    storey = defaults.storey_height_m if defaults else STOREY_M
     if (height := _height(tags.get("height"))) is not None:
         return height, "Estimated", "OSM height tag with unverified measurement method", "tag"
     if register is not None:
         floors, method = register
         return (
-            floors * STOREY_M,
+            floors * storey,
             "Estimated",
-            f"Register storeys ({method}) multiplied by {STOREY_M} m",
+            f"Register storeys ({method}) multiplied by {storey:g} m",
             "register",
         )
     levels = tags.get("building:levels") or ""
     if re.fullmatch(r"[1-9]\d?", levels):
-        return int(levels) * STOREY_M, "Estimated", f"Mapped storeys multiplied by {STOREY_M} m", "levels"
-    height, method = _estimated_height(record["polygon"].area, "")
+        return int(levels) * storey, "Estimated", f"Mapped storeys multiplied by {storey:g} m", "levels"
+    height, method = _estimated_height(record["polygon"].area, defaults)
     return height, "Synthetic", method, "area"
 
 

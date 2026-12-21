@@ -1,0 +1,8 @@
+{
+  "code": "TYC", "name": "Tyaicoon Air", "status": "Synthetic", "date": "2026-12-21",
+  "base": "#fff9e9", "belly": "#167773", "tail": "#0b5456", "tailShape": "sweep",
+  "accent": "#ffbb48", "engine": "#167773", "winglet": "#ffb33a",
+  "title": {"text":"Tyaicoon Air","color":"#074a50","weight":800,"x":0.16,"y":0.30,"size":0.235},
+  "tailMark": {"kind":"letters","ink":"#ffcb58","text":"T"},
+  "aft": {"color":"#0b5456","from":0.81,"slant":0.13,"band":0.035}
+}

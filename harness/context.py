@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Area configuration and an external, content-checked acquisition cache."""
 
-from . import city_defaults as defaults
+import contextlib
+import difflib
 import fcntl
 import hashlib
 import json
@@ -13,6 +14,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from . import city_defaults as defaults
 
 ROOT = Path(__file__).absolute().parents[1]
 if defaults.CACHE is not None:
@@ -35,18 +38,99 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def write_json(path, value, *, pretty=False):
+def write_bytes(path, data):
+    """Publish a complete file in one rename, even with concurrent writers."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False, encoding="utf-8") as stream:
-        temp = Path(stream.name)
+    stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    temp = Path(stream.name)
     try:
-        with temp.open("w", encoding="utf-8") as stream:
-            formatting = {"indent": 2} if pretty else {"sort_keys": True, "separators": (",", ":")}
-            json.dump(value, stream, ensure_ascii=False, allow_nan=False, **formatting)
-            stream.write("\n")
+        with stream:
+            stream.write(data)
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
+
+
+def write_json(path, value, *, pretty=False):
+    formatting = {"indent": 2} if pretty else {"sort_keys": True, "separators": (",", ":")}
+    text = json.dumps(value, ensure_ascii=False, allow_nan=False, **formatting)
+    write_bytes(path, text.encode() + b"\n")
+
+
+# Stands for "every key was read", as the stage cache records a whole-configuration read (stages.ALL).
+WHOLE_PROFILE = "*"
+
+
+class ProfileReads(dict):
+    """An area profile that records which top-level keys the build looked up, present or not.
+
+    items(), keys() and values() count as reading every key (WHOLE_PROFILE). A plain copy (dict(profile),
+    {**profile}, pickling) is not a read, so the stage machinery can copy the profile without masking anything.
+    """
+
+    def __init__(self, data, log):
+        super().__init__(data)
+        self._log = log
+
+    def __getitem__(self, key):
+        self._log.add(key)
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        self._log.add(key)
+        return super().get(key, default)
+
+    def __contains__(self, key):
+        self._log.add(key)
+        return super().__contains__(key)
+
+    def items(self):
+        self._log.add(WHOLE_PROFILE)
+        return super().items()
+
+    def keys(self):
+        self._log.add(WHOLE_PROFILE)
+        return super().keys()
+
+    def values(self):
+        self._log.add(WHOLE_PROFILE)
+        return super().values()
+
+    def __reduce__(self):
+        return dict, (dict(super().items()),)
+
+
+_profile_reads = None
+
+
+@contextlib.contextmanager
+def recording_profile_reads():
+    """While active, every profile that area() loads records its key lookups into the yielded set."""
+    global _profile_reads
+    previous, _profile_reads = _profile_reads, set()
+    try:
+        yield _profile_reads
+    finally:
+        _profile_reads = previous
+
+
+def unread_profile_keys(profile, reads):
+    """Top-level profile keys that nothing looked up, each with the closest key the code did look up, if any.
+
+    `reads` holds every key looked up while building (an absent key counts too, so a misspelt key finds the name
+    the code asked for). Keys area() derives itself (monuments, road_views) and private keys (_directory) are skipped.
+    If something read the whole profile (WHOLE_PROFILE), no key can be called unread and nothing is reported.
+    """
+    if WHOLE_PROFILE in reads:
+        return []
+    derived = {"monuments", "road_views", "travel"}
+    unread = []
+    for key in profile:
+        if key.startswith("_") or key in derived or key in reads:
+            continue
+        close = difflib.get_close_matches(key, [k for k in reads if k not in profile and k != WHOLE_PROFILE], n=1, cutoff=0.75)
+        unread.append((key, close[0] if close else None))
+    return unread
 
 
 def area(value):
@@ -78,6 +162,13 @@ def area(value):
     ]:
         if not (w <= point["lon"] <= e and s <= point["lat"] <= n):
             raise ValueError(f"View outside the configured bounds: {point['id']}")
+    if _profile_reads is not None:
+        # The keys read above, then a profile that records the build's own lookups.
+        _profile_reads.update(
+            {"id", "bbox", "title", "monuments_file", "road_views_file", "landmarks", "water_views", "street_views"}
+            & set(config)
+        )
+        return ProfileReads(config, _profile_reads)
     return config
 
 

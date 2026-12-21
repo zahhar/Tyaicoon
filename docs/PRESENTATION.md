@@ -60,7 +60,7 @@ Use `?intro=3` to replay or `?intro=0` to bypass it. Tap, scroll or press a key 
 
 ![Credits over the scene with previous, pause and next controls](harbor-credits.jpg)
 
-The [credits profile](../examples/harbor/credits.json) supplies the opening name, role and ordered pairs of roles and display names. Use short cards. The generator includes the shared engine credit. Add `authorUrl` only when a public profile was approved. Optional `year`, `cityLicense` and `cityLicenseUrl` describe original city artwork. Set the two licence fields together. No artwork licence is inferred from the engine. Explain changes to the source material in `adaptation`.
+The [credits profile](../examples/harbor/credits.json) supplies the opening name, role and ordered pairs of roles and display names. Use short cards. With permission, add an HTTPS profile URL as a third field, for example `["Transport", "A. Example", "https://example.org/profile"]`. The name links to the profile in the reel and in the Contributors section under Data & licences. The generator includes the shared engine credit. Add `authorUrl` only when a public profile was approved. Optional `year`, `cityLicense` and `cityLicenseUrl` describe original city artwork. Set the two licence fields together. No artwork licence is inferred from the engine. Explain changes to the source material in `adaptation`.
 
 For a public city repository, pass `--city-repository URL` to `./city credits` or set `cityRepository` in the profile. Use an HTTPS URL without credentials. The link stays beside **Data & licences** throughout the reel. Omit it for private projects. The Tyaicoon link still points to the shared engine.
 

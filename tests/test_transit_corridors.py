@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import unittest
 
-from harness.signal_supports import Frame
+from harness.geo import NorthFrame
 from harness.transit_corridors import check_service, corridor, splice
 
 
 class TransitCorridorsTests(unittest.TestCase):
     def setUp(self):
         self.a, self.b, self.c, self.d = [[0.0001 * i, 0] for i in range(4)]
-        self.frame = Frame(0, 0)
+        self.frame = NorthFrame(0, 0)
         self.spec = dict(name="test", ways=[1, -2], start=self.a, end=self.c)
         self.ways = {
             1: dict(geometry=dict(coordinates=[self.a, self.b]), properties={"oneway": "yes"}),

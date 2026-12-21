@@ -64,6 +64,10 @@ class Presentation(CityCommands):
     def test_credits_do_not_publish_private_fields_or_unsafe_links(self):
         scene = dict(title="Alder")
         config = dict(version=1, author="Crew", role="Design", cards=[["Team", "Artist"]], private="scratch")
+        linked = ["Traffic", "Example", "https://example.org/profile"]
+        self.assertEqual(credit_reel(scene, config | dict(cards=[linked]))["cards"], [linked])
+        with self.assertRaises(ValueError):
+            credit_reel(scene, config | dict(cards=[["Team", "Artist", "javascript:void(0)"]]))
         self.assertNotIn("private", credit_reel(scene, config))
         self.assertNotIn("cityRepository", credit_reel(scene, config))
         for bad in (

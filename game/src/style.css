@@ -612,6 +612,8 @@ html:has(body.game-view), body.game-view { overscroll-behavior: none; overflow: 
 .district-labels { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
 .district-label {
   position: absolute;
+  /* The label text and stroke stay fixed while its screen position changes every frame. */
+  will-change: transform;
   left: 0;
   top: 0;
   translate: -50% -50%;

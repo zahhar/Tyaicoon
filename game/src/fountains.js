@@ -259,6 +259,14 @@ function makeBasin(feature, model, parent, pickable, summer, waterElevation, mat
 
 // Render the city discovery fountain layer beside streamed tiles. Stone basins stay visible in every season;
 // jets and water are enabled only by the explicit summer preview. Each plume is one low-poly tapered mesh.
+// A base layer's heights change the ground under the fountains twice: when its elevation callback is installed and
+// when its heights arrive (`ready`). A fountain tick in between measures the ground without them, so the sites are
+// marked for measuring again at both moments. `fountains` is a getter: the fountains may be installed later.
+export function remeasureOnBase(fountains, ready) {
+  fountains()?.terrainChanged?.();
+  ready?.then(() => fountains()?.terrainChanged?.(), () => {});
+}
+
 export function installFountains(layer, model, scene, {summer = false, fixedFrame = false, waterElevation} = {}) {
   if (layer?.type !== 'FeatureCollection' || layer.version !== 1) return null;
   const fountains = layer.features ?? [];
@@ -355,16 +363,29 @@ export function installFountains(layer, model, scene, {summer = false, fixedFram
     if (record) records.push(record);
   }
   let previous = -Infinity, lastTerrainRefresh = -Infinity;
-  function tick(milliseconds, camera) {
-    if (!pickable.length || milliseconds - previous < 40) return false;
+  // The ground under a fountain changes only when tiles or the base layer arrive or leave (terrainChanged). Until then
+  // a site is not measured again: five elevation queries per site each second were the costliest function of a
+  // still street view with fifty fountains (about 9 ms at once every second).
+  for (const record of records) record.stale = true;
+  let stale = records.length;
+  function terrainChanged() {
+    for (const record of records) if (!record.stale) { record.stale = true; stale++; }
+  }
+  // interval: the smallest time between two animated frames (ms); the viewer raises it while the camera is still.
+  function tick(milliseconds, camera, interval = 40) {
+    if (!pickable.length || milliseconds - previous < interval) return false;
     const time = milliseconds / 1000;
     previous = milliseconds;
     let updated = false;
-    if (milliseconds - lastTerrainRefresh > 1000) {
+    if (stale && milliseconds - lastTerrainRefresh > 1000) {
       for (const [index, record] of records.entries()) {
+        if (!record.stale) continue;
         if (camera && Math.hypot(camera.position.x - record.center[0], camera.position.z - record.center[1]) > 800) continue;
+        record.stale = false;
+        stale--;
         if (record.terrain !== terrainSignature(record) || (record.waterJet && record.root.position.y !== model.elevation(...record.center))) {
           records[index] = replaceSite(record);
+          records[index].stale = false;
           updated = true;
           continue;
         }
@@ -396,5 +417,5 @@ export function installFountains(layer, model, scene, {summer = false, fixedFram
     }
     return updated;
   }
-  return {group, pickable, tick};
+  return {group, pickable, tick, terrainChanged};
 }

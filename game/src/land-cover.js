@@ -34,17 +34,35 @@ const materials = {
   scrub: [surface.scrub, 3], turf: [surface.turf, 2],
   paving: [surface.paving, 4], setts: [surface.setts, 5],
   // Airfield markings (harness/airfield.py): flat paint on runways and taxiways, no surface detail.
-  marking: [surface.marking, 0], marking_yellow: [surface.markingYellow, 0],
+  marking: [surface.marking, 0], marking_yellow: [surface.markingYellow, 0], marking_dark: [surface.markingDark, 0],
 };
 
 // Airfield paint (harness/airfield.py) carries its own value in the class channel: PAINT_CLASS reads as detail class 0
 // (flat pavement), and its parcels are drawn last in the class pass, widened by PAINT_STROKE_PX, so every texel a
 // line touches is marked even where the 0.6-0.9 m line covers only part of it. The near-ground detail never covers
 // a marked texel (near-ground.js), so the production pavement with its antialiased paint shows there.
-export const PAINT_COVERS = new Set(['marking', 'marking_yellow']);
-export const PAINT_CLASS = 10, PAINT_STROKE_PX = 2;
+export const PAINT_COVERS = new Set(['marking', 'marking_yellow', 'marking_dark']);
+// Both tags round to detail class zero. Keep ordinary hard surfaces at zero.
+export const CLEARED_CLASS = 17, PAINT_CLASS = 10, PAINT_STROKE_PX = 2;
 export const isPaintClass = alphaByte => Math.abs(alphaByte - PAINT_CLASS) < 4.5;
 const PAINT_GLSL = `abs(classAlpha * 255.0 - ${PAINT_CLASS.toFixed(1)}) < 4.5 ? 1.0 : 0.0`;
+
+// Airfield pavement parcels (ids `airfield-`) are cut out of each other and out of the paint, so same-cover parcels meet
+// along edges. The canvas antialiases each side of an edge against what lies underneath: a texel half covered by each
+// of two neighbours keeps a quarter of the unknown swatch, and in the class channel (unknown is 255) the blend lands on
+// lawn and meadow, a faint dashed outline where an end cap or a branch ends inside the same pavement. A one texel
+// stroke in the parcel's own value, drawn underneath every exact fill, leaves no unknown at a seam. Only airfield
+// parcels take it: elsewhere it would move water and class boundaries. The stroke is one texel at most and never wider
+// than AIRFIELD_BLEED_M on the ground (0.7 m: one leaf texel at 1.6 px/m), so a coarse parent raster, where a texel is
+// several metres, does not grow the pavement into its neighbours.
+export const AIRFIELD_BLEED_PX = 1, AIRFIELD_BLEED_M = 0.7;
+export function bleedWidth(bbox, width) {
+  const [west, south, east, north] = bbox;
+  const metresPerPixel = (east - west) * 111320 * Math.cos((south + north) / 2 * Math.PI / 180) / width;
+  return Math.min(AIRFIELD_BLEED_PX, AIRFIELD_BLEED_M / metresPerPixel);
+}
+export const isAirfieldParcel = (feature) => typeof feature.id === 'string' && feature.id.startsWith('airfield-')
+  && !PAINT_COVERS.has(feature.properties.cover);
 
 // Texel density of the parcel map: at most 1.6 px/m and 2048 px across the ground it covers, unless a
 // scale is given (version 3 tiles: tile-build.js tileInfo).
@@ -79,15 +97,26 @@ export function rasterParcels(features, bbox, width, height, makeCanvas = defaul
         });
         path.closePath();
       }
-      paths.push([path, style, PAINT_COVERS.has(feature.properties.cover)]);
+      paths.push([path, style, PAINT_COVERS.has(feature.properties.cover), isAirfieldParcel(feature)]);
     }
   }
+  const bleed = bleedWidth(bbox, width);
   function draw(styleIndex) {
     const color = (style) => styleIndex === 0 ? style[0] : 'rgb(' + Math.min(255, style[1] * 40) + ',0,0)';
     paint.fillStyle = color(materials.unknown);
     paint.fillRect(0, 0, canvas.width, canvas.height);
-    for (const [path, style, painted] of paths) {
-      paint.fillStyle = styleIndex === 1 && painted ? `rgb(${PAINT_CLASS},0,0)` : color(style);
+    if (paths.some(([, , , bleed]) => bleed)) {
+      paint.lineWidth = bleed;
+      for (const [path, style, , bleed] of paths) {
+        if (!bleed) continue;
+        paint.fillStyle = paint.strokeStyle = styleIndex === 1 ? `rgb(${CLEARED_CLASS},0,0)` : color(style);
+        paint.fill(path, 'evenodd');
+        paint.stroke(path);
+      }
+    }
+    for (const [path, style, painted, airfield] of paths) {
+      paint.fillStyle = styleIndex === 1 && (painted || airfield)
+        ? `rgb(${painted ? PAINT_CLASS : CLEARED_CLASS},0,0)` : color(style);
       paint.fill(path, 'evenodd');
     }
     if (styleIndex === 1 && paths.some(([, , painted]) => painted)) {
@@ -293,6 +322,7 @@ function makeLandCoverMaterial(cover, bbox, width, depth, {raster = null, grain 
     shader.fragmentShader = `${GROUND_DEBUG ? groundDebugShader() : ''}uniform sampler2D groundGrain;\nuniform vec2 groundRasterSize;\n${photo ? 'uniform sampler2D localPhoto;\nuniform vec4 localPhotoRect;\n' : ''}varying vec2 groundMetres;\nvarying vec3 groundWorldNormal;\n${GROUND_BASE_COLOR_HOOK}\n` + shader.fragmentShader
       .replace('#include <map_fragment>', `
         #include <map_fragment>
+        #define SNOW_GROUND
         // The class is discrete. Reading the interpolated mip alpha invented other classes
         // at boundaries (including submerged), producing holes and paving on grass.
         vec2 classUv = (floor(clamp(vMapUv, 0.0, 0.999999) * groundRasterSize) + 0.5) / groundRasterSize;
@@ -304,6 +334,7 @@ function makeLandCoverMaterial(cover, bbox, width, depth, {raster = null, grain 
         if (surfaceId == 6.0 && classSample.b > classSample.r * 1.35 && classSample.b > classSample.g * 1.25) discard;
         // Airfield paint (harness/airfield.py) keeps its own colour over the near-ground detail (near-ground.js).
         float groundPaint = ${PAINT_GLSL};
+        bool clearedApron = classAlpha * 255.0 >= 5.5 && classAlpha * 255.0 < 19.5;
         ${GROUND_DEBUG ? 'groundSource = surfaceId == 7.0 ? 1.0 : 10.0 + surfaceId;' : ''}
         diffuseColor.rgb = groundBaseColor(groundMetres, diffuseColor.rgb, surfaceId != 7.0);
         ${photo ? `float localPhotoRegion = 0.0;

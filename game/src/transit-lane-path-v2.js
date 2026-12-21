@@ -339,7 +339,7 @@ export function laneSequenceState(paths, data, trip, state, pose) {
   // A block at a stand or on its between-trip connection is already
   // positioned by the terminal planner in a different coordinate system.
   if (!state?.xy) return state;
-  if (state.layover) {
+  if (state.layover && !state.entering) {
     if (!pose?.xy?.every(Number.isFinite) || !Number.isFinite(pose.meter)) return state;
     return {...state, xy: pose.xy.slice(), meter: pose.meter, speed:pose.speed,
       braking:pose.speed<.5, stopped:pose.speed===0};

@@ -9,6 +9,7 @@ from shapely.geometry import Point, Polygon, shape
 from shapely.geometry.polygon import orient
 
 from .architecture import Model
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 
 def load_catalog(path):
@@ -41,8 +42,8 @@ def _canopy(row, profile, host):
     if not ring:
         return None
     lon, lat = row["origin"]
-    sx = 111320 * math.cos(math.radians(lat))
-    polygon = Polygon([((x - lon) * sx, (lat - y) * 111132) for x, y in ring])
+    sx = metres_per_degree_lon(lat)
+    polygon = Polygon([((x - lon) * sx, (lat - y) * METRES_PER_DEGREE_LAT) for x, y in ring])
     if not polygon.is_valid or polygon.is_empty:
         raise ValueError(f"Invalid canopy outline for {row['osm']}")
     if polygon.area < .60 * row["length"] * row["width"]:

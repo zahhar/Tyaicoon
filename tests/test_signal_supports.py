@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import unittest
 
-from harness.signal_supports import Frame, Streets, mount_signals
+from harness.geo import NorthFrame
+from harness.signal_supports import Streets, mount_signals
 
-FRAME = Frame(5.28, 53.69)
+FRAME = NorthFrame(5.28, 53.69)
 
 
 def lonlat(x, y):

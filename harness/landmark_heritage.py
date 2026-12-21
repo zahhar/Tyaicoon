@@ -10,31 +10,30 @@ so the triangles stay planar and the vertex count grows with the perimeter, not 
 Every value comes from `params`; nothing is specific to one building or city:
 
     {"height_m": 12, "storeys": 3, "color": "#e8dcc2", "trim": "#f4eee2", "base": {"height_m": 1.2, "color": "#cfc4ae"},
-     "windows": {"bay_m": 3.4, "width_m": 1.2, "height_m": 1.8, "color": "#46525a", "arched": false},
+     "windows": {"bay_m": 3.4, "width_m": 1.2, "height_m": 1.8, "color": "#46525a", "arched": false,
+                 "arch": "pointed"},
      "roof": {"pitch_deg": 33, "max_rise_m": 5, "color": "#a6533c", "top_color": "#8f4a37"},
      "walls": [{"line": ["w0", "w1", "w2"], "height_m": 3, "thickness_m": 0.5, "colors": ["#c8c2b6", "#d4553f"]}]}
+
+With `"arched": true` a window gets a head as tall as half its width: a pointed one (the default) or, with
+`"arch": "round"`, a semicircle of ARCH_STEPS segments.
 
 `domes` and `towers` take the entries of the generic `domed_drum` and `tiered_tower` recipes (harness/landmark_generic.py)
 and stand on this body. `walls` are free-standing walls along anchor polylines (for example the roofless cells of a courtyard). Local frame as in
 harness/architecture.py: metres, x east, z south, y up.
 """
 
-from math import radians, tan
+from math import cos, pi, radians, sin, tan
 
 from shapely import constrained_delaunay_triangles
 from shapely.geometry import Point, Polygon
-from shapely.geometry.polygon import orient
 
 from .landmark_next import _Side, _Surfaces
+from .geo import polygon_rings as _rings
 
 RING_STEP_M = 0.9
+ARCH_STEPS = 8  # segments of a round window head
 SINK_M = 1.5
-
-
-def _rings(polygon):
-    yield list(orient(polygon, sign=1).exterior.coords)
-    for hole in orient(polygon, sign=1).interiors:
-        yield list(hole.coords)
 
 
 def _parts(geometry):
@@ -107,11 +106,22 @@ def _walls(surface, polygon, params, anchors=None):
                     )
                     if windows.get("arched"):
                         a0, a1 = side.at(centre - half, 0.07), side.at(centre + half, 0.07)
-                        mid = side.at(centre, 0.07)
-                        surface.face(
-                            windows.get("color", "#46525a"),
-                            [(a0[0], top, a0[1]), (a1[0], top, a1[1]), (mid[0], top + width * 0.5, mid[1])],
-                        )
+                        if windows.get("arch", "pointed") == "round":
+                            # A semicircle over the opening, its radius half the window's width.
+                            steps = ARCH_STEPS
+                            points = [(a0[0], top, a0[1])]
+                            for k in range(1, steps):
+                                angle = pi * k / steps
+                                x, z = side.at(centre - half * cos(angle), 0.07)
+                                points.append((x, top + width / 2 * sin(angle), z))
+                            points.append((a1[0], top, a1[1]))
+                            surface.face(windows.get("color", "#46525a"), points)
+                        else:
+                            mid = side.at(centre, 0.07)
+                            surface.face(
+                                windows.get("color", "#46525a"),
+                                [(a0[0], top, a0[1]), (a1[0], top, a1[1]), (mid[0], top + width * 0.5, mid[1])],
+                            )
 
 
 def _roof(surface, polygon, height, roof):

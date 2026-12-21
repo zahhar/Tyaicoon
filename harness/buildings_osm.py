@@ -6,16 +6,23 @@ from collections import Counter, defaultdict
 from shapely import make_valid, transform
 from shapely.geometry import Polygon
 
-from .city_defaults import MATCH_SOURCE, AMBIGUOUS_FOOTPRINT
+from .city_defaults import AMBIGUOUS_FOOTPRINT, MATCH_SOURCE
 from .geography_osm import (
-    OSM_SOURCE, _area_from_relation, _coordinates, _tags, area_document,
+    OSM_SOURCE,
+    _area_from_relation,
+    _coordinates,
+    _tags,
+    area_document,
 )
+from .osm_attributes import ROOF_SHAPES as ROOF_SHAPES
+from .osm_attributes import _facts
+from .osm_attributes import _height as _height
+from .osm_attributes import mapped_finish as mapped_finish
 
 OSM_BUILDING_SOURCE = {
     **OSM_SOURCE,
     "use": MATCH_SOURCE,
 }
-from .osm_attributes import _height, _facts, mapped_finish, ROOF_SHAPES
 
 
 def _features(context):
@@ -46,6 +53,18 @@ def _features(context):
             yield "way", osm_id, Polygon(coordinates), facts
 
 
+def footprint_overlaps(polygon, footprints, tree, min_overlap):
+    """Return scores and indices for candidates meeting the intersection-over-union threshold."""
+    matches = []
+    for index in tree.query(polygon, predicate="intersects"):
+        other = footprints[index]
+        intersection = polygon.intersection(other).area
+        union = polygon.area + other.area - intersection
+        if union > 0 and intersection / union >= min_overlap:
+            matches.append((intersection / union, int(index)))
+    return matches
+
+
 def match_osm_building_attributes(context, footprints, tree, project):
     """Match one OSM feature to one surveyed footprint with substantial overlap."""
     proposals = defaultdict(list)
@@ -55,16 +74,10 @@ def match_osm_building_attributes(context, footprints, tree, project):
         polygon = make_valid(transform(geometry, project, interleaved=False))
         if polygon.area < 4:
             continue
-        matches = []
-        for index in tree.query(polygon, predicate="intersects"):
-            other = footprints[index]
-            intersection = polygon.intersection(other).area
-            union = polygon.area + other.area - intersection
-            if union > 0 and intersection / union >= 0.65:
-                matches.append(int(index))
+        matches = footprint_overlaps(polygon, footprints, tree, 0.65)
         if len(matches) == 1:
             facts["url"] = f"https://www.openstreetmap.org/{kind}/{osm_id}"
-            proposals[matches[0]].append(facts)
+            proposals[matches[0][1]].append(facts)
         elif matches:
             metrics["ambiguous_osm_features"] += 1
     matching = {}

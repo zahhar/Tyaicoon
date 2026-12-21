@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aircraft catalogue · Tyaicoon</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/aircraft-gallery.css">
+</head>
+<body>
+  <main>
+    <canvas aria-label="Aircraft on the apron. Drag to orbit and scroll to zoom."></canvas>
+    <header>
+      <p>TYAICOON &nbsp; / &nbsp; AIRCRAFT CATALOGUE</p>
+      <h1></h1>
+      <output></output>
+    </header>
+    <form>
+      <label>Airframe<select name="type"></select></label>
+      <label>Paint<select name="airline"></select></label>
+      <label>Camera<select name="photo">
+        <option value="quarter">Three-quarter</option><option value="side">Side</option>
+        <option value="front">Front</option><option value="above">Overhead</option>
+        <option value="fin">Fin · left</option><option value="reverse">Fin · right</option>
+        <option value="all">Full apron</option>
+      </select></label>
+      <label>Light<select name="time">
+        <option value="13:30">Day</option><option value="18:30">Dusk</option><option value="22:00">Night</option>
+      </select></label>
+      <label>Detail<select name="lod">
+        <option value="near">Near</option><option value="mid">Mid</option><option value="far">Far</option>
+      </select></label>
+      <div class="lights">
+        <label><input type="checkbox" name="landing"> Landing lights</label>
+        <label><input type="checkbox" name="logo" checked> Fin light · dusk/night</label>
+      </div>
+    </form>
+    <footer>Illustrative combinations only. Tyaicoon has no airline affiliation. Names and marks belong to their owners.</footer>
+  </main>
+  <script type="module" src="/src/aircraft-gallery.js"></script>
+</body>
+</html>

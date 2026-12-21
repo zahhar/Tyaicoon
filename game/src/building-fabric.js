@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import {dormantFacadeTint} from './visible-ruins.js';
-import {mappedColor} from './fabric-materials.js';
+import {mappedColor, renderedTones, wallOf} from './fabric-materials.js';
 import {fabricRoof} from './fabric-roofs.js';
 import {entryIndexAt, entryTriangles} from './feature-ranges.js';
+import {weldEntries, simplifyEntries, simplifierReady} from './geometry-optimize.js';
 
-const bayWidths = {plaster: 3.2, brick: 3.0, timber: 2.8, panel: 3.3, office: 2.1, kindergarten: 3.8, school: 5.2, university: 3.5, 'academic-court': 3.3, hall: 6, service: 3.7};
+export const bayWidths = {plaster: 3.2, brick: 3.0, timber: 2.8, panel: 3.3, office: 2.1, kindergarten: 3.8, school: 5.2, university: 3.5, 'academic-court': 3.3, hall: 6, service: 3.7, shopfront: 4, rendered: 3.4};
 const tile = ['#9a5841', '#a76249', '#975440', '#8e6051', '#ad6c4a'];
 const sheet = ['#747d7d', '#777771', '#6c797c', '#8b7669'];
 const felt = ['#757877', '#868782', '#7a807e', '#828784'];
@@ -21,44 +22,66 @@ function seedFor(id) {
 // roofs, whose smooth surface normals are returned in `surfaceNormals` from `surfaceStart`.
 // `uvOrigin` ([x, z] of the frame origin in the scene frame) keeps roof texture phase independent of the tile.
 // `dropBelow` (metres, HLOD parents): doors, balconies and roof plant narrower than this are left out; the
-// shell, roof and bands always stay (docs/MUNICIPAL.md). `roofGrid` (metres, far parents from L2 up, hlod.js): irregular
+// shell, roof and bands always stay (docs/MUNICIPAL.md). A shopfront wall is two textures: [start, groundEnd) is
+// the ground floor (display windows, fascia, doors), [groundEnd, wallEnd) the storeys above it, whose v starts
+// at 1 so the night shader keeps reading the ground profile for the shop floor only; every other family has
+// groundEnd === wallEnd. `roofGrid` (metres, far parents from L2 up, hlod.js): irregular
 // hips are cut on that grid, and each wall is one quad from the ground to the eave, without the plinth, trim, upstand,
-// entrance and balcony bands, which are under 1 m tall (REPORT.md section 21).
-export function appendOrdinaryBuilding(feature, shape, base, elevation, out = {positions: [], uvs: [], colors: []}, uvOrigin = [0, 0], {dropBelow = 0, roofGrid = 0} = {}) {
+// entrance and balcony bands, which are under 1 m tall (REPORT.md section 21). `roofDetail` (leaf tiles, info.roofDetail,
+// fabric-roofs.js ROOF_DETAILS): a cheaper roof surface only, the walls, bands and doors stay as in the full leaf; parents ignore it.
+export function appendOrdinaryBuilding(feature, shape, base, elevation, out = {positions: [], uvs: [], colors: []}, uvOrigin = [0, 0], {dropBelow = 0, roofGrid = 0, roofDetail = ''} = {}) {
   const {positions, uvs, colors} = out;
   const start = positions.length / 3;
   const {fabric, height_m: height, floors} = feature.properties;
   const {family, roof} = fabric;
+  const shop = family === 'shopfront', rendered = family === 'rendered';
   const seed = seedFor(feature.id);
   const flat = roof === 'flat';
-  const {rings, faces, faceSamples, ends, rise, axis, aboveEave, surfaceNormal, interior, clearance} = fabricRoof(shape, roof, height, {minGrid: roofGrid});
+  const {rings, faces, faceSamples, ends, rise, axis, aboveEave, surfaceNormal, interior, clearance} = fabricRoof(shape, roof, height, {minGrid: roofGrid, detail: roofGrid ? '' : roofDetail});
   const finish = feature.properties.finish ?? {};
   const plan = feature.properties.roof_plan;
+  // `fabric.roof_finish` is the city's default for the family (harness/ordinary_defaults.py); a mapped material or a roof plan wins.
   const roofFinish = plan?.finish ?? (finish.roof_material === 'roof_tiles' ? 'tile' : finish.roof_material ? 'metal'
-    : flat ? 'felt' : (family === 'academic-court' || ['plaster', 'brick'].includes(family) && (seed >>> 12) % 6) ? 'tile' : 'metal');
+    : fabric.roof_finish ?? (flat ? 'felt' : (family === 'academic-court' || ['plaster', 'brick', 'shopfront'].includes(family) && (seed >>> 12) % 6) ? 'tile' : 'metal'));
   const palette = roofFinish === 'felt' ? felt : roofFinish === 'tile' ? tile : sheet;
   const roofColor = new THREE.Color(mappedColor(finish.roof_color) ?? plan?.color ?? palette[(seed >>> 8) % palette.length]);
-  const trim = new THREE.Color(family === 'timber' ? '#cac2aa' : flat ? '#a4a7a3' : '#c9bdab');
-  const plinth = new THREE.Color('#968f83');
+  // A rendered block's parapet and eave band are a near-neutral cap tone and its plinth a muted grey-brown, both
+  // derived from the wall (renderedTones). The bands sample the wall texture at its corner and multiply it by their
+  // vertex colour, so the colour is the tone divided by the wall, which makes the tone the colour that is seen.
+  const wallColor = mappedColor(finish.wall_color) ? finish.wall_color : mappedColor(fabric.wall_color) ?? finish.wall_color;
+  const tones = rendered ? renderedTones(wallOf(family, seed, wallColor)) : null;
+  const texel = rendered ? new THREE.Color(wallOf(family, seed, wallColor)) : null;
+  const seen = tone => {
+    const c = new THREE.Color(tone);
+    return c.setRGB(Math.min(1, c.r / Math.max(texel.r, .02)), Math.min(1, c.g / Math.max(texel.g, .02)), Math.min(1, c.b / Math.max(texel.b, .02)));
+  };
+  const trim = tones ? seen(tones.cap) : new THREE.Color(family === 'timber' ? '#cac2aa' : flat ? '#a4a7a3' : '#c9bdab');
+  const plinth = tones ? seen(tones.plinth) : new THREE.Color('#968f83');
+  const parapetFace = tones ? trim.clone().multiplyScalar(.85) : plinth;
   const white = new THREE.Color(dormantFacadeTint(feature.properties));
-  const cap = Math.min(0.25, height * 0.06);
-  const plant = !plan && flat && clearance > 3 && height > 7 && ['office', 'panel', 'hall'].includes(family);
-  const stack = !flat && clearance > 1.4 && height > 4 && ['plaster', 'brick', 'timber'].includes(family);
+  const cap = Math.min(rendered ? 0.3 : 0.25, height * 0.06);
+  const plant = !plan && flat && clearance > 3 && height > 7 && ['office', 'panel', 'hall', 'rendered'].includes(family);
+  // A city that builds without chimneys says so in its defaults (`fabric.chimney: false`).
+  const stack = !flat && clearance > 1.4 && height > 4 && fabric.chimney !== false && ['plaster', 'brick', 'timber', 'shopfront'].includes(family);
   const relief = Math.max(plant ? .8 : 0, ...(plan?.runs ?? []).map(run => run.rise_m));
   const eave = base + height - rise - relief;
   const sill = base + Math.min(height * 0.08, 0.48);
   const wallTop = eave - cap;
-  const levels = Math.max(1, floors || Math.round((wallTop - sill) / (family === 'hall' ? 6.5 : 3.25)));
+  // Storeys of a building with no mapped count: the city's metres per storey (`fabric.storey_m`), else 3.25 m (a hall 6.5 m).
+  const levels = Math.max(1, floors || Math.round((wallTop - sill - (shop ? .8 : 0)) / (family === 'hall' ? 6.5 : fabric.storey_m ?? 3.25)));
+  // A shop floor is a little taller than the storeys above it, which keep at least 2.7 m.
+  const storey = (wallTop - sill) / levels;
+  const ground = shop && levels > 1 ? Math.max(storey, Math.min(storey * 1.25, 4.2, wallTop - sill - 2.7 * (levels - 1))) : wallTop - sill;
   function vertex(p, y, u, v, color) {
     positions.push(p.x, y, -p.y);
     uvs.push(u, v);
     colors.push(color.r, color.g, color.b);
   }
-  function quad(a, b, lowA, lowB, highA, highB, color, repeat = 0, rows = 0) {
-    vertex(a, lowA, 0, 0, color); vertex(b, lowB, repeat, 0, color); vertex(b, highB, repeat, rows, color);
-    vertex(a, lowA, 0, 0, color); vertex(b, highB, repeat, rows, color); vertex(a, highA, 0, rows, color);
+  function quad(a, b, lowA, lowB, highA, highB, color, repeat = 0, rows = 0, from = 0) {
+    vertex(a, lowA, 0, from, color); vertex(b, lowB, repeat, from, color); vertex(b, highB, repeat, rows, color);
+    vertex(a, lowA, 0, from, color); vertex(b, highB, repeat, rows, color); vertex(a, highA, 0, rows, color);
   }
-  const spans = [];
+  const spans = [], upper = [];
   for (const ring of rings) {
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length], length = a.distanceTo(b);
@@ -67,9 +90,14 @@ export function appendOrdinaryBuilding(feature, shape, base, elevation, out = {p
       if (length < 1.4 && !roofGrid || family === 'canopy') return;
       const bays = Math.max(1, Math.round(length / bayWidths[family]));
       if (roofGrid) quad(a, b, elevation(a.x, -a.y) - 0.15, elevation(b.x, -b.y) - 0.15, eave, eave, white, bays / 3, levels);
-      else quad(a, b, sill, sill, wallTop, wallTop, white, bays / 3, levels);
+      else if (shop) {
+        quad(a, b, sill, sill, sill + ground, sill + ground, white, bays / 3, 1);
+        if (levels > 1) upper.push([a, b, bays / 3]);
+      } else quad(a, b, sill, sill, wallTop, wallTop, white, bays / 3, levels);
     });
   }
+  const groundEnd = positions.length / 3;
+  for (const [a, b, repeat] of upper) quad(a, b, sill + ground, sill + ground, wallTop, wallTop, white, repeat, levels, 1);
   const wallVertices = positions.length / 3;
   for (const [a, b, length, exterior] of roofGrid ? [] : spans) {
     const bottomA = elevation(a.x, -a.y) - 0.15, bottomB = elevation(b.x, -b.y) - 0.15;
@@ -89,7 +117,7 @@ export function appendOrdinaryBuilding(feature, shape, base, elevation, out = {p
       const inset = new THREE.Vector2(a.y - b.y, b.x - a.x).multiplyScalar(left * .20 / length);
       const innerA = a.clone().add(inset), innerB = b.clone().add(inset);
       for (const p of [a,b,innerA,b,innerB,innerA]) vertex(p,eave,0,0,trim);
-      quad(innerA,innerB,eave-cap,eave-cap,eave,eave,plinth);
+      quad(innerA,innerB,eave-cap,eave-cap,eave,eave,parapetFace);
     }
   }
   // Offset a single entrance from the exterior wall so it remains visible at street level.
@@ -100,7 +128,9 @@ export function appendOrdinaryBuilding(feature, shape, base, elevation, out = {p
     const outside = new THREE.Vector2(direction.y, -direction.x)
       .multiplyScalar(THREE.ShapeUtils.isClockWise(rings[0]) ? -1 : 1);
     const bays = Math.max(1, Math.round(length / bayWidths[family]));
-    const center = a.clone().lerp(b, (Math.floor(bays / 2) + 0.5) / bays);
+    // A shopfront's door bay is the middle of its three-bay texture repeat: the bay nearest the middle that is one in three.
+    const doorBay = shop ? Math.min(bays - 1, Math.max(0, Math.round(((bays - 1) / 2 - 1) / 3) * 3 + 1)) : Math.floor(bays / 2);
+    const center = a.clone().lerp(b, (doorBay + 0.5) / bays);
     const threshold = elevation(center.x, -center.y);
     const head = Math.min(wallTop, base + 2.45);
     function door(width, bottom, top, offset, color) {
@@ -133,7 +163,6 @@ export function appendOrdinaryBuilding(feature, shape, base, elevation, out = {p
       const depth = new THREE.Vector2(direction.y, -direction.x)
         .multiplyScalar(THREE.ShapeUtils.isClockWise(rings[0]) ? -0.85 : 0.85);
       const bays = Math.max(1, Math.round(length / bayWidths.panel)), bay = length / bays;
-      const storey = (wallTop - sill) / levels;
       for (let k = 2; k < bays; k += 3) {
         const left = a.clone().addScaledVector(direction, (k + 0.12) * bay);
         const right = a.clone().addScaledVector(direction, (k + 0.88) * bay);
@@ -150,7 +179,8 @@ export function appendOrdinaryBuilding(feature, shape, base, elevation, out = {p
   }
   for (const [a, b] of ends) {
     const ha = aboveEave(a), hb = aboveEave(b);
-    if (ha + hb > 0.001) quad(a, b, eave, eave, eave + ha, eave + hb, trim);
+    // A rendered gable end is wall, not trim.
+    if (ha + hb > 0.001) quad(a, b, eave, eave, eave + ha, eave + hb, rendered ? white : trim);
   }
   const surfaceStart = positions.length / 3;
   let sampleIndex = 0;
@@ -192,8 +222,8 @@ export function appendOrdinaryBuilding(feature, shape, base, elevation, out = {p
     });
   }
   return {
-    start, wallEnd: wallVertices, end: positions.length / 3, surfaceStart, surfaceNormals,
-    family, seed, roofFinish, wallColor: finish.wall_color,
+    start, wallEnd: wallVertices, groundEnd, end: positions.length / 3, surfaceStart, surfaceNormals,
+    family, seed, roofFinish, wallColor,
     roofDeckY: flat ? eave - cap * .6 : eave, modeledRoof: !flat,
   };
 }
@@ -203,9 +233,9 @@ function writeNormals(geometry, normals, start) {
 }
 
 // One mesh per footprint with groups [walls, roof]; kept for tests and for footprints with roof fittings.
-export function ordinaryBuilding(feature, shape, base, elevation, materials, uvOrigin = [0, 0]) {
+export function ordinaryBuilding(feature, shape, base, elevation, materials, uvOrigin = [0, 0], options = {}) {
   const out = {positions: [], uvs: [], colors: []};
-  const part = appendOrdinaryBuilding(feature, shape, base, elevation, out, uvOrigin);
+  const part = appendOrdinaryBuilding(feature, shape, base, elevation, out, uvOrigin, options);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(out.positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(out.uvs, 2));
@@ -267,17 +297,23 @@ class Floats {
 
 // heightColors (default true): collect the per-vertex height-mode status colour. Lean profiles (phones) never show
 // height mode, so their workers skip it (info.lean, tile-build.js) instead of building 4 MB per heavy leaf to drop.
-export function createBuildingBatches({heightColors: withHeightColors = true} = {}) {
+// indexed (default false, geometry.js passes true for leaves): finishGeometries welds the vertices that are bit for
+// bit equal inside each entry and returns an index and `vertexEnds` (geometry-optimize.js weldEntries); the triangles
+// and `ends` are the same as in the soup form. roofTolerance (metres, needs indexed): batches made with
+// `simplify: true` are also simplified within that error (geometry-optimize.js simplifyEntries).
+export function createBuildingBatches({heightColors: withHeightColors = true, indexed = false, roofTolerance = 0} = {}) {
+  if (roofTolerance > 0 && !indexed) throw new Error('Roof simplification needs indexed batches');
+  if (roofTolerance > 0 && !simplifierReady()) throw new Error('The roof simplifier is not ready: await geometryReady() (geometry-optimize.js) before computing tiles with a roof tolerance');
   const batches = new Map();
   // `layered` batches carry a per-vertex `fabricLayer` (texture array layer, see fabric-materials.js).
-  function batchFor(key, material, {assumed, receiveShadow = true, role = 0, heightMaterial = null, layered = false}) {
+  function batchFor(key, material, {assumed, receiveShadow = true, role = 0, heightMaterial = null, layered = false, simplify = false}) {
     if (!batches.has(key)) {
       const textured = Boolean(heightMaterial);
       batches.set(key, {
         material, assumed, receiveShadow, role, heightMaterial,
         positions: new Floats(), uvs: textured ? new Floats() : null, colors: textured ? new Floats() : null,
         heightColors: textured && withHeightColors ? new Floats() : null, layers: layered ? new Floats(Uint16Array) : null,
-        normals: [], entries: [], ends: [],
+        simplify, normals: [], entries: [], ends: [],
       });
     }
     return batches.get(key);
@@ -313,7 +349,7 @@ export function createBuildingBatches({heightColors: withHeightColors = true} = 
   function finishGeometries() {
     const records = [];
     for (const [key, batch] of batches) {
-      const geometry = new THREE.BufferGeometry();
+      let geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', batch.positions.attribute(3));
       let heightColors = null;
       if (batch.uvs) {
@@ -324,9 +360,13 @@ export function createBuildingBatches({heightColors: withHeightColors = true} = 
       if (batch.layers) geometry.setAttribute('fabricLayer', batch.layers.attribute(1));
       geometry.computeVertexNormals();
       for (const {offset, values} of batch.normals) writeNormals(geometry, values, offset);
+      const {material, heightMaterial, assumed, receiveShadow, role, entries} = batch;
+      let ends = batch.ends, vertexEnds;
+      if (indexed) {
+        ({geometry, heightColors, ends, vertexEnds} = indexBatch(geometry, heightColors, ends, batch.simplify ? roofTolerance : 0));
+      }
       geometry.computeBoundingSphere();
-      const {material, heightMaterial, assumed, receiveShadow, role, entries, ends} = batch;
-      records.push({key, geometry, heightColors, material, heightMaterial, assumed, receiveShadow, role, entries, ends});
+      records.push({key, geometry, heightColors, material, heightMaterial, assumed, receiveShadow, role, entries, ends, ...(vertexEnds ? {vertexEnds} : {})});
     }
     batches.clear();
     return records;
@@ -337,15 +377,39 @@ export function createBuildingBatches({heightColors: withHeightColors = true} = 
   return {batchFor, add, finish, finishGeometries};
 }
 
+// A finished soup batch as an indexed one: every attribute, the height colours too, welded per entry, then (tolerance
+// above zero) simplified. The normals are final here, so welding never changes what a triangle is lit with.
+function indexBatch(soup, heightColors, ends, tolerance) {
+  const attributes = {};
+  for (const [name, {array, itemSize}] of Object.entries(soup.attributes)) attributes[name] = {array, itemSize};
+  if (heightColors) attributes.heightColor = {array: heightColors.array, itemSize: 3};
+  let welded = weldEntries(attributes, ends);
+  let triangles = Float64Array.from(ends);
+  if (tolerance > 0) {
+    // The vertex normal is part of the error: see geometry-optimize.js NORMAL_WEIGHT.
+    const simplified = simplifyEntries({...welded, ends: triangles}, tolerance, {normals: 'normal'});
+    welded = simplified;
+    triangles = simplified.ends;
+  }
+  const geometry = new THREE.BufferGeometry();
+  for (const [name, {array, itemSize}] of Object.entries(welded.attributes)) {
+    if (name !== 'heightColor') geometry.setAttribute(name, new THREE.BufferAttribute(array, itemSize));
+  }
+  geometry.setIndex(new THREE.BufferAttribute(welded.index, 1));
+  const colors = welded.attributes.heightColor ? new THREE.BufferAttribute(welded.attributes.heightColor.array, 3) : null;
+  return {geometry, heightColors: colors, ends: Array.from(triangles), vertexEnds: welded.vertexEnds};
+}
+
 // Height-mode colours are one status colour per entry (geometry.js: per feature). `compactHeightColors` keeps
 // that colour per entry (3 floats each) instead of one per vertex, or returns null if an entry's vertices
 // differ; `expandHeightColors` writes the vertex array back, bit for bit. `ends` are triangle ends, so an
-// entry's colour floats are [ends[i - 1] * 9, ends[i] * 9).
-export function compactHeightColors(values, ends) {
+// entry's colour floats are [ends[i - 1] * 9, ends[i] * 9) in a non-indexed batch; an indexed one passes
+// `vertexEnds` (cumulative vertex counts), and the floats are [vertexEnds[i - 1] * 3, vertexEnds[i] * 3).
+export function compactHeightColors(values, ends, vertexEnds = null) {
   const compact = new Float32Array(ends.length * 3);
   let first = 0;
   for (let i = 0; i < ends.length; i++) {
-    const last = ends[i] * 9;
+    const last = vertexEnds ? vertexEnds[i] * 3 : ends[i] * 9;
     if (last > first) {
       const r = values[first], g = values[first + 1], b = values[first + 2];
       for (let k = first; k < last; k += 3) {
@@ -357,11 +421,11 @@ export function compactHeightColors(values, ends) {
   }
   return first === values.length ? compact : null;
 }
-export function expandHeightColors(compact, ends) {
-  const values = new Float32Array(ends.length ? ends[ends.length - 1] * 9 : 0);
+export function expandHeightColors(compact, ends, vertexEnds = null) {
+  const values = new Float32Array(ends.length ? (vertexEnds ? vertexEnds[ends.length - 1] * 3 : ends[ends.length - 1] * 9) : 0);
   let first = 0;
   for (let i = 0; i < ends.length; i++) {
-    const last = ends[i] * 9, r = compact[i * 3], g = compact[i * 3 + 1], b = compact[i * 3 + 2];
+    const last = vertexEnds ? vertexEnds[i] * 3 : ends[i] * 9, r = compact[i * 3], g = compact[i * 3 + 1], b = compact[i * 3 + 2];
     for (let k = first; k < last; k += 3) { values[k] = r; values[k + 1] = g; values[k + 2] = b; }
     first = last;
   }
@@ -375,7 +439,7 @@ export function expandHeightColors(compact, ends) {
 // on the GPU; the swap in main.js only changes which uploaded attribute the geometry binds. heapBytes
 // (tiles.js) counts the enumerable fields: the fabric colours, the per-entry colours and, once made, the
 // expanded attribute.
-export function batchMesh({geometry, heightColors, material, heightMaterial, assumed, receiveShadow, role, entries, ends, onUpload = null}) {
+export function batchMesh({geometry, heightColors, material, heightMaterial, assumed, receiveShadow, role, entries, ends, vertexEnds = null, onUpload = null}) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = true;
   mesh.receiveShadow = receiveShadow;
@@ -385,16 +449,17 @@ export function batchMesh({geometry, heightColors, material, heightMaterial, ass
   Object.assign(mesh.userData, {
     entries, ends, role, assumed,
     entryAt, featureAt: hit => entryAt(hit)?.feature,
+    ...(vertexEnds ? {vertexEnds} : {}),
   });
   if (heightColors) {
     const fabric = geometry.getAttribute('color');
     if (onUpload) fabric?.onUpload(onUpload);
-    const compact = compactHeightColors(heightColors.array, ends);
+    const compact = compactHeightColors(heightColors.array, ends, vertexEnds);
     const colors = compact ? {fabric, perEntry: {array: compact}} : {fabric, expanded: heightColors};
     if (!compact && onUpload) heightColors.onUpload(onUpload);
     Object.defineProperty(colors, 'height', {enumerable: false, get() {
       if (!colors.expanded) {
-        colors.expanded = new THREE.BufferAttribute(expandHeightColors(colors.perEntry.array, ends), 3);
+        colors.expanded = new THREE.BufferAttribute(expandHeightColors(colors.perEntry.array, ends, vertexEnds), 3);
         if (onUpload) colors.expanded.onUpload(onUpload);
       }
       return colors.expanded;
@@ -402,6 +467,30 @@ export function batchMesh({geometry, heightColors, material, heightMaterial, ass
     Object.assign(mesh.userData, {fabricMaterials: material, heightMaterial, colorAttributes: colors});
   }
   return mesh;
+}
+
+// A vertex colour attribute painting every entry of a batch mesh (walls and roof alike) with colorFor(feature),
+// as a Survey colour mode: ends are triangle ends, or vertexEnds (cumulative vertices) in an indexed batch.
+export function entryColors(mesh, colorFor) {
+  const {entries, ends, vertexEnds} = mesh.userData;
+  const array = new Float32Array(mesh.geometry.getAttribute('position').count * 3);
+  let first = 0;
+  entries.forEach((entry, i) => {
+    const last = vertexEnds ? vertexEnds[i] : ends[i] * 3, {r, g, b} = colorFor(entry.feature);
+    for (let k = first * 3; k < last * 3; k += 3) { array[k] = r; array[k + 1] = g; array[k + 2] = b; }
+    first = last;
+  });
+  return new THREE.BufferAttribute(array, 3);
+}
+
+// Positions of the triangles [first, last) of an index, three vertices each.
+function triangleSoup(position, index, first, last) {
+  const values = new Float32Array((last - first) * 3);
+  for (let i = first, at = 0; i < last; i++, at += 3) {
+    const v = index[i] * 3;
+    values[at] = position[v]; values[at + 1] = position[v + 1]; values[at + 2] = position[v + 2];
+  }
+  return values;
 }
 
 // Temporary geometries (one per footprint part) holding every triangle the feature wrote to the
@@ -412,11 +501,12 @@ export function featureOutlineGeometries(meshes, feature) {
     const {entries, ends, role = 0, landmarkBatch} = mesh.userData;
     if (!entries || landmarkBatch) continue;
     const position = mesh.geometry.getAttribute('position').array;
+    const indices = mesh.geometry.index?.array;
     entries.forEach((entry, index) => {
       if (entry.feature !== feature) return;
       const [first, last] = entryTriangles(ends, index);
       if (!parts.has(entry)) parts.set(entry, []);
-      parts.get(entry).push({role, values: position.subarray(first * 9, last * 9)});
+      parts.get(entry).push({role, values: indices ? triangleSoup(position, indices, first * 3, last * 3) : position.subarray(first * 9, last * 9)});
     });
   }
   return [...parts.values()].map(slices => {

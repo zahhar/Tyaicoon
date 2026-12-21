@@ -1,5 +1,125 @@
 import {pointAlong} from './transit-service.js';
 import {runningGear} from './fleet-motion.js';
+import {bodyOverlap} from './traffic-collisions.js';
+
+// The previous model is still visible until the tick boundary. In
+// particular, a shorter next trip cannot release an articulated tail.
+export function arrivalReservation(owner,inbound,index,pose,project) {
+  const spec=index.body(inbound.trip)??{length:inbound.length,width:2.55};
+  const parts=transitStaticFootprints({...pose,trip:inbound.trip,shape:inbound.shape},spec,project);
+  return {id:'arrival/'+owner,owner,length:spec.length,from:0,to:0,footprints:()=>parts};
+}
+
+// A deadhead connection can turn into its departure lane in the last
+// fraction of a tick. Reserve the nose clearance in the planner only.
+// The articulated rear and the geometry used to audit the scene stay exact.
+export function reserveTransferFront(parts, gap) {
+  const front=parts[0];
+  front.physical={...front};
+  front.x+=front.dx*gap/2;
+  front.z+=front.dz*gap/2;
+  front.length+=gap;
+  return parts;
+}
+
+// Limit simultaneous advances using the same articulated sections as the
+// renderer. Records supply a metre-to-footprints function on their own path.
+// Unprocessed vehicles remain at their previous position. Accepted movements
+// are sampled at the same fractions of the tick, so a following vehicle can
+// advance with its leader without reserving the leader's entire swept area.
+export function limitTransitAdvances(records) {
+  const cells=new Map(), size=64, key=(x,z)=>x+','+z;
+  const initialOf=r=>r.sweep??(r.sweep=[r.footprints(r.from)]);
+  for(const r of records){
+    r.sweep=null;
+    r.final=r.from;
+    const p=r.position?.(r.from) ?? r.footprints(r.from)[0];
+    if(!p)continue;
+    // The travelled arc bounds the displacement of the body reference point.
+    const radius=r.length+Math.abs(r.to-r.from)+(r.recover==='start'?r.to-r.minimum:0)+4;
+    r.origin=p;r.radius=radius;
+    for(let x=Math.floor((p.x-radius)/size);x<=Math.floor((p.x+radius)/size);x++)
+      for(let z=Math.floor((p.z-radius)/size);z<=Math.floor((p.z+radius)/size);z++){
+        const k=key(x,z);(cells.get(k)??cells.set(k,[]).get(k)).push(r);
+      }
+  }
+  const limits=new Map();
+  for(const r of [...records].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
+    if(!r.origin){limits.set(r.id,r.from);continue;}
+    const p=r.origin, neighbours=new Set();
+    for(let x=Math.floor((p.x-r.radius)/size);x<=Math.floor((p.x+r.radius)/size);x++)
+      for(let z=Math.floor((p.z-r.radius)/size);z<=Math.floor((p.z+r.radius)/size);z++)
+        for(const n of cells.get(key(x,z))??[])
+          if(n.owner!==r.id && Math.hypot(n.origin.x-p.x,n.origin.z-p.z)<=r.radius+n.radius)neighbours.add(n);
+    neighbours.delete(r);
+    if(!neighbours.size){r.final=r.to;limits.set(r.id,r.to);continue;}
+    initialOf(r);
+    // At a replay's first tick a moving service may start inside a parked
+    // vehicle. Place that initial sample on the nearest clear point behind it.
+    // Subsequent ticks never rewind an already shown vehicle.
+    if(r.recover){
+      const clear=m=>{
+        const parts=r.footprints(m);
+        for(const n of neighbours)for(const a of parts)for(const b of initialOf(n)[0])
+          if(bodyOverlap(a,b,0)>.001)return false;
+        return true;
+      };
+      if(!clear(r.to))for(let m=r.to-1;m>=Math.max(r.minimum,r.recover==='drive'?r.from:0);m-=1){
+        if(!clear(m))continue;
+        if(r.recover==='start'){r.from=r.to=r.final=m;r.sweep=[r.footprints(m)];}
+        else r.to=m;
+        break;
+      }
+    }
+    if(r.to<=r.from){limits.set(r.id,r.from);continue;}
+    const initial=r.sweep[0];
+    const depth=(a,b,physical=false)=>{
+      let max=0;
+      for(const x of a)for(const y of b)max=Math.max(max,physical ?
+        bodyOverlap(x.physical??x,y.physical??y,0) : bodyOverlap(x,y,0));
+      return max;
+    };
+    const baseline=new Map([...neighbours].map(n=>[n,depth(initial,initialOf(n)[0])]));
+    // A planning buffer may already overlap the next vehicle at rest.
+    // Once that overlap reaches the body width the padded depth saturates.
+    // Test the unpadded sections too, so no bus can drive through the queue.
+    const contacts=new Map();
+    for(const [n,d] of baseline)if(d>0)contacts.set(n,depth(initial,initialOf(n)[0],true));
+    // Both vehicles follow their own curved path. Interpolating a sampled
+    // rectangle's centre and heading can miss a corner between samples.
+    // Evaluate the leader's path at the same tick fraction as the follower.
+    const poses=new Map();
+    const atTime=(n,f)=>{
+      if(n.final===n.from)return initialOf(n)[0];
+      let cache=poses.get(n);
+      if(!cache){cache=new Map();poses.set(n,cache);}
+      if(!cache.has(f))cache.set(f,n.footprints(n.from+(n.final-n.from)*f));
+      return cache.get(f);
+    };
+    const steps=Math.max(4,Math.ceil(2*Math.abs(r.to-r.from)),
+      ...[...neighbours].map(n=>Math.ceil(2*Math.abs(n.final-n.from))));
+    const safe=to=>{
+      for(let i=1;i<=steps;i++){
+        const f=i/steps, body=r.footprints(r.from+(to-r.from)*f);
+        for(const n of neighbours){
+          const prior=baseline.get(n);
+          const other=atTime(n,f);
+          if(depth(body,other)>Math.max(.001,prior)+.001)return null;
+          if(prior>0 && depth(body,other,true)>Math.max(.001,contacts.get(n))+.001)return null;
+        }
+      }
+      return true;
+    };
+    let to=r.to, sweep=safe(to);
+    if(!sweep){
+      let lo=r.from,hi=r.to;
+      for(let i=0;i<8;i++){const mid=(lo+hi)/2;if(safe(mid))lo=mid;else hi=mid;}
+      to=lo;sweep=safe(to);
+    }
+    r.final=to;limits.set(r.id,to);
+  }
+  return limits;
+}
 
 const rigs=new WeakMap(),blockSize=24,integrationStep=.5,jointLimit=.7,blocksPerPath=8;
 const wrap=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));

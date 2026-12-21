@@ -1,0 +1,42 @@
+.game-view .hud .hud-graphics { position: absolute; right: 12px; top: 112px; z-index: 7; }
+@media (max-width: 620px) {
+  .game-view .hud .hud-graphics { right: 8px; top: 108px; }
+  .game-view .hud:has(.time[data-open="true"]) .hud-graphics { opacity: 0; pointer-events: none; }
+}
+@media (max-height: 500px) {
+  .game-view .hud .hud-graphics { right: 62px; top: 62px; }
+}
+.graphics-dialog {
+  width: min(420px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0; margin: auto;
+  background: #15212b; border: 1px solid #ffffff24; border-radius: 18px; color: var(--ui-ink);
+  box-shadow: 0 16px 70px #0007; font: 500 16px/1.3 var(--ui-font); overflow: auto; overscroll-behavior: contain;
+}
+.graphics-dialog::backdrop { background: #08101b80; }
+.graphics-dialog form { padding: 18px 22px 22px; }
+.graphics-dialog header, .graphics-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.graphics-dialog h2 { font: 600 30px/1 var(--ui-font); margin: 0; }
+.graphics-dialog button { border: 0; cursor: pointer; font: inherit; }
+.graphics-dialog header button { margin-right: -8px; width: 40px; height: 40px; color: inherit; background: transparent; font-size: 30px; }
+.graphics-dialog header button:hover { color: var(--ui-accent); }
+.graphics-dialog .graphics-stats, .graphics-dialog footer span { color: var(--ui-ink-soft); font-size: 15px; }
+.graphics-dialog .graphics-stats { margin: 6px 0 16px; }
+.graphics-dialog fieldset { display: grid; gap: 5px; padding: 0; margin: 0; border: 0; min-width: 0; }
+.graphics-dialog label {
+  display: grid; grid-template-columns: 18px 1fr; align-items: center; gap: 12px; position: relative; cursor: pointer;
+  border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; background: #ffffff08;
+}
+.graphics-dialog input { accent-color: var(--ui-accent); width: 17px; height: 17px; margin: 0; }
+.graphics-dialog label[hidden] { display: none; }
+.graphics-dialog label:hover { background: #ffffff12; }
+.graphics-dialog label:has(:checked) { background: #e9c88a12; border-color: var(--ui-accent); }
+.graphics-dialog label:has(:focus-visible), .graphics-dialog button:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+.graphics-dialog strong { font-size: 18px; font-weight: 600; }
+.graphics-dialog small { display: block; color: var(--ui-ink-soft); font-size: 15px; }
+.graphics-dialog em { position: absolute; right: 12px; top: 13px; font: 600 14px/1.3 var(--ui-font); color: var(--ui-accent); }
+.graphics-dialog footer { margin-top: 18px; }
+.graphics-dialog footer button { background: var(--ui-accent); color: #15212b; border-radius: 8px; padding: 12px 18px; font-weight: 600; }
+.graphics-dialog footer button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 380px) {
+  .graphics-dialog form { padding: 12px; }
+  .graphics-dialog em { position: static; grid-column: 2; margin-top: -8px; }
+}

@@ -127,6 +127,75 @@ test('an empty estimated lane does not spawn mid-lane cars when demand rises',()
   assert.ok(second.every(car=>car.x<16), 'newly admitted cars should remain at the lane entrance');
 });
 
+test('empty lanes skip bus checks while a lone merged guest still brakes for the bus',()=>{
+  const paths=trafficLanes([road('quiet',0,400,{width:3.2,lanes:1,motorDirections:[true,false]})],p=>p);
+  const lane=paths[0],history={};
+  lane.hosts=true;
+  const bus={x:200,y:0,z:0,dx:1,dz:0,length:18,width:2.55,speed:0};
+  let samples=0;
+  const at=seconds=>localTraffic(paths,{seconds,level:-1,area:0,delay:0},200,0,450,Infinity,
+    {history,bodies:[bus],elevation:()=>{ samples++; return 0; }});
+  assert.deepEqual(at(300),[]);
+  assert.deepEqual(at(300.25),[]);
+  assert.equal(samples,0);
+  assert.equal(history.lanes.get(lane.key).size,0);
+  history.guests.set(lane.key,[{id:'guest',m:186,m0:100,speed:10,length:4.6,factor:1,lateral:0}]);
+  const [guest]=at(300.5);
+  assert.equal(samples,1);
+  assert.equal(guest.id,'guest');
+  assert.ok(guest.braking && guest.speed===0 && guest.m<188);
+  assert.equal(history.lanes.get(lane.key).size,0);
+});
+
+test('clipped unsorted traffic preserves full queues, braking and merges while moving and paused',()=>{
+  const paths=trafficLanes([road('four',0,200,{lanes:4,width:12.8}),road('five',200,420,{lanes:5,width:16})],p=>p);
+  const dropped=paths.find(lane=>lane.merge);
+  const bus={x:125,z:0,dx:0,dz:1,length:18,width:2.55,speed:0};
+  const full={},clipped={};
+  let merged=0,braked=0,excluded=0;
+  function compare(t,x,outputRadius){
+    const time=clock(28800+t),bodies=t<20?[bus]:[];
+    const reference=localTraffic(paths,time,x,0,500,Infinity,{history:full,bodies});
+    const visible=localTraffic(paths,time,x,0,500,Infinity,{history:clipped,bodies,outputRadius,unsorted:true});
+    const expected=reference.filter(car=>car.dist<=outputRadius**2);
+    assert.deepEqual(visible.sort((a,b)=>a.dist-b.dist),expected);
+    excluded+=reference.length-expected.length;
+    for(const c of visible){
+      if(c.braking)braked++;
+      if(c.lane===dropped.merge.host && c.id.startsWith(dropped.key+':'))merged++;
+    }
+  }
+  for(let i=0;i<240;i++){
+    compare(i/4,170,90);
+    if(i%4===0){
+      compare(i/4,380,30);
+      assert.deepEqual(clipped,full);
+    }
+  }
+  assert.ok(merged>0 && braked>0 && excluded>0);
+  assert.deepEqual(clipped,full);
+});
+
+test('unsorted output never bypasses the nearest-car limit or expands the simulation radius',()=>{
+  const paths=trafficLanes([road('open',0,1200)],p=>p);
+  const at=(limit,options)=>localTraffic(paths,clock(28800),600,0,250,limit,options);
+  const all=at(Infinity);
+  assert.ok(all.length>5);
+  assert.deepEqual(at(5,{unsorted:true}),all.slice(0,5));
+  assert.deepEqual(at(Infinity,{outputRadius:1000}),all);
+});
+
+test('a known lane still admits a car departing early in the next slot',()=>{
+  const paths=trafficLanes([road('open',0,1200,{lanes:1,motorDirections:[true,false]})],p=>p);
+  const at=(seconds,level,history)=>localTraffic(paths,{seconds,level,area:0,delay:0},0,0,1300,400,{history});
+  const history={};
+  assert.deepEqual(at(302.9,-1,history),[]);
+  // Slot 176 starts just before the nominal departure, at about 175.79 spacings.
+  const first=at(302.95,1)[0];
+  assert.ok(first.x<1);
+  assert.deepEqual(at(302.95,1,history),[first]);
+});
+
 test('a newly streamed estimated lane admits its existing road traffic',()=>{
   const history={};
   localTraffic([],{seconds:300,level:1,area:0,delay:0},600,0,700,400,{history});

@@ -17,6 +17,8 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {computeTile, tileFrame} from '../src/geometry.js';
 import {tileInfo} from '../src/tile-build.js';
+import {geometryReady} from '../src/geometry-optimize.js';
+import {untieredItem} from '../src/landmark-tiers.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = Object.fromEntries(process.argv.slice(2).reduce((out, a, i, all) => {
@@ -42,6 +44,7 @@ const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
 const review = reviewPath && existsSync(reviewPath) ? JSON.parse(readFileSync(reviewPath, 'utf8')) : {accepted: {}};
 const network = manifest.trafficNetwork ? JSON.parse(readFileSync(join(bundle, manifest.trafficNetwork.file), 'utf8')) : {lanes: [], coverage: []};
 const info = tileInfo(manifest);
+if (info.roofTolerance > 0) await geometryReady();
 const size = manifest.tile_size_m ?? 500;
 const [originLon, originLat] = manifest.origin;
 const metresLon = 111320 * Math.cos(originLat * Math.PI / 180), metresLat = 111132;
@@ -124,7 +127,9 @@ for (const key of wanted) {
     const m = f && /^osm-way-(\d+)-/.exec(f.id);
     return m ? +m[1] : f?.id ?? null;
   };
-  for (const item of full.items) {
+  for (const listed of full.items) {
+    // A tiered landmark batch (geometry.landmark_tiers) has its index by size tier; read it in entry order, which `ends` describe.
+    const item = untieredItem(listed);
     const g = item.geometry;
     if (!g?.attributes?.position) continue;
     let family = null;

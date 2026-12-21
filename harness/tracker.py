@@ -27,6 +27,7 @@ STAGES = {
     "build": "Cold build, cache, tile verification and second area",
     "review": "Desktop, phone, day, night and comparison views",
     "release": "Package, credits and publication decision",
+    "registry": "Verify city registration after HTTPS launch or record why it is skipped",
 }
 STATES = ("todo", "active", "blocked", "done", "skipped", "backlog")
 
@@ -71,6 +72,9 @@ def report(data):
         "## Resume",
         "",
     ]
+    if (tasks.get("release", {}).get("status") == "done"
+            and tasks.get("registry", {}).get("status") not in ("done", "skipped")):
+        lines.append("- **After launch** · Check the public city card and registry permission (docs/CITY-CARD.md).")
     current = [(key, t) for key, t in tasks.items() if t["status"] in ("active", "blocked")]
     if not current:
         current = [(key, t) for key, t in tasks.items() if t["status"] == "todo"][:1]

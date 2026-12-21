@@ -210,6 +210,12 @@ export function dilateChannels(data, width, height, passes = 4, channels = 3) {
       for (let x = 0; x < width; x++) {
         const k = y * width + x;
         if (covered[k]) continue;
+        // Most empty texels are far from an edge. Only average colours next to coverage.
+        // The loop below still clips the neighbourhood at the four atlas borders.
+        if (x > 0 && x + 1 < width && y > 0 && y + 1 < height &&
+            !(covered[k - 1] || covered[k + 1] ||
+              covered[k - width - 1] || covered[k - width] || covered[k - width + 1] ||
+              covered[k + width - 1] || covered[k + width] || covered[k + width + 1])) continue;
         let n = 0;
         sum.fill(0);
         for (let dy = -1; dy <= 1; dy++)
@@ -271,11 +277,12 @@ function fillFrames(color, normal, layout, names) {
           }
         const fillColor = n ? mean.map((v) => Math.round(v / n)) : [140, 140, 140];
         const fillNormal = [direction.x, direction.y, direction.z].map((v) => Math.round((v * 0.5 + 0.5) * 255));
+        fillNormal.push(128);
         for (let y = y0; y < y0 + cell; y++)
           for (let x = x0; x < x0 + cell; x++) {
             const o = (y * width + x) * 4;
             if (color[o + 3] === 0 && color[o] + color[o + 1] + color[o + 2] === 0) color.set(fillColor, o);
-            if (normal[o + 3] === 0) normal.set([...fillNormal, 128], o);
+            if (normal[o + 3] === 0) normal.set(fillNormal, o);
           }
       }
   }
@@ -388,6 +395,12 @@ function atlasTexture(data, width, height, srgb, mipmaps = true, levels = null) 
   return texture;
 }
 
+function readForm(renderer, reads) {
+  for (const {target, buffer} of reads) {
+    renderer.readRenderTargetPixels(target, 0, 0, target.width, target.height, buffer);
+  }
+}
+
 /**
  * Renders the impostor atlases, all at once (tests, demo). Viewers use bakeImpostorAtlasAsync.
  * @param renderer THREE.WebGLRenderer (state is restored afterwards)
@@ -399,8 +412,7 @@ export function bakeImpostorAtlas(renderer, sources, options = {}) {
   const steps = bakeSteps(renderer, sources, options);
   let step = steps.next();
   while (!step.done) {
-    const read = step.value?.read;
-    if (read) renderer.readRenderTargetPixels(read, step.value.x, step.value.y, step.value.size, step.value.size, step.value.buffer);
+    readForm(renderer, step.value);
     step = steps.next();
   }
   const raw = step.value;
@@ -459,20 +471,16 @@ export async function bakeImpostorAtlasAsync(renderer, sources, options = {}) {
     // Compiling at first use is slower but correct.
   }
   const steps = bakeSteps(renderer, sources, options);
-  // The GPU part runs at once, during loading (callers start this before the scene is ready and may wait
-  // for options.onBaked): any read-back is a synchronous wait for the GPU, which once the viewer renders
-  // continuously means waiting for every queued frame (60-380 ms on the frozen pilot, readRenderTargetPixels
-  // and pixel-pack-buffer reads alike). Rendering and reading 6 forms takes about 0.1-0.2 s.
-  // The game view is playable before the bake runs (docs/MUNICIPAL.md R8), so the read-backs are asynchronous
-  // (pixel-pack buffer and fence, polled without blocking): a synchronous read here was a 100-170 ms main-thread
-  // task after the playable frame. The bytes read are the same.
+  // Queue both reads before waiting so they can complete in the same fence polling interval.
+  // Limit outstanding pixel buffers to one form while the viewer continues to render.
+  const asyncRead = renderer.readRenderTargetPixelsAsync && options.syncRead !== true;
   let step = steps.next();
   while (!step.done) {
-    const read = step.value?.read;
-    if (read) {
-      const {x, y, size, buffer} = step.value;
-      if (renderer.readRenderTargetPixelsAsync && options.syncRead !== true) await renderer.readRenderTargetPixelsAsync(read, x, y, size, size, buffer);
-      else renderer.readRenderTargetPixels(read, x, y, size, size, buffer);
+    if (asyncRead) {
+      await Promise.all(step.value.map(({target, buffer}) =>
+        renderer.readRenderTargetPixelsAsync(target, 0, 0, target.width, target.height, buffer)));
+    } else {
+      readForm(renderer, step.value);
     }
     step = steps.next();
   }
@@ -501,20 +509,27 @@ export async function bakeImpostorAtlasAsync(renderer, sources, options = {}) {
     finished = finishAtlasPixels(raw.color, raw.normal, raw.layout, raw.names, settings);
   }
   if (options.keepPixels) return atlasFromPixels(raw, finished, options);
-  // Upload in full-width strips of about 128 KB, one per frame, with plain texSubImage2D on the
-  // allocated storage. Not renderer.copyTextureToTexture: it reads the unpack state back with
+  // Send up to 512 KiB per frame in 128 KiB strips, stopping early on slow uploads.
+  // renderer.copyTextureToTexture reads the unpack state back with
   // gl.getParameter, a synchronous round trip that waited about 80 ms for a busy GPU process.
   const gl = renderer.getContext();
   const levels = finished.mips ?? [{data: finished.color, width, height}];
-  const budget = 128 * 1024;
+  const stripBytes = 128 * 1024;
+  let remaining = 0, deadline = 0;
   const jobs = [];
   levels.forEach((level, k) => jobs.push([albedo, k, level]));
   jobs.splice(1, 0, [normal, 0, {data: finished.normal, width, height}]);
   for (const [texture, level, {data, width: w, height: h}] of jobs) {
-    const rows = Math.max(1, Math.floor(budget / (w * 4)));
+    const rows = Math.max(1, Math.floor(stripBytes / (w * 4)));
     for (let y = 0; y < h; y += rows) {
-      await frame();
       const n = Math.min(rows, h - y);
+      const bytes = w * n * 4;
+      if (remaining < bytes || performance.now() >= deadline) {
+        await frame();
+        deadline = performance.now() + 1;
+        remaining = 4 * stripBytes;
+      }
+      remaining -= bytes;
       renderer.state.bindTexture(gl.TEXTURE_2D, renderer.properties.get(texture).__webglTexture);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -594,15 +609,31 @@ function* bakeSteps(renderer, sources, {views = DEFAULT_VIEWS, cell = DEFAULT_CE
   };
   // 4x MSAA plus alpha-to-coverage turns sub-texel leaves and twigs into fractional coverage instead of
   // all-or-nothing texels, which is what the mid crown looks like at the switch distance.
-  const albedoTarget = new THREE.WebGLRenderTarget(width, height, {...targetOptions, colorSpace: THREE.SRGBColorSpace, samples: msaa});
-  const normalTarget = new THREE.WebGLRenderTarget(width, height, targetOptions);
+  // Read each form back before reusing its targets. Only the CPU arrays span the full atlas.
+  const size = layout.tile;
+  const albedoTarget = new THREE.WebGLRenderTarget(size, size, {
+    ...targetOptions, colorSpace: THREE.SRGBColorSpace, samples: msaa, resolveDepthBuffer: false,
+  });
+  const normalTarget = new THREE.WebGLRenderTarget(size, size, targetOptions);
   const color = new Uint8Array(width * height * 4),
     normal = new Uint8Array(width * height * 4);
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.001, 10);
-  camera.matrixAutoUpdate = false;
+  // One render per target lets Three.js resolve MSAA once for all non-overlapping views.
+  const grid = new THREE.ArrayCamera();
+  for (let j = 0; j < views; j++) for (let i = 0; i < views; i++) {
+    const direction = frameDirection(i, j, views);
+    const {right, up} = frameBasis(direction);
+    const camera = new THREE.OrthographicCamera();
+    camera.matrixAutoUpdate = false;
+    camera.matrix.makeBasis(right, up, direction);
+    camera.viewport = new THREE.Vector4(i * cell, j * cell, cell, cell);
+    grid.cameras.push(camera);
+  }
   const forms = {};
-  const tileBuffer = new Uint8Array(layout.tile * layout.tile * 4);
+  const reads = [
+    {target: albedoTarget, out: color, buffer: new Uint8Array(size * size * 4)},
+    {target: normalTarget, out: normal, buffer: new Uint8Array(size * size * 4)},
+  ];
   const withState = (work) => {
     const saved = {
       target: renderer.getRenderTarget(),
@@ -622,19 +653,8 @@ function* bakeSteps(renderer, sources, {views = DEFAULT_VIEWS, cell = DEFAULT_CE
       renderer.shadowMap.enabled = saved.shadows;
     }
   };
-  withState(() => {
-    for (const target of [albedoTarget, normalTarget]) {
-      // Transparent black: the MSAA resolve then yields colour premultiplied by coverage, which
-      // unpremultiply() undoes; dilation fills what filtering can reach.
-      renderer.setClearColor(0x000000, 0);
-      target.scissorTest = false;
-      target.viewport.set(0, 0, width, height);
-      renderer.setRenderTarget(target);
-      renderer.clear(true, true, false);
-    }
-  });
+  const direction = new THREE.Vector3();
   for (const source of sources) {
-    yield;
     // Bake in "typical proportions" space: unit crown scaled by prescale (crown diameter / height of the
     // form). Narrow forms then fill their frames, and leaf textures are minified in the bake roughly as
     // they are on screen. The shader maps instances back with instanceMatrix * diag(1 / prescale).
@@ -647,53 +667,35 @@ function* bakeSteps(renderer, sources, {views = DEFAULT_VIEWS, cell = DEFAULT_CE
     const mesh = new THREE.Mesh(geometry, albedo);
     mesh.frustumCulled = false;
     scene.add(mesh);
-    Object.assign(camera, {left: -radius, right: radius, top: radius, bottom: -radius, near: 0.001, far: 4 * radius});
-    camera.updateProjectionMatrix();
-    const direction = new THREE.Vector3();
-    const tile = layout.forms[source.name];
-    // A few rows of views per step, then the read-back as its own step.
-    const rowsPerStep = 2;
-    for (let j0 = 0; j0 < views; j0 += rowsPerStep) {
-      if (j0) yield;
-      withState(() => {
-        for (let j = j0; j < Math.min(views, j0 + rowsPerStep); j++)
-          for (let i = 0; i < views; i++) {
-            frameDirection(i, j, views, direction);
-            const {right, up} = frameBasis(direction);
-            camera.matrix.makeBasis(right, up, direction).setPosition(center.clone().addScaledVector(direction, 2 * radius));
-            camera.updateMatrixWorld(true);
-            for (const [target, material] of [
-              [albedoTarget, albedo],
-              [normalTarget, normals],
-            ]) {
-              mesh.material = material;
-              if (material === normals) normals.uniforms.impDirection.value.copy(direction);
-              target.viewport.set(tile.x + i * cell, tile.y + j * cell, cell, cell);
-              target.scissor.copy(target.viewport);
-              target.scissorTest = true;
-              renderer.setRenderTarget(target);
-              renderer.clearDepth();
-              renderer.render(scene, camera);
-            }
-          }
-      });
+    for (const camera of grid.cameras) {
+      Object.assign(camera, {left: -radius, right: radius, top: radius, bottom: -radius, near: 0.001, far: 4 * radius});
+      camera.updateProjectionMatrix();
+      direction.setFromMatrixColumn(camera.matrix, 2);
+      camera.matrix.setPosition(direction.multiplyScalar(2 * radius).add(center));
+      camera.updateMatrixWorld(true);
     }
+    normals.onBeforeRender = (_renderer, _scene, camera) => {
+      normals.uniforms.impDirection.value.setFromMatrixColumn(camera.matrixWorld, 2);
+    };
+    withState(() => {
+      // Clear between forms so uncovered samples have zero coverage and depth alpha.
+      renderer.setClearColor(0x000000, 0);
+      for (const [target, material] of [[albedoTarget, albedo], [normalTarget, normals]]) {
+        mesh.material = material;
+        renderer.setRenderTarget(target);
+        renderer.clear(true, true, false);
+        renderer.render(scene, grid);
+      }
+    });
     scene.remove(mesh);
     geometry.dispose();
     albedo.dispose();
     normals.dispose();
-    // Read this form's tile back into the atlas arrays (rows bottom-up). The driver does the read: a
-    // synchronous readRenderTargetPixels waits for every queued frame (60-80 ms on a busy GPU), so the
-    // asynchronous bake uses readRenderTargetPixelsAsync.
-    for (const [target, out] of [
-      [albedoTarget, color],
-      [normalTarget, normal],
-    ]) {
-      target.scissorTest = false;
-      target.viewport.set(0, 0, width, height);
-      yield {read: target, x: tile.x, y: tile.y, size: layout.tile, buffer: tileBuffer};
-      for (let row = 0; row < layout.tile; row++)
-        out.set(tileBuffer.subarray(row * layout.tile * 4, (row + 1) * layout.tile * 4), ((tile.y + row) * width + tile.x) * 4);
+    const tile = layout.forms[source.name];
+    yield reads;
+    for (const {out, buffer} of reads) {
+      for (let row = 0; row < size; row++)
+        out.set(buffer.subarray(row * size * 4, (row + 1) * size * 4), ((tile.y + row) * width + tile.x) * 4);
     }
   }
   albedoTarget.dispose();
@@ -709,12 +711,21 @@ export function impostorUniforms(material) {
   return materialUniforms.get(material);
 }
 
+// The first Bayer sample is 0.5 / 16. Leave a guard for float32 projection
+// and interpolation at the edge of the fade. Distances are in tile space.
+export function lastBranchDistance(pxScale, threshold, band) {
+  const first = threshold - (0.5 - 0.5 / 16) * Math.max(band, 1e-3);
+  return first > 0.01 ? pxScale / (first - 0.01) : Infinity;
+}
+
 const bayerGLSL = /* glsl */ `
 float lodBayer4(vec2 p) {
-  ivec2 q = ivec2(mod(floor(p), 4.0));
-  int k = q.x + q.y * 4;
-  float m[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
-  return (m[k] + 0.5) / 16.0;
+  // Interleave the two bit pairs of the 4x4 Bayer rank. A dynamically
+  // indexed 16-element array can become a chain of selects on mobile GPUs.
+  ivec2 q = ivec2(p);
+  int x = q.x ^ q.y;
+  int rank = ((x & 1) << 3) | ((q.y & 1) << 2) | (x & 2) | ((q.y & 2) >> 1);
+  return (float(rank) + 0.5) / 16.0;
 }`;
 
 /**

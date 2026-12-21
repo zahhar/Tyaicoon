@@ -1,0 +1,13 @@
+{
+  "code": "DEFAULT",
+  "name": "Neutral",
+  "status": "Synthetic",
+  "date": "2026-12-20",
+  "base": "#e8e9e7",
+  "belly": "#b8bec2",
+  "tail": "#667786",
+  "tailShape": "solid",
+  "accent": "#7b8d99",
+  "engine": "#cbd0d1",
+  "winglet": "#667786"
+}

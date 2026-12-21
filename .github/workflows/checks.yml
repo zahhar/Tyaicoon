@@ -67,6 +67,10 @@ jobs:
           ./city verify "$RUNNER_TEMP/game/generated/harbor-tiles" --against harbor
       - name: Check camera, traffic, shuttle, seasonal ferry, story and credits in Chrome
         run: node game/scripts/smoke.mjs "$RUNNER_TEMP/game" "$RUNNER_TEMP/screenshots" --harbor --traffic
+      - name: Check airport handoff between isolated game sites in Chrome
+        run: |
+          VITE_CITY_TRAVEL=1 npm --prefix game run build -- --outDir "$RUNNER_TEMP/travel"
+          node game/scripts/journey-smoke.mjs "$RUNNER_TEMP/travel"
       - name: Run the shared district quality checks
         run: |
           ./city qa harbor-tiles --against harbor \

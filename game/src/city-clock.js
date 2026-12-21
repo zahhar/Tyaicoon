@@ -1,3 +1,4 @@
+import {weather} from './weather.js';
 import * as THREE from 'three';
 import {setBuildingTime} from './building-light.js';
 import {skyLook, skyState, sunDirection} from './sun.js';
@@ -58,17 +59,18 @@ function clockSite(data, list = profiles) {
 // the same starting instant and the same light startClock will paint. Null without a clock.
 export function startLight(data, {search = globalThis.location?.search ?? '', storage = globalThis.sessionStorage, now = Date.now(), list = profiles} = {}) {
   const {latitude, longitude, bundled, profile, spec} = clockSite(data, list);
+  weather.sunward = latitude < 0 ? -1 : 1;   // which side of a roof keeps its snow
   if (!spec) return null;
   let saved = null;
   try { saved = JSON.parse(storage?.getItem(clockStorageKey(spec.timeZone, spec.date))); } catch {}
   const start = startInstant({spec, search, saved, openAt: data.openAt, transit: Boolean(data.liveTransit), now});
   const radiation = radiationAt(bundled?.rows, start.instant) ?? radiationAt(profile?.rows, start.instant);
   return {...lightAt(start.instant, latitude, longitude, radiation), instant: start.instant, source: start.source,
-    time: buildingTime(start.instant, start.formatter)};
+    date: civilParts(start.instant, start.formatter).date, time: buildingTime(start.instant, start.formatter)};
 }
 
 // `cascades` is the sun from cascades.js (setSun / setLight); `sky` the hemisphere light.
-export function startClock(data, scene, renderer, cascades, sky, lighting, model, render, advertising) {
+export function startClock(data, scene, renderer, cascades, sky, lighting, model, render, advertising, airfield, onDate) {
   const {latitude, longitude, bundled, profile, spec} = clockSite(data);
   if (!spec) return null;
   const get = (id) => document.getElementById(id);
@@ -93,7 +95,7 @@ export function startClock(data, scene, renderer, cascades, sky, lighting, model
     preset = get('stop-light');
   get('clock-panel').hidden = false;
   select.value = String(speed);
-  let midnight, shownDate, eventsLabel;
+  let midnight, shownDate, eventsLabel, serviceOrigin, localOffset;
   let live = start.live && !saved;
   const illuminate=scene?makeLighting():null;
   function makeLighting(){
@@ -132,6 +134,7 @@ export function startClock(data, scene, renderer, cascades, sky, lighting, model
       const dim = 1 - 0.18 * smooth(0, 1, hour) * (1 - smooth(4, 5, hour));
       lighting.setIntensity(get('street-lights-on').checked ? power * dim : 0);
       advertising?.setNight(power);
+      airfield?.setNight(power);
       const stopNight = power > 0.5;
       if (lastStopNight !== stopNight) {
         lastStopNight = stopNight;
@@ -142,9 +145,15 @@ export function startClock(data, scene, renderer, cascades, sky, lighting, model
   }
   function paint(){
     const local=civilParts(instant,formatter);
+    // Wall-clock schedule minutes, including after a daylight-saving transition.
+    localOffset=(Number(local.time.slice(0,2))*60+Number(local.time.slice(3)))*60-Math.floor(instant/60000)*60;
     if (shownDate !== local.date) {
       shownDate = local.date;
+      onDate?.(shownDate);
       midnight = civilInstant(local.date, '00:00', formatter);
+      const table = data.liveTransit;
+      serviceOrigin = table?.date === local.date && table.serviceTimeZone === spec.timeZone &&
+        Number.isFinite(table.serviceDayStart) ? table.serviceDayStart * 1000 : midnight;
       const tomorrow = new Date(Date.parse(local.date + 'T12:00Z') + dayMs).toISOString().slice(0,10);
       const events = solarEvents(midnight, civilInstant(tomorrow,'00:00',formatter), latitude, longitude);
       const display = t => t === undefined ? '—' : civilParts(t, formatter).time;
@@ -211,6 +220,8 @@ export function startClock(data, scene, renderer, cascades, sky, lighting, model
     get live() { return live; },
     // For the time control (hud/time-of-day.js): the local time, and the sun of the shown day by local minute.
     time: () => civilParts(instant, formatter).time,
+    // The local date shown (YYYY-MM-DD), e.g. the service day of live transit updates (transit-live.js).
+    date: () => civilParts(instant, formatter).date,
     day() {
       const date = civilParts(instant, formatter).date;
       const next = new Date(Date.parse(date + 'T12:00Z') + dayMs).toISOString().slice(0, 10);
@@ -224,7 +235,9 @@ export function startClock(data, scene, renderer, cascades, sky, lighting, model
         }};
     },
     get paused() { return speed === 0; },
-    seconds:()=> (instant-midnight)/1000,
+    seconds:()=> (instant-serviceOrigin)/1000,
+    serviceDate:()=>shownDate,
+    localSeconds:()=>instant/1000+localOffset,
     get speed(){return speed;},
     save, saveForNavigation,
     tick(now) {

@@ -1,0 +1,31 @@
+{
+  "code": "RYR",
+  "name": "Ryanair",
+  "status": "Observed",
+  "date": "2026-12-20",
+  "reference": "https://investor.ryanair.com/wp-content/uploads/2026/06/Ryanair-2026-Annual-Report.pdf",
+  "base": "#f4f4f1",
+  "belly": "#183d70",
+  "tail": "#17336a",
+  "tailShape": "solid",
+  "accent": "#e9ae22",
+  "engine": "#d5d9de",
+  "winglet": "#17336a",
+  "title": {
+    "text": "RYANAIR",
+    "color": "#17336a",
+    "weight": 700,
+    "x": 0.16,
+    "y": 0.32,
+    "size": 0.24
+  },
+  "cheatline": {
+    "color": "#e9ae22",
+    "y": 0.65,
+    "width": 0.025
+  },
+  "tailMark": {
+    "kind": "harp",
+    "ink": "#ffc53c"
+  }
+}

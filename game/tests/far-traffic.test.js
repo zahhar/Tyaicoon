@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {linkModel, vehicleAt, pieceWindow} from '../src/far-traffic.js';
+import {PerspectiveCamera, Scene} from 'three';
+import {linkModel, vehicleAt, pieceWindow, createFarTraffic} from '../src/far-traffic.js';
 
 // A one-link table: 2 lanes, 50 km/h. hour → [speed ratio 0..1, queue 0..1, density veh/lane-km, class].
 function table(hours) {
@@ -116,6 +117,114 @@ test('far window caps work and revisits a cell with stable identities',()=>{
   assert.deepEqual(select(9100,100),[3,4]);
   assert.deepEqual(select(100,100),[0,1]);
   assert.deepEqual(select(-15000,100),[]);
+});
+
+// Three one-piece links in the same grid cell, including a high bridge. Keep
+// the camera target fixed to exercise the draw window independently of bind().
+async function farScene(t) {
+  const segments = [[235,280], [252,420], [50,75]];
+  const count = segments.length;
+  const header = JSON.stringify({fields:['speedRatio','queue','density','congestion']});
+  const bytes = new TextEncoder().encode(header.padEnd(Math.ceil(header.length/4)*4));
+  const files = {};
+  const table = files.table = new Uint8Array(24+bytes.length+4+4*count+12+96*count);
+  table.set(new TextEncoder().encode('VTFT'));
+  new Uint16Array(table.buffer,4,2).set([1,24]);
+  new Uint32Array(table.buffer,8,4).set([count,0,0,bytes.length]);
+  table.set(bytes,24);
+  const planes = 24+bytes.length+4+4*count+12;
+  table.fill(1,planes-12,planes);
+  table.fill(255,planes,planes+24*count);
+  table.fill(100,planes+48*count,planes+72*count);
+  const lines = files.lines = new Uint8Array(24+24*count);
+  lines.set(new TextEncoder().encode('VTFL'));
+  new Uint16Array(lines.buffer,4,2).set([1,16]);
+  new Uint32Array(lines.buffer,8,3).set([count,count,4]);
+  lines.set(new TextEncoder().encode('{}  '),20);
+  for (const [i,[start,end]] of segments.entries()) {
+    new Uint32Array(lines.buffer,24,count)[i] = i;
+    new Float32Array(lines.buffer,24+4*count,count)[i] = end-start;
+    new Int16Array(lines.buffer,24+8*count+16*i,5).set([start,0,end,0,i]);
+  }
+  const previous = globalThis.location;
+  globalThis.location = {href:'https://example.test/'};
+  t.after(() => { if (previous) globalThis.location = previous; else delete globalThis.location; });
+  t.mock.method(globalThis,'fetch',async url => new Response(files[new URL(url).pathname.slice(1)]));
+  const camera = new PerspectiveCamera(90,1);
+  camera.lookAt(1,1,0);
+  let radius = 380;
+  const traffic = await createFarTraffic({manifest:{table:{file:'table'},lines:{file:'lines'}},
+    scene:new Scene(),baseUrl:'/',project:()=>[0,0],lift:0,elevation:x=>x<100?450:0,
+    target:()=>({x:0,z:0}),nearMetres:()=>radius});
+  t.after(() => traffic.dispose());
+  const frame = (near=380,height=900) => {
+    radius = near;
+    return traffic.frame(camera,3600,{y:1},height,100,0);
+  };
+  const [linesMesh,dashes] = traffic.group.children;
+  const slots = () => Array.from({length:traffic.stats().instances},(_,i)=>dashes.geometry.attributes.piece.getZ(i));
+  return {camera,traffic,frame,dashes,linesMesh,slots};
+}
+
+test('far draw omits only fully faded segments, retaining height, link slots and the tint order',async t=>{
+  const {traffic,frame,dashes,linesMesh,slots} = await farScene(t);
+  assert.ok(frame());
+  assert.deepEqual(slots(),[1,2]);
+  assert.equal(traffic.stats().activeLinks,2);
+  assert.equal(traffic.stats().dashVertices,128);
+  assert.equal(traffic.stats().lineVertices,4);
+  assert.equal(linesMesh.geometry.drawRange.count,4);
+  assert.deepEqual([...linesMesh.geometry.attributes.piece.array.slice(0,12)],[0,168,1,0,168,1,0,25,2,0,25,2]);
+  const data = dashes.material.uniforms.linkData.value.image.data;
+  const kept = data.slice(8,24);
+  assert.equal(data[1],0);
+  assert.ok(frame(100));
+  assert.deepEqual(slots(),[0,1,2]);
+  assert.ok(data[1]>0);
+  assert.deepEqual(data.slice(8,24),kept);
+  assert.ok(frame(800));
+  assert.deepEqual(slots(),[]);
+  assert.equal(traffic.stats().activeLinks,0);
+  assert.equal(linesMesh.geometry.drawRange.count,0);
+});
+
+test('far draw reuses a safe margin and restores segments before their dashes can enter the fade',async t=>{
+  const {camera,frame,dashes,slots} = await farScene(t);
+  frame();
+  const before = dashes.geometry.attributes.p0.version;
+  camera.position.x = -60;
+  camera.rotateY(.05);
+  assert.equal(frame(350),false);
+  assert.equal(dashes.geometry.attributes.p0.version,before);
+  assert.deepEqual(slots(),[1,2]);
+  // The combined distance change exceeds the margin before the endpoint at
+  // 280 m plus its lateral offset can cross into the visible band.
+  camera.position.x = -67;
+  assert.ok(frame(350));
+  assert.deepEqual(slots(),[0,1,2]);
+  camera.position.x = 0;
+  assert.ok(frame());
+  assert.deepEqual(slots(),[1,2]);
+  assert.ok(frame(380,1)); // A wide screen-space offset exceeds the old bound.
+  assert.deepEqual(slots(),[0,1,2]);
+});
+
+test('distant segments outside the camera return on a turn, including high decks', async t=>{
+  const {camera,frame,slots} = await farScene(t);
+  camera.lookAt(-1,-1,0);
+  frame(100);
+  assert.deepEqual(slots(),[]);
+  camera.lookAt(1,1,0);
+  frame(100);
+  assert.deepEqual(slots(),[0,1,2]);
+  camera.fov=30;
+  camera.lookAt(1,0,0);
+  camera.updateProjectionMatrix();
+  frame(100);
+  assert.deepEqual(slots(),[0,1]);
+  camera.lookAt(0,1,0);
+  frame(100);
+  assert.deepEqual(slots(),[2]);
 });
 
 test('traffic table uses one transfer and yields independent simulator and renderer buffers', async () => {

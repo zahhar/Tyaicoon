@@ -1,6 +1,6 @@
 // Short, connected readings for the selected feature. Keep the original rows in More.
 import {about, dateText, metres, sourceLine} from './fact-text.js';
-import {clockText} from './transit-lookup.js';
+import {clockText, departureTime} from './transit-lookup.js';
 
 import {citySettings} from '../city-settings.js';
 const compass = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
@@ -134,7 +134,7 @@ function transport(c, facts) {
     const d = c.transit?.next?.[0], next = trip[d?.index + 1];
     if (!d || d.platform !== trip[d.index]?.id || !next?.name || next.at < d.seconds) return [];
     const shapes = c.transit.routes.find(r => r.route === d.route && r.mode === d.mode)?.shapes;
-    lead.push(row('due', 'Due', `${d.time} · ${rideName(d.mode,d.route)}${d.destination ? ' to ' + d.destination : ''}`, source,
+    lead.push(row('due', 'Due', `${departureTime(d)} · ${rideName(d.mode,d.route)}${d.destination ? ' to ' + d.destination : ''}`, source,
       {action: shapes?.length ? {do:'route', route:d.route, shapes:[d.shape]} : null}));
     const minutes = Math.round((next.at - d.seconds) / 60);
     lead.push(row('next', 'One stop', `${next.name} · ${minutes || '<1'} min ride`, source, {destination:next.name, action:next.action}));

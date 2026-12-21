@@ -1,0 +1,26 @@
+{
+  "code": "THY",
+  "name": "Turkish Airlines",
+  "status": "Observed",
+  "date": "2026-12-20",
+  "reference": "https://investor.turkishairlines.com/documents/thy2024factsheeten.pdf",
+  "base": "#f4f4f2",
+  "belly": "#e2e4e4",
+  "tail": "#c51d32",
+  "tailShape": "solid",
+  "accent": "#b9bec2",
+  "engine": "#d3d8dc",
+  "winglet": "#c51d32",
+  "title": {
+    "text": "TURKISH AIRLINES",
+    "color": "#203657",
+    "weight": 700,
+    "x": 0.16,
+    "y": 0.32,
+    "size": 0.24
+  },
+  "tailMark": {
+    "kind": "goose",
+    "ink": "#ffffff"
+  }
+}

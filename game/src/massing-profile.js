@@ -3,13 +3,15 @@
 export const PROFILE_BIT = 64;
 const tau = Math.PI * 2;
 
-export function clockTower(profile) {
+export function towerMesh(profile) {
   const vertices = [], faces = [];
-  let colour;
+  let colour, glow = false;
   function point(x,y,z) {
-    return vertices.push([Math.round(10*x), Math.round(10*y), Math.round(10*z), ...colour]) - 1;
+    return vertices.push([Math.round(10*x), Math.round(10*y), Math.round(10*z), ...colour, glow]) - 1;
   }
-  for (const [sides,hex,...rings] of profile.bands) {
+  for (const [i,band] of profile.bands.entries()) {
+    const [sides,hex,...rings] = band;
+    glow = profile.litBands?.includes(i) ?? false;
     colour = hex.match(/../g).map(s => parseInt(s,16));
     let last;
     for (const [y,r] of rings) {
@@ -24,6 +26,8 @@ export function clockTower(profile) {
       last = row;
     }
   }
+  if (!profile.dial) return {vertices,faces};
+  glow = false;
   const dark = [43,40,36], gold = [213,170,75];
   for (let i=0;i<8;i++) {
     const a=i*tau/8, x=Math.cos(a), z=Math.sin(a);
@@ -79,7 +83,7 @@ export function landmarkProfiles(chunk, catalog, stride) {
       }
       at+=count*3;
     }
-    if(ids.length===1) matches.set(ids[0],{...clockTower(profile),x,z,elevation:profile.baseElevation});
+    if(ids.length===1) matches.set(ids[0],{...towerMesh(profile),x,z,elevation:profile.baseElevation});
   }
   return matches.size ? matches : null;
 }

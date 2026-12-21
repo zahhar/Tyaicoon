@@ -23,7 +23,8 @@ from shapely.geometry import LineString, Point, box, mapping, shape
 
 from .atlas_io import read_detail
 from .buildings import _as_polygon
-from .context import ROOT, area, write_json
+from .context import ROOT, area, write_bytes, write_json
+from .geo import METRES_PER_DEGREE_LAT as METRES_LAT, METRES_PER_DEGREE_LON_EQUATOR as METRES_LON_EQUATOR, LocalFrame
 
 VERSION = 3
 KIND = "city-tiles"
@@ -31,8 +32,6 @@ TILE_SIZE_M = 500
 CONTEXT_RADIUS_M = 30
 # transport-stops.js curbFrame looks for the nearest road within 38 m of a stop.
 PLATFORM_CONTEXT_RADIUS_M = 40
-METRES_LAT = 111132
-METRES_LON_EQUATOR = 111320
 COMPRESSED_BUDGET = 1.5 * 1024 * 1024
 # Radius queries run from these owned features (street-space.js, vegetation.js) ...
 QUERY_KINDS = {"road", "path", "platform", "crossing", "signal", "sign"}
@@ -60,6 +59,11 @@ RENDER_ALLOWLIST = {
         "roof_shape",
         "fabric.family",
         "fabric.roof",
+        # What a city variant or the city defaults chose for the look: building-fabric.js reads them in the detailed view.
+        "fabric.wall_color",
+        "fabric.roof_finish",
+        "fabric.chimney",
+        "fabric.storey_m",
         "finish.roof_material",
         "finish.roof_color",
         "finish.wall_color",
@@ -211,6 +215,10 @@ FEATURE_SECTIONS = (
     "outdoor_advertising",
     "business_signs",
 )
+# Layers of compact rows instead of features (docs/SCENES.md): the scene holds {columns, rows, ...}, a tile's render
+# file holds only the rows it owns under the same key (the column legend is in the manifest), and a row's first
+# column is its ID. A row whose square has no tile goes to the unplaced file.
+ROW_LAYERS = ("airfield_lights", "airfield_objects")
 # Sections whose tile render record is one merged model instead of a feature list (detail level only: the game never
 # copies them into parents or the base layer).
 MERGED_SECTIONS = {"business_signs"}
@@ -327,22 +335,12 @@ def split_spec(spec):
 # ---------------------------------------------------------------------------------------------- city frame
 
 
-class Frame:
-    """The city metric frame: local equirectangular coordinates shared by scene consumers.
-
-    x grows east, z grows south; column = floor(x / size), row = floor(z / size).
-    """
+class Frame(LocalFrame):
+    """The city metric frame (geo.LocalFrame) cut into tiles: column = floor(x / size), row = floor(z / size)."""
 
     def __init__(self, origin, size=TILE_SIZE_M):
-        self.lon0, self.lat0 = origin
+        super().__init__(origin)
         self.size = size
-        self.metres_lon = METRES_LON_EQUATOR * math.cos(self.lat0 * math.pi / 180)
-
-    def project(self, lon, lat):
-        return (lon - self.lon0) * self.metres_lon, (self.lat0 - lat) * METRES_LAT
-
-    def unproject(self, x, z):
-        return self.lon0 + x / self.metres_lon, self.lat0 - z / METRES_LAT
 
     def cell(self, lon, lat):
         x, z = self.project(lon, lat)
@@ -589,7 +587,7 @@ def terrain_weld_sampler(terrain, detail, frame):
             )
             / 100
         )
-        mx = 111320 * math.cos((s + n) * math.pi / 360)
+        mx = METRES_LON_EQUATOR * math.cos((s + n) * math.pi / 360)
         distance = min((lon - w) * mx, (e - lon) * mx, (lat - s) * METRES_LAT, (n - lat) * METRES_LAT)
         t = min(1, distance / detail["fade_m"])
         return h + (z - h) * t * t * (3 - 2 * t)
@@ -840,9 +838,25 @@ def store(directory, prefix, value):
     checksum = hashlib.sha256(data).hexdigest()
     name = f"{prefix}-{checksum[:16]}.json"
     path = directory / name
-    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
-        write_json(path, value)
+    if path.is_symlink() or not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
+        write_bytes(path, data)
     return name, len(data), len(gzip.compress(data, compresslevel=6, mtime=0)), checksum
+
+
+def store_pair(directory, cell, entry, render, props):
+    """Fill one manifest entry and retain the full checksums for the next build."""
+    suffix = f"{cell[0]}-{cell[1]}"
+    name, raw, packed, sha = store(directory, "tile-" + suffix, render)
+    props_name, props_raw, props_packed, props_sha = store(directory, "props-" + suffix, props)
+    entry.update(
+        file=name,
+        bytes=raw,
+        gzip_bytes=packed,
+        props=props_name,
+        props_bytes=props_raw,
+        props_gzip_bytes=props_packed,
+    )
+    return entry, sha, props_sha
 
 
 class Source:
@@ -958,11 +972,13 @@ def export(
     name_link_m=None,
     origin_kind="city",
     experience=None,
+    geometry=None,
     city_fountains=None,
     city_fountain_views=None,
     terrain_fallback=None,
     terrain_source_priority=None,
     margin_streets=None,
+    writer=None,
 ):
     """Write a version 3 bundle for one or more version 1 scenes. Returns the manifest.
 
@@ -1077,6 +1093,53 @@ def export(
                 continue
             spec_targets.add(spec["target"])
             specs.append((source, spec))
+    light_rows, light_meta = {}, None
+    for source in sources:
+        layer = source.scene.get("airfield_lights")
+        if not layer:
+            continue
+        light_meta = light_meta or {k: v for k, v in layer.items() if k != "rows"}
+        for row in layer["rows"]:
+            light_rows.setdefault(row[0], row)
+    # The taxi network of an airfield (airfield_network.py) is one block in the always-loaded manifest: the windows' blocks are
+    # joined into the frame of the city origin, a node, an edge, a stand or a runway seen by two windows once.
+    network = None
+    if any(source.scene.get("airfield_network") for source in sources):
+        from .airfield_network import join_blocks
+
+        network = join_blocks([source.scene.get("airfield_network") for source in sources], origin)
+    object_rows, object_meta = {}, None
+    for source in sources:
+        layer = source.scene.get("airfield_objects")
+        if not layer:
+            continue
+        object_meta = object_meta or {k: v for k, v in layer.items() if k != "rows"}
+        for row in layer["rows"]:
+            object_rows.setdefault(row[0], row)
+    object_far_rows, object_far_report = [], []
+    if object_rows:
+        # The same for the objects (airfield_objects.py): one row per object across windows, a far set per airfield with the
+        # towers and the masts, and the leaf tiles carry the rest.
+        from .airfield_objects import dedupe_rows as dedupe_objects, far_set as far_objects
+
+        deduped = dedupe_objects(object_rows.values())
+        object_far_rows, rest, object_far_report = far_objects(deduped)
+        object_rows = {row[0]: row for row in deduped}
+        tile_object_rows = {row[0]: row for row in rest}
+    else:
+        tile_object_rows = {}
+    far_rows, far_report = [], []
+    if light_rows:
+        # Windows that overlap light the same fixture twice, under ids that may differ: one row per fixture. Each airfield
+        # keeps a thinned far set in the manifest, always loaded; the tiles carry the other rows (airfield_lights.py).
+        from .airfield_lights import dedupe_rows, far_set
+
+        deduped = dedupe_rows(light_rows.values())
+        far_rows, tile_rows, far_report = far_set(deduped)
+        light_rows = {row[0]: row for row in deduped}
+        tile_light_rows = {row[0]: row for row in tile_rows}
+    else:
+        tile_light_rows = {}
     for feature in margin_streets or []:
         if feature["id"] in seen["geography"]:
             continue
@@ -1099,6 +1162,8 @@ def export(
             render={s: [] for s in FEATURE_SECTIONS},
             architecture=[],
             props={s: {} for s in (*FEATURE_SECTIONS, "architecture")},
+            lights=[],
+            objects=[],
             unrendered={},
             bounds=None,
             sources=defaultdict(int),
@@ -1304,6 +1369,24 @@ def export(
             if source.lattice:
                 tiles[cell]["sources"][source.lattice.index] += 0
 
+    # Airfield lights: a row belongs to the square it stands in, if the area has that square.
+    for identifier in sorted(tile_light_rows):
+        row = tile_light_rows[identifier]
+        cell = frame.cell(row[1], row[2])
+        if cell in tiles:
+            tiles[cell]["lights"].append(row)
+        else:
+            unplaced["airfield_lights"][identifier] = row
+
+    # Airfield objects: a row belongs to the square it stands in, if the area has that square.
+    for identifier in sorted(tile_object_rows):
+        row = tile_object_rows[identifier]
+        cell = frame.cell(row[1], row[2])
+        if cell in tiles:
+            tiles[cell]["objects"].append(row)
+        else:
+            unplaced["airfield_objects"][identifier] = row
+
     # A tile raster includes a 64-texel mip-aligned margin beyond its square.
     # Supply nearby parcels to existing tiles as raster context, without creating
     # new tiles or enlarging their visible bounds. At the normal 1.6 px/m density
@@ -1407,11 +1490,29 @@ def export(
     ]
     manifest_tiles = []
     terrain_welds = {}
+    order = {fid: i for i, fid in enumerate(rendered)}
+    if writer:
+        writer.start(origin, size)
     for cell in sorted(tiles):
         tile = tiles[cell]
         column, row = cell
         square = frame.square(column, row)
         content = tile["bounds"]
+        terrain = None
+        if city_lattice:
+            terrain = city_lattice.window(union(square, content))
+            terrain["datum_m"] = source_lattices[0].datum_m
+        elif source_lattices:
+            weights = tile["sources"]
+            ground = frame.geographic(union(square, content))
+            candidates = [l for l in source_lattices if l.covers(ground)] or source_lattices
+            lattice = max(candidates, key=lambda l: (weights.get(l.index, 0), -l.index))
+            terrain = lattice.window(ground)
+            terrain["datum_m"] = sources[0].lattice.datum_m if sources[0].lattice else lattice.datum_m
+
+        if writer and (previous := writer.reuse(cell, tile, terrain)):
+            manifest_tiles.append(previous)
+            continue
         context = set()
         queries = [f for f in tile["render"]["geography"] if f["properties"].get("kind") in QUERY_KINDS]
         queries += tile["render"]["vegetation"]
@@ -1443,7 +1544,6 @@ def export(
                 context.add(target)
                 lead = anchor.get(target)
                 context.update(i for i, a in anchor.items() if a == lead and i in owner and owner[i] != cell)
-        order = {fid: i for i, fid in enumerate(rendered)}
         context_features = [dict(rendered[fid], context=True) for fid in sorted(context, key=order.get)]
         # Receivers: the tile's ground square and every segment of its own street-space features.
         receivers = [square] + [
@@ -1459,19 +1559,6 @@ def export(
         lamp_context = sorted(
             (dict(lamp_reach[lid][2], context=True) for lid in lit), key=lambda f: f["order"]
         )
-
-        terrain = None
-        lattices = [s.lattice for s in sources if s.lattice]
-        if city_lattice:
-            terrain = city_lattice.window(union(square, content))
-            terrain["datum_m"] = lattices[0].datum_m
-        elif lattices:
-            weights = tile["sources"]
-            ground = frame.geographic(union(square, content))
-            candidates = [l for l in lattices if l.covers(ground)] or lattices
-            lattice = max(candidates, key=lambda l: (weights.get(l.index, 0), -l.index))
-            terrain = lattice.window(ground)
-            terrain["datum_m"] = sources[0].lattice.datum_m if sources[0].lattice else lattice.datum_m
 
         for section in MERGED_SECTIONS:
             members = [
@@ -1497,6 +1584,10 @@ def export(
         )
         if tile["render"]["business_signs"]:
             render["business_signs"] = tile["render"]["business_signs"]
+        if tile["lights"]:
+            render["airfield_lights"] = tile["lights"]
+        if tile["objects"]:
+            render["airfield_objects"] = tile["objects"]
         patch = next(
             (
                 s.scene.get("terrain_detail_normal")
@@ -1539,20 +1630,12 @@ def export(
         props = {k: v for k, v in tile["props"].items() if v}
         if tile["unrendered"]:
             props["unrendered"] = tile["unrendered"]
-        name, raw, packed, _ = store(directory, f"tile-{column}-{row}", render)
-        props_name, props_raw, props_packed, _ = store(directory, f"props-{column}-{row}", props)
         manifest_tiles.append(
             dict(
                 column=column,
                 row=row,
                 bbox=render["bbox"],
                 content_bounds=render["content_bounds"],
-                file=name,
-                props=props_name,
-                bytes=raw,
-                gzip_bytes=packed,
-                props_bytes=props_raw,
-                props_gzip_bytes=props_packed,
                 counts=dict(
                     buildings=len(render["buildings"]),
                     geography=len(render["geography"]),
@@ -1567,6 +1650,8 @@ def export(
                     if render.get("business_signs")
                     else 0,
                     architecture=len(render["architecture"]),
+                    **({"airfield_lights": len(tile["lights"])} if tile["lights"] else {}),
+                    **({"airfield_objects": len(tile["objects"])} if tile["objects"] else {}),
                     context=len(context_features),
                     street_lighting_context=len(lamp_context),
                     unrendered=sum(len(v) for v in tile["unrendered"].values()),
@@ -1574,12 +1659,21 @@ def export(
             )
         )
 
+        if writer:
+            writer.write(cell, manifest_tiles[-1], render, props)
+        else:
+            store_pair(directory, cell, manifest_tiles[-1], render, props)
+    if writer:
+        writer.finish()
+
     manifest = {
         k: v
         for k, v in first.items()
         if k
         not in {
             *FEATURE_SECTIONS,
+            *ROW_LAYERS,
+            "airfield_network",
             "architecture",
             "terrain",
             "terrain_detail_normal",
@@ -1591,6 +1685,18 @@ def export(
         manifest.update(merged_manifest(sources))
     if hydro:
         manifest["hydrography"] = hydro
+    if light_meta:
+        far_bytes = len(encode(far_rows)) - 1 if far_rows else 0
+        manifest["airfield_lights"] = dict(light_meta, count=len(light_rows), far=far_rows, farBytes=far_bytes,
+                                           farGzipBytes=len(gzip.compress(encode(far_rows), 9, mtime=0)) if far_rows else 0,
+                                           farAirfields=far_report, unplaced=len(unplaced["airfield_lights"]))
+    if object_meta:
+        far_bytes = len(encode(object_far_rows)) - 1 if object_far_rows else 0
+        manifest["airfield_objects"] = dict(object_meta, count=len(object_rows), far=object_far_rows, farBytes=far_bytes,
+                                            farGzipBytes=len(gzip.compress(encode(object_far_rows), 9, mtime=0)) if object_far_rows else 0,
+                                            farAirfields=object_far_report, unplaced=len(unplaced["airfield_objects"]))
+    if network:
+        manifest["airfield_network"] = network
     if city_fountains is not None:
         manifest["fountains"] = city_fountains
         manifest["fountain_views"] = city_fountain_views or []
@@ -1608,7 +1714,9 @@ def export(
             f["properties"].get("kind") in {"water", "bridge"} for f in geography.values()
         ),
         totals={section: len(features[section]) for section in FEATURE_SECTIONS}
-        | {"architecture": len(specs)},
+        | {"architecture": len(specs)}
+        | ({"airfield_lights": len(light_rows)} if light_rows else {})
+        | ({"airfield_objects": len(object_rows)} if object_rows else {}),
     )
     lattices = [s.lattice for s in sources if s.lattice]
     if lattices:
@@ -1668,6 +1776,12 @@ def export(
         manifest["experience"] = derive_experience(manifest, experience, load_districts(directory))
     for warning in validate_experience(manifest["experience"], manifest):
         print(f"experience: {warning}", flush=True)
+    # Viewer geometry settings come from the configuration only: a rebuild without them drops the block.
+    settings = geometry_settings(geometry)
+    if settings:
+        manifest["geometry"] = settings
+    else:
+        manifest.pop("geometry", None)
     previous = directory / "scene.json"
     if previous.is_file():
         try:
@@ -1700,6 +1814,13 @@ TILED_LAYERS = {
     "with each sign's part range), the point's tile; props.business_signs[id] keeps the sign's own "
     "record; detail level only: not in parents, not in the base layer",
     "architecture": "render architecture[]; the target's tile; props.architecture[target]",
+    "airfield_lights": "render airfield_lights[]: the rows (id, lon, lat, kind, bearing, fwd, back, angle, status, "
+    "angleStatus) of the lights standing in the tile's square; the column legend is in the manifest; a row whose "
+    "square has no tile is in the unplaced file",
+    "airfield_objects": "render airfield_objects[]: the rows (id, lon, lat, kind, heading, p1, p2, p3, status, paramStatus) of the "
+    "control tower, windsocks, jet bridges, masts, fence pieces and ground vehicles standing in the tile's square; the "
+    "column legend is in the manifest; towers and masts are in the far set; a row whose square has no tile is in the "
+    "unplaced file",
     "terrain": "render terrain (window of the scene grid, or of the city lattice in a merged bundle)",
     "shorelines": "render shorelines[]: hydrography surface polygons clipped to the tile square grown by SHORELINE_MARGIN_M",
 }
@@ -1713,6 +1834,12 @@ GLOBAL_REASONS = {
     "water_views": "camera preset",
     "education_views": "representative education building camera presets",
     "fuel_views": "mapped fuel station camera presets in detailed districts",
+    "airfield_lights": "the legend of the tiled light rows (columns, kinds, colours, statuses) and their count; the "
+    "rows are tiled",
+    "airfield_objects": "the legend of the tiled object rows (columns, kinds, parameters, statuses), their count and the far "
+    "set of each airfield (towers and masts); the other rows are tiled",
+    "airfield_network": "the taxi graph, runway ends, stands, holding positions and exits of each airfield, one bounded block "
+    "per airfield in the city frame (docs/SCENES.md): needed whole by the planner of the flights, whichever tiles are loaded",
     "fountains": "mapped fountain basins and jets; kept whole in the city manifest",
     "fountain_views": "representative fountain camera presets",
     "requires_tiles": "tiles a deck-mounted view needs before the camera moves",
@@ -1730,9 +1857,41 @@ GLOBAL_REASONS = {
     "unplaced": "features without geometry (separate file)",
     "collections": "FeatureCollection-level fields of the tiled sections (type, version)",
     "experience": "game home view, camera bounds, zoom range and opening hour (harness/experience.py)",
+    "geometry": "viewer geometry settings from the configuration (GEOMETRY_SETTINGS)",
     "base": "optional external base layer",
     "hlod": "optional precomputed parent geometry",
 }
+# Viewer geometry settings a configuration may set in its `geometry` block; they are copied to the manifest, where
+# game/src/tile-build.js (tileInfo) reads them (docs/GEOMETRY-AUDIT.md). Each check returns True for a valid value.
+GEOMETRY_SETTINGS = {
+    "roof_detail": lambda value: value in ("exact",),
+    "roof_tolerance_m": lambda value: (
+        isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0
+    ),
+    "strip_tolerance_m": lambda value: (
+        isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0
+    ),
+    # Size tiers of leaf landmarks (game/src/landmark-tiers.js): only the boolean true turns them on.
+    "landmark_tiers": lambda value: value is True,
+}
+
+
+def geometry_settings(block):
+    """The `geometry` block of a configuration, validated. None or empty gives None (no manifest block)."""
+    if not block:
+        return None
+    if not isinstance(block, dict):
+        raise ValueError("geometry must be an object")
+    for key, value in block.items():
+        if key not in GEOMETRY_SETTINGS:
+            raise ValueError(
+                f"Unknown geometry setting: {key} (known: {', '.join(sorted(GEOMETRY_SETTINGS))})"
+            )
+        if not GEOMETRY_SETTINGS[key](value):
+            raise ValueError(f"Invalid geometry.{key}: {value!r}")
+    return dict(sorted(block.items()))
+
+
 MANIFEST_FIELDS = {
     "version",
     "kind",
@@ -1759,7 +1918,9 @@ def layer_index(manifest):
             bytes=len(encode(manifest[key])) - 1,
             reason=GLOBAL_REASONS.get(key, "passed through from the version 1 scene unchanged"),
         )
-    return {"tiled": TILED_LAYERS, "global": global_layers}
+    # The light rows are described only where the bundle has them: an area without lights builds as it always did.
+    tiled = {k: v for k, v in TILED_LAYERS.items() if k not in ROW_LAYERS or k in manifest}
+    return {"tiled": tiled, "global": global_layers}
 
 
 def merged_manifest(sources):
@@ -1823,35 +1984,65 @@ def load_bundle(directory):
     return manifest, tiles
 
 
+def merge_tile(render, props, result, architecture, rows=None):
+    """Merge a decoded tile, including when it has just been checksum-verified. `rows` collects the tile's rows of the
+    ROW_LAYERS as {layer: {id: row}}."""
+    if rows is not None:
+        for layer in ROW_LAYERS:
+            for row in render.get(layer) or []:
+                rows.setdefault(layer, {})[row[0]] = row
+    for section in FEATURE_SECTIONS:
+        records = render.get(section) or []
+        if section in MERGED_SECTIONS:
+            records = (
+                [{k: v for k, v in m.items() if k not in {"start", "count"}} for m in records["members"]]
+                if records
+                else []
+            )
+        for feature in records:
+            assert not feature.get("context")
+            result[section][feature["id"]] = merge_feature(
+                feature, props.get(section, {}).get(feature["id"])
+            )
+    for spec in render["architecture"]:
+        architecture[spec["target"]] = merge(spec, props.get("architecture", {}).get(spec["target"], {}))
+    for section, records in props.get("unrendered", {}).items():
+        result[section].update(records)
+
+
 def reassemble(directory):
     """Merge every tile's render and properties records back into version 1 feature collections."""
     manifest, tiles = load_bundle(directory)
     result = {section: {} for section in FEATURE_SECTIONS}
     architecture = {}
     for _, render, props in tiles:
-        for section in FEATURE_SECTIONS:
-            records = render.get(section) or []
-            if section in MERGED_SECTIONS:
-                records = (
-                    [{k: v for k, v in m.items() if k not in {"start", "count"}} for m in records["members"]]
-                    if records
-                    else []
-                )
-            for feature in records:
-                assert not feature.get("context")
-                result[section][feature["id"]] = merge_feature(
-                    feature, props.get(section, {}).get(feature["id"])
-                )
-        for spec in render["architecture"]:
-            architecture[spec["target"]] = merge(spec, props.get("architecture", {}).get(spec["target"], {}))
-        for section, records in props.get("unrendered", {}).items():
-            result[section].update(records)
+        merge_tile(render, props, result, architecture)
     if "unplaced" in manifest:
         for section, records in json.loads(
             (Path(directory) / manifest["unplaced"]["file"]).read_text()
         ).items():
-            result[section].update(records)
+            if section not in ROW_LAYERS:
+                result[section].update(records)
     return manifest, result, architecture
+
+
+def reassemble_rows(directory):
+    """The rows of the ROW_LAYERS of a version 3 bundle, joined: {layer: {id: row}} (the rows of the tiles and of the
+    unplaced file). Together with `reassemble` this gives back everything the scene's layers held."""
+    manifest, tiles = load_bundle(directory)
+    rows = {}
+    for _, render, _ in tiles:
+        for layer in ROW_LAYERS:
+            for row in render.get(layer) or []:
+                rows.setdefault(layer, {})[row[0]] = row
+    for layer in ROW_LAYERS:                      # the far set of an airfield is in the manifest, not in a tile
+        for row in (manifest.get(layer) or {}).get("far") or []:
+            rows.setdefault(layer, {})[row[0]] = row
+    if "unplaced" in manifest:
+        unplaced = json.loads((Path(directory) / manifest["unplaced"]["file"]).read_text())
+        for layer in ROW_LAYERS:
+            rows.setdefault(layer, {}).update(unplaced.get(layer, {}))
+    return {layer: records for layer, records in rows.items() if records}
 
 
 # ---------------------------------------------------------------------------------------------- entry points
@@ -1921,8 +2112,9 @@ def supplement_atlas_advertising(sources, atlas):
             )
 
 
-def sources_for(path):
-    scene = json.loads(Path(path).read_text())
+def sources_for(path, scene=None):
+    if scene is None:
+        scene = json.loads(Path(path).read_bytes())
     if scene.get("version") == 1:
         return [Source(scene, 0, scene.get("title"))], {}
     if scene.get("version") == 2 and scene.get("kind") == "street-atlas":
@@ -1938,11 +2130,15 @@ def sources_for(path):
     raise ValueError(f"Cannot export scene version {scene.get('version')} ({scene.get('kind')}) to tiles.")
 
 
-def export_path(scene_path, out, city=DEFAULT_CITY, origin_kind=None, cache=None):
+def export_path(scene_path, out, city=DEFAULT_CITY, origin_kind=None, cache=None, *, primary=None, writer=None):
     """origin_kind "scene": the v1 scene's own bbox centre, exactly as geometryFor projects it (default for a
     single district, so the tiles are geometrically identical to v1); "city": the city configuration origin
     (default for a merged bundle, required there because the districts must share one frame)."""
-    sources, extra = sources_for(scene_path)
+    if primary is None:
+        primary = json.loads(Path(scene_path).read_bytes())
+    sources, extra = sources_for(scene_path, primary)
+    if writer and primary.get("version") != 1:
+        raise ValueError("Incremental tile builds need a single district")
     if not sources:
         raise ValueError("The scene has no version 1 content to tile.")
     origin, size = city_frame(city) if city else (None, TILE_SIZE_M)
@@ -1956,7 +2152,6 @@ def export_path(scene_path, out, city=DEFAULT_CITY, origin_kind=None, cache=None
         origin = [(w + e) / 2, (s + n) / 2]
     elif origin_kind != "city":
         raise ValueError(f"Unknown origin: {origin_kind}")
-    primary = json.loads(Path(scene_path).read_text())
     for key in ("liveTransit", "trafficNetwork", "transitSetbacks"):
         if reference := primary.get(key):
             from shutil import copyfile
@@ -1976,9 +2171,11 @@ def export_path(scene_path, out, city=DEFAULT_CITY, origin_kind=None, cache=None
             sources[0].scene[key] = reference
     if defaults.CITY:
         from .experience import config_overrides
-        overrides, _ = config_overrides(Path(scene_path).parent.name, city if len(sources) > 1 else None)
+        overrides, used = config_overrides(Path(scene_path).parent.name, city if len(sources) > 1 else None)
+        geometry = area(used).get("geometry") if used else None
     else:
         overrides = area(city).get("experience") if city else None
+        geometry = area(city).get("geometry") if city else None
     fallback = None
     config = area(city) if city else {}
     if len(sources) > 1 and config.get("terrain_fallback_source") == "skadi":
@@ -2040,11 +2237,13 @@ def export_path(scene_path, out, city=DEFAULT_CITY, origin_kind=None, cache=None
         size=size,
         origin_kind=origin_kind,
         experience=overrides,
+        geometry=geometry,
         city_fountains=primary.get("fountains"),
         city_fountain_views=primary.get("fountain_views"),
         terrain_fallback=fallback,
         terrain_source_priority=config.get("terrain_source_priority"),
         margin_streets=margin,
+        writer=writer,
         **extra,
     )
     if margin_report is not None:
@@ -2106,6 +2305,36 @@ def summary(manifest, out=None):
         f"largest render tile {largest['column']},{largest['row']}: {largest['bytes'] / 1e6:.2f} MB, "
         f"{largest['gzip_bytes'] / 1e6:.2f} MB gzip (budget {COMPRESSED_BUDGET / 1e6:.2f} MB)",
     ]
+    if lights := manifest.get("airfield_lights"):
+        owners = sum(1 for t in tiles if t["counts"].get("airfield_lights"))
+        lost = lights.get("unplaced")
+        lines.append(f"airfield lights: {lights['count']} rows, {len(lights.get('far', ()))} in the far set "
+                     f"({lights.get('farBytes', 0)} bytes, {lights.get('farGzipBytes', 0)} gzip, in scene.json) and "
+                     f"{lights['count'] - len(lights.get('far', ()))} in {owners} tiles"
+                     + (f", {lost} outside every tile (not drawn by the game)" if lost else ""))
+        from .airfield_lights import FAR_MAX_ROWS
+
+        for n, field in enumerate(lights.get("farAirfields", ()), 1):
+            if field["step"] > 1 or field["over"]:
+                lines.append(f"airfield {n} far set: {field['rows']} of {field['of']} rows, thinned to step {field['step']}"
+                             + (" and still over the cap" if field["over"] else "") + f" (cap {FAR_MAX_ROWS})")
+    if objects := manifest.get("airfield_objects"):
+        owners = sum(1 for t in tiles if t["counts"].get("airfield_objects"))
+        lost = objects.get("unplaced")
+        lines.append(f"airfield objects: {objects['count']} rows, {len(objects.get('far', ()))} in the far set "
+                     f"({objects.get('farBytes', 0)} bytes, {objects.get('farGzipBytes', 0)} gzip, in scene.json) and "
+                     f"{objects['count'] - len(objects.get('far', ()))} in {owners} tiles"
+                     + (f", {lost} outside every tile (not drawn by the game)" if lost else ""))
+    if network := manifest.get("airfield_network"):
+        from .airfield_network import block_bytes, unpack_airfield
+
+        raw, packed = block_bytes(network)
+        for packed_field in network["airfields"]:
+            field = unpack_airfield(packed_field)
+            stands = field["stands"]
+            lines.append(f"airfield network {field['id']}: {len(field['nodes'])} nodes, {len(field['edges'])} edges, {len(stands)} stands "
+                         f"({sum(1 for s in stands if s['connected'])} connected), {len(field['holds'])} holds, {len(field['exits'])} exits "
+                         f"({raw} bytes, {packed} gzip, in scene.json)")
     return "\n".join(lines)
 
 

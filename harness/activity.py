@@ -3,32 +3,42 @@
 
 import json
 from collections import Counter
-from xml.etree import ElementTree as ET
 
-from shapely import STRtree, make_valid
-from shapely.geometry import Point, Polygon, shape
+from shapely import STRtree
+from shapely.geometry import shape
 
-from .building_activity import mapped_use, standing_building
-from .geography_osm import _area_from_relation, _coordinates, _tags
+from .osm_activity import address, condition, mapped_use, osm_activity_records, premise, standing_building
 
 
-from .osm_activity import address, premise, condition, osm_activity_records
+def activity_config(context):
+    """The city's activity file (building_fabric_file -> activity_file), or {} when the area names none."""
+    fabric = context.config.get("building_fabric_file")
+    if fabric:
+        spec = json.loads(context.reference(fabric).read_text())
+        if spec.get("activity_file"):
+            return json.loads(context.reference(spec["activity_file"]).read_text())
+    return {}
 
 
-def compile_activity(context, scene):
+def _address_order(record):
+    return record["label"], record["source"], record.get("record", "")
+
+
+def compile_activity(context, scene, *, osm_snapshot=None, enrich=None, address_order=_address_order):
+    """Compile mapped activity, then apply optional register evidence before deciding lights.
+
+    A source adapter can pass an (OSM file, date) pair and enrich(context, scene, config, owner).
+    owner(geometry, reference) returns the one containing building's activity or records ambiguity.
+    """
     features = scene["buildings"]["features"]
     shapes = [shape(f["geometry"]) for f in features]
     tree = STRtree(shapes)
     info = {}
     review = []
-    config = {}
-    fabric = context.config.get("building_fabric_file")
-    if fabric:
-        spec = json.loads(context.reference(fabric).read_text())
-        if spec.get("activity_file"):
-            config = json.loads(context.reference(spec["activity_file"]).read_text())
-    osm = context.reference(context.config["osm_file"])
-    snapshot = context.config["source"]["date"]
+    config = activity_config(context)
+    if osm_snapshot is None:
+        osm_snapshot = context.reference(context.config["osm_file"]), context.config["source"]["date"]
+    osm, snapshot = osm_snapshot
     former_sites = {
         f"https://www.openstreetmap.org/{site}": record
         for site, record in context.config.get("former_education_sites", {}).items()
@@ -91,6 +101,8 @@ def compile_activity(context, scene):
                 a["addresses"].append(dict(label=addr, source=url, date=date, evidence="Derived"))
             if unit:
                 a["premises"].append(dict(unit, membership="Derived from footprint containment"))
+    if enrich is not None:
+        enrich(context, scene, config, owner)
     for spec in scene.get("architecture", []):
         target = spec["target"]
         if target not in info:
@@ -114,7 +126,7 @@ def compile_activity(context, scene):
     for f in features:
         p, a = f["properties"], info[f["id"]]
         # Multiple sources may corroborate a label. Keep each underlying record for inspection.
-        a["addresses"].sort(key=lambda r: (r["label"], r["source"], r.get("record", "")))
+        a["addresses"].sort(key=address_order)
         a["premises"].sort(key=lambda r: r["source"])
         use = a["use"]
         residential = use == "residential"

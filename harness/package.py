@@ -9,6 +9,8 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
+from deploy.scene_assets import flight_day_reference, read_flight_day
+
 from .geography_osm import OSM_SOURCE
 from .preview import draw
 from .scene_tiles import TILE_NAME, reassemble
@@ -27,6 +29,8 @@ def runtime_files(manifest):
             if not re.fullmatch(r"(traffic-network|transit|transit-lanes|transit-setbacks)-[0-9a-f]{16}\.json", name):
                 raise ValueError(f"Unexpected companion filename: {name}")
             names.add(name)
+    if ref := flight_day_reference(manifest):
+        names.add(ref["file"])
     return names
 
 
@@ -96,6 +100,7 @@ def package(path, out, *, engine=False, facts=None):
 
         verify_manifest(path.parent, manifest, check_facts=False)
     names = runtime_files(manifest)
+    read_flight_day(path.parent, manifest)
     out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out.parent) as temp:
         site = Path(temp)
@@ -109,6 +114,7 @@ def package(path, out, *, engine=False, facts=None):
             write_json(bundle / "scene.json", manifest)
         else:
             copyfile(path, bundle / "scene.json")
+        read_flight_day(bundle, manifest)
         if manifest.get("facts"):
             from .district_facts import check_files
 

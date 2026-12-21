@@ -95,7 +95,11 @@ export function parentInfo(info, {level, leaves}) {
   }
   // Far tier (REPORT.md section 21): from L2 up, irregular hips on a grid of four times the drop size and walls
   // without their sub-metre bands (building-fabric.js roofGrid); L1 and the leaves keep the full form.
-  return {...info, level, tile_size_m: size, leafSize, dropBelow: drop, ground, roofGrid: level >= 2 ? 4 * drop : 0};
+  // Parents are built without the leaf-only geometry steps (info.roofTolerance, geometry-optimize.js; info.roofDetail,
+  // fabric-roofs.js; info.stripTolerance, street-space.js; info.landmarkTiers, landmark-tiers.js), and baked parents are
+  // keyed by this info, so it does not carry the settings.
+  const {roofTolerance, roofDetail, stripTolerance, landmarkTiers, ...leaf} = info;
+  return {...leaf, level, tile_size_m: size, leafSize, dropBelow: drop, ground, roofGrid: level >= 2 ? 4 * drop : 0};
 }
 
 // One render tile for a parent from its leaves' render files: owned sections concatenated, context and land

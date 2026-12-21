@@ -41,6 +41,7 @@ from shapely.geometry.polygon import orient
 
 from .business_signs import letters_width
 from .landmark_next import _Surfaces
+from .geo import polygon_rings as _rings
 
 SINK_M = 1.5
 _GLASS = ["#2c3b44", "#33454f", "#3c505b", "#466069", "#557079"]
@@ -76,13 +77,6 @@ class _Wall:
 
     def at(self, s, out=0.0):
         return (self.a[0] + self.ux * s + self.nx * out, self.a[1] + self.uz * s + self.nz * out)
-
-
-def _rings(polygon):
-    polygon = orient(polygon, sign=1)
-    yield list(polygon.exterior.coords)
-    for hole in polygon.interiors:
-        yield list(hole.coords)
 
 
 def _prism(surface, polygon, base, height, colour, roof):

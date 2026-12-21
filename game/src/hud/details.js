@@ -370,17 +370,18 @@ export function createDetails({element, nameRoot, enrich = () => ({}), onAction 
   // A moving thing (a bus) changes under the selection: the text follows it, drawn only when it differs.
   document.addEventListener('selection-refresh', event => {
     if (!selection || !event.detail?.record) return;
-    const next = build({...selection, record: event.detail.record}).model;
-    if (!next || !model || JSON.stringify([next.lines, next.city]) === JSON.stringify([model.lines, model.city])) return;
+    selection = {...selection, record: event.detail.record};
+    const next = build(selection).model;
+    if (!next || !model || JSON.stringify([next.lines, next.city, next.note]) === JSON.stringify([model.lines, model.city, model.note])) return;
     model = next;
     redraw();
   });
 
-  // The departure board follows the simulation even while the player stays at one stop.
+  // A report may expire or renew without changing the selected vehicle or its next stop.
   document.addEventListener('city-time-change', () => {
-    if (selection?.type !== 'stop' || !model || state === 'off') return;
+    if (!model || state === 'off' || (selection?.type !== 'stop' && selection?.type !== 'vehicle')) return;
     const next = build(selection).model;
-    if (!next || JSON.stringify(next.lines) === JSON.stringify(model.lines)) return;
+    if (!next || (next.note === model.note && JSON.stringify(next.lines) === JSON.stringify(model.lines))) return;
     model = next;
     whyOf = null;
     redraw();

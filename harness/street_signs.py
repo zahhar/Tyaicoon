@@ -10,6 +10,7 @@ from shapely.geometry import Point
 
 from .street_space import street_properties
 from .traffic_controls import point_feature
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 
 def approach_point(coords, width, reverse=False):
@@ -18,11 +19,11 @@ def approach_point(coords, width, reverse=False):
     b = next((p for p in end[1:] if p != a), None)
     if not b:
         return None
-    scale = 111320 * math.cos(math.radians(a[1]))
-    angle = math.atan2((b[0] - a[0]) * scale, (b[1] - a[1]) * 111132)
+    scale = metres_per_degree_lon(a[1])
+    angle = math.atan2((b[0] - a[0]) * scale, (b[1] - a[1]) * METRES_PER_DEGREE_LAT)
     lateral = width / 2 + 0.75
     return (
-        (a[0] + lateral * math.cos(angle) / scale, a[1] - lateral * math.sin(angle) / 111132),
+        (a[0] + lateral * math.cos(angle) / scale, a[1] - lateral * math.sin(angle) / METRES_PER_DEGREE_LAT),
         round((math.degrees(angle) + 180) % 360, 1),
     )
 

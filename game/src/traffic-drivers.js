@@ -3,7 +3,7 @@ import {clamp,fraction,stopInset,sampleLane} from './traffic-network.js';
 import {trafficBody} from './road-flow.js';
 import {prepareTripRoutes,tripOptions} from './traffic-demand.js';
 import {receivingSpace} from './traffic-queues.js';
-import {approachConflict,bodyOverlap,clearAdvance,collisionIndex,connectorExit,crossingClaimBlocked,junctionBlocked,junctionBodies,junctionMovement,longitudinalObstacle,movementSweep,privateBody,scheduledBodies,scratchBody,bodyArena,sweptBusIndex} from './traffic-collisions.js';
+import {approachConflict,bodyOverlap,clearAdvance,privateAdvance,collisionIndex,connectorExit,crossingClaimBlocked,junctionBlocked,junctionBodies,junctionMovement,longitudinalObstacle,movementSweep,privateBody,scheduledBodies,scratchBody,bodyArena,sweptBusIndex} from './traffic-collisions.js';
 
 const intentStart=scratchBody();
 import {createTransitMotion} from './traffic-transit-motion.js';
@@ -11,6 +11,15 @@ import {clearStopMetre,sweepArrival,sweptIds} from './transit-sweep.js';
 import {createKnotRecovery,MOVED_M,REVERSE_STEP_M,SEPARATION_M} from './knot-recovery.js';
 import {interpolateTransitRig} from './transit-footprints.js';
 import {createTransitPriority} from './transit-priority.js';
+
+// A clipped network can end at a signal. There is no outgoing movement to
+// request a grant for, but the car still has to wait on this side of the line.
+export function waitAtTerminalSignal(car,net,time){
+  const lane=car.lane;
+  if(car.next || car.committed || !lane.signal || !lane.approach)return false;
+  const edge=lane.length-stopInset(lane,car.length)+.6;
+  return car.m<edge && net.lamp(lane,time)==='red';
+}
 
 const step=.5;
 export const CAR_FIELDS=11, TRANSIT_FIELDS=9;
@@ -24,6 +33,15 @@ const busYieldSetback=2.6;
 const transitApproachMetres=90;
 const privateApproachMetres=48;
 const exitClearanceMetres=22;
+
+export function shortTurnMerge(lane,length){
+  return lane.length>length+1 && lane.length<16 && lane.next.some(move=>move.turn!=='through' &&
+    move.lane.incoming.some(other=>other!==lane && (other.way===move.lane.way ||
+      other.next?.some(exit=>exit.lane===move.lane && exit.turn==='through'))));
+}
+export function shortTurnStopInset(lane,length){
+  return Math.min(lane.length-length/2-.5,stopInset(lane,length)+.5);
+}
 export function acceleration(speed,desired,gap=Infinity,lead=0,headway=1.4,power=1.55) {
   const target=standstill+Math.max(0,speed*headway+speed*(speed-lead)/(2*Math.sqrt(power*2.2)));
   return clamp(power*(1-(speed/Math.max(.5,desired))**4-(target/Math.max(.1,gap))**2),-7,power);
@@ -335,6 +353,15 @@ export function createDrivers(net,scheduled=()=>[],display=()=>[],options={}) {
   const unyieldOn=Boolean(net.limits?.knotUnyield || net.limits?.knotCorrections);
   const tapers=bubbleOn?mergeApproaches(net.lanes.values()):new Map();
   function driverStopInset(lane,length){
+    // A short turning approach can end inside the through vehicle's
+    // swept envelope even when its centre is behind the stop line.
+    if(bubbleOn && lane.length>length+4 && lane.length<18 && lane.next.some(m=>m.lane.incoming.some(other=>other!==lane && other.way!==lane.way)))
+      return Math.max(stopInset(lane,length),Math.min(lane.length-length/2-.5,length/2+5));
+    if(bubbleOn && shortTurnMerge(lane,length))
+      return Math.max(shortTurnStopInset(lane,length),Math.min(lane.length-length/2-.5, length/2+4));
+    if(bubbleOn && lane.junction!=='roundabout' &&
+      lane.next.some(move=>move.lane.junction==='roundabout'))
+      return Math.max(stopInset(lane,length),length/2+4);
     if(tapers.has(lane))return Math.max(stopInset(lane,length),tapers.get(lane).inset+length/2);
     const mapped=stopInset(lane,length);
     if(bubbleOn && lane.signal && !lane.signalRoots && lane.length<20){
@@ -735,6 +762,13 @@ export function createDrivers(net,scheduled=()=>[],display=()=>[],options={}) {
             if(!receivingSpace(c.next.lane,c.length+standstill+6,lane=>laneTail(lane,c.width)))continue;
             merging.add(l);
           }
+          if((l.length<18 && l.next.some(m=>m.lane.incoming.length>1)) || shortTurnMerge(c.lane,c.length) || (c.lane.junction!=='roundabout' && c.next?.lane.junction==='roundabout')){
+            // Hold an entry until its physical merge corridor is clear.
+            // Circulating cars retain priority and need no future-path claim.
+            const path=clearancePath(c);
+            if(crossingClaimBlocked(path,claims) || crossingClaimBlocked(path,bodies,true))continue;
+            for(const {body} of path)claims.add(body);
+          }
           grants.add(c);
           reserved.push(c);
         }
@@ -797,7 +831,10 @@ export function createDrivers(net,scheduled=()=>[],display=()=>[],options={}) {
         const winner=candidates.find(a=>candidates.every(b=>a===b || !movementsConflict(a,b) || hasPriority(a,b,net,t)))
           ??candidates.reduce((a,b)=>a.wait>b.wait || (a.wait===b.wait && a.id<b.id)?a:b);
         const path=clearancePath(winner);
-        if(crossingClaimBlocked(path,claims)){
+        // A different OSM node can occupy this turn's physical corridor.
+        // Check the actual bodies before granting entry, while the car can
+        // still stop upstream. Same-flow following remains longitudinal.
+        if(crossingClaimBlocked(path,claims) || crossingClaimBlocked(path,bodies,true)){
           held(winner,'path claimed by another movement');
           candidates.splice(candidates.indexOf(winner),1);
           continue;
@@ -877,7 +914,8 @@ export function createDrivers(net,scheduled=()=>[],display=()=>[],options={}) {
         const headroom=stopAt-c.m+standstill;
         if(headroom<gap){gap=headroom;lead=0;}
       }
-      if(c.next && !c.committed && !grants.has(c) && (controlled || near.has(lane.to))){
+      if((c.next && !c.committed && !grants.has(c) && (controlled || near.has(lane.to))) ||
+          waitAtTerminalSignal(c,net,t)){
         const g=stopAt-c.m+standstill;
         if(g<gap){gap=g;lead=0;}
       }
@@ -888,6 +926,23 @@ export function createDrivers(net,scheduled=()=>[],display=()=>[],options={}) {
         if(tail && tail!==c){
           const g=end-c.m+tail.m-(c.length+tail.length)/2;
           if(g<gap){gap=g;lead=tail.speed;}
+        }
+      }
+      if(lane.junction==='roundabout' || c.next?.lane.junction==='roundabout'){
+        // A vehicle can span several short roundabout links. Follow its
+        // selected route beyond the next link to find the actual queue tail.
+        let route=c, distance=lane.length-c.m, segment=distance;
+        for(let hop=0;hop<8 && route.next && distance<30;hop++){
+          route=advancePlanned(route,segment);
+          const occupants=rows.get(route.lane.id);
+          for(const other of occupants??[]){
+            if(other.id===c.id || !other.history || other.lane!==route.lane)continue;
+            const g=distance+other.m-(c.length+other.length)/2;
+            if(g<gap){gap=g;lead=other.speed??0;}
+          }
+          if(route.lane.junction!=='roundabout')break;
+          segment=route.lane.length;
+          distance+=segment;
         }
       }
       const leaving=clearing.get(lane);
@@ -910,7 +965,8 @@ export function createDrivers(net,scheduled=()=>[],display=()=>[],options={}) {
       const limitIds=watchKnots && c.wait>=10?new Set():null;
       const clear=clearAdvance(c,envelope,t,bubbleOn?busMovements:buses,bodies,slideOn || bubbleOn,rec?.phase==='car'?rec.bus:null,limitIds);
       if(watchKnots){c.limitIds=limitIds?.size?limitIds:null;c.frontBus=front0?.busId??null;}
-      const d=Math.min(planned,clear);
+      const requested=Math.min(planned,clear);
+      const d=bubbleOn && requested>0 ? privateAdvance(c,requested,t,bodies) : requested;
       c.braking=accel<-.8 || nextSpeed<.25 || d<planned-.01;
       c.speed=Math.min(nextSpeed,d/step+.05);c.wait=c.speed<.35?c.wait+step:0;
       c.room=Math.min(Math.max(0,gap-standstill-d),Math.max(0,clear-d));

@@ -104,3 +104,19 @@ test('curtain lights stay on specified wall finishes and leave roof, trim and ex
     assert.deepEqual(seen,new Set([0,3,8,9]));
   } finally {setNightLook();}
 });
+
+test('a steady observation deck does not light the matching finish at street level',()=>{
+  const color='#334455';
+  const model=assembleLandmark({target:'spire',origin:[0,0],parts:
+    [2,42].map(y=>({kind:'box',size:[3,4,3],center:[0,y,0],color}))},project,()=>0);
+  setNightLook({window_profiles:{profiles:{public:{weekday:Array(24).fill(.25)}}, steadyLights:{spire:{[color]:{min_m:38,max_m:46,tint:'#ff7700'}}}}});
+  try {
+    installArchitecturalLight(model,{id:'spire',properties:{buildingLight:{profile:'public'}}});
+    const {position,normal,nightSurface}=model.geometry.attributes;
+    for(let i=0;i<position.count;i++){
+      const lit=position.getY(i)>20 && normal.getY(i)<.6;
+      assert.equal(nightSurface.getX(i),lit?10:0);
+      if(lit) assert.equal(nightSurface.getY(i),1);
+    }
+  } finally {setNightLook();}
+});

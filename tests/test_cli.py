@@ -127,7 +127,8 @@ class LocalBuild(CityCommands):
         config = project / "area.json"
         opts = json.loads(config.read_text())
         opts["transit"] = dict(
-            file="service.zip", date="2026-12-04", url="urn:demo:service", terms="Synthetic"
+            file="service.zip", date="2026-12-04", url="urn:demo:service", terms="Synthetic",
+            realtime=dict(url="/api/vehicles", interval=20, attribution="Synthetic positions", onByDefault=True, ignored=1),
         )
         config.write_text(json.dumps(opts))
         with ZipFile(project / "service.zip", "w") as archive:
@@ -138,6 +139,13 @@ class LocalBuild(CityCommands):
         folder = self.output / "orchard-tiles"
         service = json.loads((folder / "scene.json").read_text())["liveTransit"]
         self.assertEqual(len(json.loads((folder / service["file"]).read_text())["trips"]), 4)
+        self.assertEqual(
+            service["realtime"],
+            dict(url="/api/vehicles", interval=20, attribution="Synthetic positions", onByDefault=True),
+        )
+        timetable = json.loads((folder / service["file"]).read_text())
+        self.assertTrue(timetable["routes"])
+        self.assertTrue({(row[1], row[2]) for row in timetable["trips"]} <= {tuple(v) for v in timetable["routes"].values()})
         site = self.root / "site"
         self.cli("package", folder, "--out", site)
         installed = site / "generated" / "orchard-tiles" / service["file"]

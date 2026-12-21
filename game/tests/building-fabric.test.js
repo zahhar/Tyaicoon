@@ -106,3 +106,31 @@ test('merging coplanar hip cells keeps the surface and removes most triangles', 
   }
   assert.ok(checked > 1000);
 });
+
+// A city says what its ordinary building is in the `defaults` block of its fabric file (harness/ordinary_defaults.py).
+// The harness writes the result onto each building's fabric record and the tile's render file carries it, so the
+// detailed view reads it from there: a variant's wall colour, the default roof finish, no chimney and the storeys.
+test('the detailed building reads the look a city variant and the city defaults chose', async () => {
+  const {appendOrdinaryBuilding} = await import('../src/building-fabric.js');
+  const shape = new THREE.Shape(outline);
+  const build = (fabric, finish) => {
+    const out = {positions: [], uvs: [], colors: []};
+    const feature = {id: 'defaults-test', properties: {height_m: 10, fabric: {family: 'brick', roof: 'gabled', ...fabric}, ...(finish ? {finish} : {})}};
+    return {out, part: appendOrdinaryBuilding(feature, shape, 0, () => 0, out)};
+  };
+  const wallRows = ({out, part}) => Math.max(...out.uvs.slice(0, part.wallEnd * 2).filter((_, i) => i % 2));
+  const plain = build({});
+  assert.equal(plain.part.wallColor, undefined);
+  assert.equal(build({wall_color: '#c46a4f'}).part.wallColor, '#c46a4f');
+  assert.equal(build({wall_color: '#c46a4f'}, {wall_color: '#336699'}).part.wallColor, '#336699', 'a mapped wall colour still wins');
+  assert.ok(['tile', 'metal'].includes(plain.part.roofFinish));
+  assert.equal(build({roof_finish: 'felt'}).part.roofFinish, 'felt');
+  assert.equal(build({roof_finish: 'metal'}, {roof_material: 'roof_tiles'}).part.roofFinish, 'tile', 'a mapped roof material still wins');
+  assert.ok(build({chimney: false}).part.end < plain.part.end, 'no chimney stack');
+  assert.equal(build({chimney: true}).part.end, plain.part.end);
+  assert.equal(wallRows(plain), 2);
+  assert.equal(wallRows(build({storey_m: 1.8})), 3);
+  const out = {positions: [], uvs: [], colors: []};
+  const feature = {id: 'defaults-floors', properties: {height_m: 10, floors: 2, fabric: {family: 'brick', roof: 'gabled', storey_m: 1.8}}};
+  assert.equal(wallRows({out, part: appendOrdinaryBuilding(feature, shape, 0, () => 0, out)}), 2, 'mapped storeys still win');
+});

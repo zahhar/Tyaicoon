@@ -9,9 +9,75 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).absolute().parents[1] / "deploy"))
 from pack_scene import LIMIT, pack_scene  # noqa: E402
+from harness.package import runtime_files  # noqa: E402
 
 
 class PackSceneTest(unittest.TestCase):
+    def test_post_build_timetable_keeps_district_facts_bound_to_original_features(self):
+        from harness.city_facts import scene_digest
+
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "scene.json"
+            original = {"origin": [0.0, 0.0], "title": "Sample"}
+            path.write_text(json.dumps(original))
+            before = scene_digest(path)
+            added = dict(original, flight_day={"file": "flight-day-test.json", "addedNetwork": True},
+                         airfield_network={"version": 1})
+            path.write_text(json.dumps(added))
+            self.assertEqual(scene_digest(path), before)
+            path.write_text(json.dumps(dict(added, title="Changed")))
+            self.assertNotEqual(scene_digest(path), before)
+            added["flight_day"].pop("addedNetwork")
+            path.write_text(json.dumps(added))
+            self.assertNotEqual(scene_digest(path), before)
+
+    def test_offline_flight_day_is_packed_and_verified(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            tile_data = b"{}"
+            tile_hash = hashlib.sha256(tile_data).hexdigest()
+            tile = f"tile-0-0-{tile_hash[:16]}.json"
+            (root / tile).write_bytes(tile_data)
+            payload = json.dumps({"schedule": {"version": 1, "flights": []}}).encode()
+            digest = hashlib.sha256(payload).hexdigest()
+            name = f"flight-day-{digest[:16]}.json"
+            (root / name).write_bytes(payload)
+            ref = dict(version=1, file=name, sha256=digest, bytes=len(payload))
+            scene = dict(version=3, kind="city-tiles", tiles=[dict(file=tile, props=tile)], flight_day=ref)
+            manifest = root / "scene.json"
+            manifest.write_text(json.dumps(scene))
+            self.assertIn(name, runtime_files(scene))
+            archive = root / "packed.zip"
+            pack_scene(root, archive)
+            with ZipFile(archive) as packed:
+                self.assertEqual(packed.read(name), payload)
+            (root / name).write_bytes(payload + b" ")
+            with self.assertRaisesRegex(ValueError, "size or hash"):
+                pack_scene(root, archive)
+            (root / name).write_bytes(payload)
+            for change in (dict(file="../bad.json"), dict(sha256="0" * 64), dict(bytes=-1), dict(version=2)):
+                scene["flight_day"] = dict(ref, **change)
+                manifest.write_text(json.dumps(scene))
+                with self.assertRaisesRegex(ValueError, "flight-day"):
+                    pack_scene(root, archive)
+
+    def test_embedded_or_absent_flight_day_adds_no_files(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            digest = hashlib.sha256(b"{}").hexdigest()
+            tile = f"tile-0-0-{digest[:16]}.json"
+            (root / tile).write_bytes(b"{}")
+            scene = dict(version=3, kind="city-tiles", tiles=[dict(file=tile, props=tile)])
+            for block in (None, {"version": 1, "schedule": {"version": 1, "flights": []}}):
+                if block is not None:
+                    scene["flight_day"] = block
+                (root / "scene.json").write_text(json.dumps(scene))
+                self.assertEqual(runtime_files(scene), {tile})
+                pack_scene(root, root / "packed.zip")
+                with ZipFile(root / "packed.zip") as packed:
+                    self.assertEqual(set(packed.namelist()), {"scene.json", tile})
+                    self.assertEqual(json.loads(packed.read("scene.json")), scene)
+
     def test_derived_junctions_travel_with_the_bundle(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flight day · Tyaicoon</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#163447;color:white;font:14px/1.35 system-ui}
+    canvas{display:block;width:100vw;height:100dvh}header,nav{position:fixed;left:16px;right:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    header{top:18px;pointer-events:none;text-shadow:0 1px 5px #142b39}header strong{font-size:20px;letter-spacing:-.4px}
+    nav{bottom:16px;width:fit-content;max-width:calc(100vw - 32px);padding:10px;border-radius:14px;margin:auto;background:#102738e8}
+    button,select{font:inherit;color:white;border:1px solid #ffffff44;padding:8px 11px;background:#1a3b54;border-radius:7px;cursor:pointer}
+    button[aria-pressed=true]{color:#102738;background:#f2d594}input{width:clamp(110px,20vw,320px);accent-color:#f2d594}
+    output{font-variant-numeric:tabular-nums}body.shots header,body.shots nav{display:none}
+    @media(max-width:600px){header{font-size:12px}nav{gap:5px;font-size:13px}input{flex:1}.flight-card{bottom:9rem}}
+  </style>
+</head>
+<body>
+  <canvas aria-label="Practice airport"></canvas>
+  <header><strong>Runway 18</strong> Fictional service day · Click an aircraft</header>
+  <nav>
+    <select aria-label="Camera" id="view"><option value="final">Final approach</option><option value="lamps">Landing lights</option><option value="touchdown">Touchdown</option><option value="takeoff">Take-off</option><option value="above">Busy apron</option><option value="cockpit">Cockpit · PAPI</option></select>
+    <button id="play">Play</button><output></output>
+    <input type="range" min="40200" max="47100" step="0.1" aria-label="Local time">
+    <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="5">5×</option><option value="30">30×</option></select>
+    <button aria-pressed="false" id="night">Night</button>
+  </nav>
+  <script type="module" src="/src/flight-demo.js"></script>
+</body></html>

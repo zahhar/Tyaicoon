@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
-from harness.traffic_network import _classify_control, apply_signal_plans, compile_network
+from harness.traffic_network import _classify_control, access_only_exits, apply_signal_plans, compile_network
 
 
 class NetworkTest(unittest.TestCase):
@@ -327,3 +327,57 @@ class DeckWidthTest(unittest.TestCase):
             if l["way"] == 12
         }
         self.assertEqual(plain, wide)
+
+
+class DrivewayTest(unittest.TestCase):
+    """A fictional one-way road with two lanes marked `through|right` for the junction with a side street (103). A
+    driveway joins it 70 m before that junction (102). The markings describe the junction, not the driveway (#45)."""
+
+    vertices = {101: (5.01, 53.05), 102: (5.02, 53.05), 103: (5.021, 53.05), 104: (5.03, 53.05),
+                105: (5.02, 53.049), 106: (5.021, 53.04)}
+
+    def compile(self, rules=(), roads=None):
+        roads = roads or [(30, "secondary", [101, 102, 103, 104], [True, False], dict(lanes=2, width=6)),
+                          (31, "service", [102, 105], [True, True], {}),
+                          (32, "secondary", [103, 106], [True, True], {})]
+        features = [dict(id=f"road-{way}", geometry=dict(type="LineString", coordinates=[self.vertices[n] for n in refs]),
+                         properties=dict(kind="road", osmId=way, highway=highway, motorDirections=directions, **extra))
+                    for way, highway, refs, directions, extra in roads]
+        edges = [[way, 4, 0, refs] for way, _, refs, _, _ in roads]
+        return compile_network([5.0, 53.0, 5.1, 53.1], self.vertices, edges, list(rules), {}, features,
+                               edge_metadata={30: {"turn:lanes": "through|right"}})
+
+    def moves(self, traffic, node):
+        lanes = {lane["id"]: lane for lane in traffic["lanes"]}
+        out = {}
+        for m in traffic["movements"]:
+            a, b = lanes[m["from"]], lanes[m["to"]]
+            if a["way"] == 30 and a["to"] == node:
+                out.setdefault(a["order"], set()).add((b["way"], m["turn"]))
+        return out
+
+    def test_a_marked_lane_keeps_its_street_past_a_driveway(self):
+        traffic = self.compile()
+        self.assertEqual(next(l for l in traffic["lanes"] if l["way"] == 31)["trafficRole"], "local-access")
+        at_driveway = self.moves(traffic, 102)
+        # The lane marked `through` goes on; the one marked `right` goes on or turns into the driveway.
+        self.assertEqual(at_driveway[0], {(30, "through")})
+        self.assertEqual(at_driveway[1], {(30, "through"), (31, "right")})
+        # At the junction the markings hold: the right lane turns only right.
+        self.assertEqual(self.moves(traffic, 103), {0: {(30, "through")}, 1: {(32, "right")}})
+        self.assertEqual(access_only_exits(traffic["lanes"], traffic["movements"]), [])
+
+    def test_an_explicit_restriction_still_sends_the_lane_into_the_driveway_and_is_listed(self):
+        traffic = self.compile([dict(id=40, modes=4, via=102, ways=[30, 31], rule="only_right_turn")])
+        self.assertEqual(self.moves(traffic, 102), {1: {(31, "right")}})
+        listed = access_only_exits(traffic["lanes"], traffic["movements"])
+        self.assertEqual([(r["way"], r["node"], r["to"]) for r in listed], [(30, 102, [31])])
+
+    def test_a_marked_lane_onto_another_road_with_fewer_lanes_stays_turn_only(self):
+        # The review's case in #74: way 30 ends at 102; straight on is another road with one lane, and the right turn
+        # is a residential dead end (local access). Nothing shows the right lane going on, so its marking holds.
+        traffic = self.compile(roads=[(30, "secondary", [101, 102], [True, False], dict(lanes=2, width=6)),
+                                      (32, "secondary", [102, 104], [True, False], dict(lanes=1, width=3.5)),
+                                      (31, "residential", [102, 105], [True, True], {})])
+        self.assertEqual(next(l for l in traffic["lanes"] if l["way"] == 31)["trafficRole"], "local-access")
+        self.assertEqual(self.moves(traffic, 102), {0: {(32, "through")}, 1: {(31, "right")}})

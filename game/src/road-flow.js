@@ -1,3 +1,4 @@
+import {collisionIndex,bodyOverlap} from './traffic-collisions.js';
 import {hourlyDensity} from './street-density.js';
 import {trafficRole,demandScale} from './traffic-demand.js';
 import {laneFootprintInterval} from './transit-footprints.js';
@@ -264,8 +265,9 @@ function pathPose(lane,m,out=null) {
   return out;
 }
 
+const noBlockers=[];
 function occupiedPath(lane,bodies,elevation) {
-  const ranges=[];
+  let ranges;
   const endClearance=8; // Cover large vehicle noses/tails past a street-segment endpoint.
   for(const bus of bodies){
     const margin=bus.length/2+bus.width+endClearance+lane.maxOffset;
@@ -279,11 +281,11 @@ function occupiedPath(lane,bodies,elevation) {
         const pose=pathPose(lane,part.start-endClearance+(interval[0]+interval[1])/2);
         if(Math.abs(elevation(pose)-bus.y)>2.8)continue;
       }
-      ranges.push({id:bus.id,lo:part.start-endClearance+interval[0],hi:part.start-endClearance+interval[1],speed:bus.speed,
+      (ranges??=[]).push({id:bus.id,lo:part.start-endClearance+interval[0],hi:part.start-endClearance+interval[1],speed:bus.speed,
         ahead:bus.ahead??0,along:part.dx*bus.dx+part.dz*bus.dz});
     }
   }
-  return ranges.sort((a,b)=>b.lo-a.lo);
+  return ranges?.sort((a,b)=>b.lo-a.lo)??noBlockers;
 }
 
 // The stop clearance alone made pairs travel bumper to bumper. Add up
@@ -295,9 +297,11 @@ function movingGap(speed) {
 // The aggregate layer uses individually timed arrivals and desired speeds. Keep a
 // previously blocked car in its ordered lane queue until it can physically leave.
 // skip(path): a path to leave out entirely (its whole length is inside the lane network, which draws those roads);
-// include(x, z, id): whether a car at that point is wanted in the result (its queue is computed either way).
+// include(x, z, id, dx, dz): whether a car at that point is wanted in the result (its queue is computed either way).
+// outputRadius can restrict the returned cars while the full radius keeps the approach queues alive.
+// With an unlimited result, unsorted lets the caller sort only the cars it will draw.
 export function localTraffic(paths,time,x,z,radius,limit,options={}) {
-  const {profile,history,bodies=[],elevation,skip,include}=options;
+  const {profile,history,bodies=[],elevation,skip,include,outputRadius=radius,unsorted=false}=options;
   const day=Math.floor(time.seconds/86400), local=time.seconds-day*86400;
   const hour=Math.floor(local/3600), elapsed=local-hour*3600;
   const dt=time.seconds-(history?.time??-Infinity);
@@ -308,7 +312,8 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
   // lane to the other and the flow keeps its count. A merged car owes the share of the path it still drives (one
   // seeded at the start drives all of it).
   const credits=history ? (previous ? history.credits??=new Map() : history.credits=new Map()) : null;
-  const current=new Map(),result=[],view={x,z,radius,include,result};
+  const radiusSquared=Math.min(radius,Math.max(0,outputRadius))**2;
+  const current=new Map(),result=[],view={x,z,radiusSquared,include,result};
   const merging={previous,guestsBefore,guests,credits,skip,view};
   for(const lane of paths){
     if(x+radius<lane.x0 || x-radius>lane.x1 || z+radius<lane.z0 || z-radius>lane.z1)continue;
@@ -320,8 +325,8 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
     if(dt===0 && prior){
       current.set(lane.key,prior);
       previous.delete(lane.key); // keep this queue out of the recycle pool
-      for(const [slot,c] of prior)if(!c.gone && c.m<=lane.length)
-        emit(lane,lane.key+':'+slot,c.m,c.speed,c.body?.length??4.6,c.braking,null,view);
+      for(const c of prior.values())if(!c.gone && c.m<=lane.length)
+        emit(lane,c.id,c.m,c.speed,c.body?.length??4.6,c.braking,null,view);
       const waiting=guestsBefore?.get(lane.key);
       if(waiting){
         guests.set(lane.key,waiting);
@@ -340,13 +345,19 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
       speedLimit=lane.speed*(1-lane.load*time.delay);
       travelled=lane.speed*(time.seconds-lane.load*time.area)+lane.phase;
     }
-    const spacing=lane.density?.spacing??23,minimumFactor=.67;
-    const newest=Math.floor(travelled/spacing)+1;
-    const oldest=Math.floor((travelled-lane.length/minimumFactor-25)/spacing);
+    const spacing=lane.density?.spacing??23,minimumFactor=.67,jitter=.44;
+    // The earliest departure of slot s is spacing * (s - jitter/2).
+    const newest=Math.floor(travelled/spacing+jitter/2);
+    let oldest=Math.floor((travelled-lane.length/minimumFactor-25)/spacing);
+    // A known lane admits new slots only when free <= speedLimit * factor * dt + 1.
+    // Allow the slowest pace and latest departure. The entire previous queue,
+    // including cars still held at a signal, is merged in separately below.
+    if(prior)oldest=Math.max(oldest,Math.floor((travelled-speedLimit*dt-1/minimumFactor)/spacing-jitter/2));
     const crowd=lane.density
       ? Math.min(1,hourlyDensity(lane.density.hourly,time.seconds)*spacing/1000)*(lane.merge?droppedShare:1)
       : Math.min(1,(lane.demand??1)*lane.load*(.035+.75*time.level)/(1-lane.load*time.delay));
-    const blockers=occupiedPath(lane,bodies,elevation);
+    // Test transit footprints only once a car or a merging guest needs this lane.
+    let blockers=bodies.length===0?noBlockers:null;
     const queue=history?.pool?.pop()??new Map();
     const h=slotHashes(lane);
     const arrived=lane.hosts ? guestsBefore?.get(lane.key) : null;
@@ -356,7 +367,7 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
     // closure here: one capturing the car ahead put it in a heap context for every lane, 15 % of the call.
     // Slots in ascending order: the previous queue's (kept while a car is held back) and oldest..newest, each once.
     // The previous queue was filled in ascending order, so its keys need no sort.
-    const priorSlots=prior?[...prior.keys()]:null;
+    const priorSlots=prior?.size?[...prior.keys()]:null;
     let p=0,next=oldest;
     for(;;){
       const fromPrior=priorSlots && p<priorSlots.length?priorSlots[p]:Infinity, fromRange=next<=newest?next:Infinity;
@@ -364,15 +375,20 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
       const slot=Math.min(fromPrior,fromRange);
       if(fromPrior===slot)p++;
       if(fromRange===slot)next++;
-      const last=prior?.get(slot), digits=String(slot);
+      const last=prior?.get(slot);
       // A slot given up for a merged car (credits), or whose car merged into another path, stays in the queue, empty,
       // until it is past seeding.
       if(last?.gone){if(travelled<last.until)queue.set(slot,last);continue;}
+      // The slot and its model stay fixed for the life of a car. Avoid rebuilding
+      // the same string (and its hash for the selection maps) every road tick.
+      const digits=last?.body ? null : String(slot);
       if(!last && hashEnd(hashFrom(h.id,digits))>crowd)continue;
       const body=last?.body??(profile?.models?.length?trafficBodyFromDraw(profile,hashEnd(hashFrom(h.body,digits))):null);
       const length=body?.length??4.6;
-      const factor=minimumFactor+.59*hashEnd(hashFrom(h.pace,digits));
-      const departure=spacing*(slot+.44*(hashEnd(hashFrom(h.arrival,digits))-.5));
+      // Pace and arrival are fixed by the slot id. Spacing can change as roads stream in.
+      const factor=last?.factor??minimumFactor+.59*hashEnd(hashFrom(h.pace,digits));
+      const arrival=last?.arrival??slot+jitter*(hashEnd(hashFrom(h.arrival,digits))-.5);
+      const departure=spacing*arrival;
       const free=(travelled-departure)*factor;
       // Only a lane with a previous in-scope queue constrains seeding. A newly
       // streamed lane has no history yet, so it must populate normally.
@@ -382,6 +398,7 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
         queue.set(slot,{gone:true,m:-Infinity,speed:0,body:null,until:departure+30/factor});
         continue;
       }
+      blockers??=occupiedPath(lane,bodies,elevation);
       // Merged cars ahead of this one (by last position) take their place in the queue first.
       if(arrived && g<arrived.length && arrived[g].m>=(last?.m??free)){
         leader.m=leaderM;leader.length=leaderLength;leader.speed=leaderSpeed;
@@ -410,7 +427,7 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
       if(m<0)continue;
       // A dropped lane: its first car may merge into the neighbour lane (mergeCar).
       if(lane.merge && last && history && leaderM!==leaderM && m>lane.length-mergeLead &&
-        mergeCar(lane,paths,m,speed,length,factor,digits,merging)){
+        mergeCar(lane,paths,m,speed,length,factor,last.id,merging)){
         // Its slot stays in the queue, empty, until it is past seeding: on a dropped lane shorter than mergeLead a car
         // merges at the lane's start, and the slot was seeded again under the same id.
         queue.set(slot,{gone:true,m:-Infinity,speed:0,body:null,until:departure+30/factor});
@@ -420,15 +437,16 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
       if(m>lane.length)continue;
       const braking=speed<.25 || Boolean(last && dt>0 && speed<last.speed-.8*dt);
       // The previous frame's entry is reused: its map is dropped after this call.
-      const entry=last??{body};entry.m=m;entry.speed=speed;entry.braking=braking;
+      const entry=last??{body,factor,arrival,id:lane.key+':'+digits};entry.m=m;entry.speed=speed;entry.braking=braking;
       queue.set(slot,entry);
       const pose=pathPose(lane,m,scratch),dist=(pose.x-x)**2+(pose.z-z)**2;
-      if(dist>radius**2)continue;
-      const id=lane.key+':'+digits;
-      if(!include || include(pose.x,pose.z,id))
+      if(dist>radiusSquared)continue;
+      const id=entry.id;
+      if(!include || include(pose.x,pose.z,id,pose.dx,pose.dz))
         result.push({id,x:pose.x,z:pose.z,dx:pose.dx,dz:pose.dz,deck:pose.deck,m,lane:lane.key,dist,speed,length,braking});
     }
     if(arrived && g<arrived.length){
+      blockers??=occupiedPath(lane,bodies,elevation);
       leader.m=leaderM;leader.length=leaderLength;leader.speed=leaderSpeed;
       for(;g<arrived.length;g++)if(moveGuest(lane,arrived[g],speedLimit,pressure,dt,blockers,paths,merging))(staying??=[]).push(arrived[g]);
     }
@@ -448,7 +466,9 @@ export function localTraffic(paths,time,x,z,radius,limit,options={}) {
     for(const list of guests.values())list.sort((a,b)=>b.m-a.m);
     history.time=time.seconds;history.lanes=current;history.guests=guests;
   }
-  return result.sort((a,b)=>a.dist-b.dist).slice(0,limit);
+  if(unsorted && limit===Infinity)return result;
+  result.sort((a,b)=>a.dist-b.dist);
+  return limit>=result.length ? result : result.slice(0,limit);
 }
 
 // A dropped lane's cars change lanes over its last mergeLead metres, at the latest mergeWait metres before the end of
@@ -518,7 +538,7 @@ function guestPose(lane,m,guest){
 function emit(lane,id,m,speed,length,braking,guest,view){
   const pose=guestPose(lane,m,guest);
   const dist=(pose.x-view.x)**2+(pose.z-view.z)**2;
-  if(dist<=view.radius**2 && (!view.include || view.include(pose.x,pose.z,id)))
+  if(dist<=view.radiusSquared && (!view.include || view.include(pose.x,pose.z,id,pose.dx,pose.dz)))
     view.result.push({id,x:pose.x,z:pose.z,dx:pose.dx,dz:pose.dz,deck:pose.deck,m,lane:lane.key,dist,speed,length,braking});
 }
 // Over its last mergeLead metres the first car of a dropped lane changes into the neighbour lane's path where there is
@@ -527,11 +547,11 @@ function emit(lane,id,m,speed,length,braking,guest,view){
 // it has pulled ahead, and it waits for one just ahead of it, still beside the lane (the lateral step closes as it
 // moves on). It never stands in its own lane for a gap: a dense queue at the junction does not leave one, and at a
 // peak that queued the dropped lanes without end. Whether the car merged (its own lane then drops it).
-function mergeCar(lane,paths,m,speed,length,factor,digits,{previous,guestsBefore,guests,credits,skip,view}){
+function mergeCar(lane,paths,m,speed,length,factor,id,{previous,guestsBefore,guests,credits,skip,view}){
   const host=pathIndex(paths).get(lane.merge.host), at=lane.merge.at+m-lane.length;
   if(!host || at<0 || skip?.(host))return false;
   if(m<=lane.length-Math.min(mergeWait,lane.merge.at) && !roomAt(previous?.get(host.key),guestsBefore?.get(host.key),guests.get(host.key),at,length))return false;
-  handOver(host,{id:lane.key+':'+digits,length,factor,m:at,m0:at,speed,lateral:0},pathPose(lane,m),
+  handOver(host,{id,length,factor,m:at,m0:at,speed,lateral:0},pathPose(lane,m),
     {guests,credits,view});
   return true;
 }
@@ -571,4 +591,139 @@ function trafficBodyFromDraw(profile,draw) {
 }
 export function trafficBody(profile,id) {
   return trafficBodyFromDraw(profile,hash('body/'+id));
+}
+
+// Independent estimated paths can cross, or overlap the edge of the lane
+// simulation. Reserve the actual footprints in the local view, including the
+// last accepted positions of moving cars until their next step is clear.
+// Write the stop back to the queue so normal acceleration resumes from it.
+export function resolveFlowCrossings(paths,cars,obstacles,profile,elevation,history,time,bodyFor=id=>trafficBody(profile,id)){
+  const lanes=pathIndex(paths), grid=collisionIndex(), flow=[];
+  const dt=time-(history?.crossingTime??-Infinity);
+  const previous=dt>=0 && dt<=1 ? history.crossings : null;
+  const accepted=history && new Map();
+  for(const body of obstacles)grid.add(body);
+  for(const car of cars){
+    if(!lanes.has(car.lane)){
+      grid.add(car);
+      // A lane car approaching the simulation boundary will still travel
+      // before it hands over. Do not seed an estimated car into its exit.
+      const lead=Math.min(18,car.speed*2);
+      if(lead>0)grid.add({id:car.id,x:car.x+car.dx*lead/2,z:car.z+car.dz*lead/2,
+        y:car.y,dx:car.dx,dz:car.dz,width:car.width,length:car.length+lead,ahead:2});
+      continue;
+    }
+    const spec=bodyFor(car.id);
+    car.width=spec.width;
+    car.length=spec.length;
+    flow.push(car);
+  }
+  // The worker can supply several seconds of missing movement at once
+  // during startup. A newly arrived real body may occupy an estimated
+  // slot before the queue has ever seen it. Only invalidate such slots.
+  if(previous)for(const car of flow){
+    const old=previous.get(car.id);
+    if(!old || old.lane!==car.lane)continue;
+    for(let i=0,n=grid.query(old);i<n;i++){
+      const other=grid.hits[i];
+      if(other.ahead || Math.abs(old.y-other.y)>2.8 || bodyOverlap(old,other,0)<=0)continue;
+      previous.delete(car.id);
+      break;
+    }
+    if(previous.has(car.id))grid.add(old);
+  }
+  function blocked(body,seed,actualOnly=false){
+    for(let i=0,n=grid.query(body);i<n;i++){
+      const other=grid.hits[i];
+      if(Math.abs(body.y-other.y)>2.8)continue;
+      if(other.ahead && (actualOnly || !seed && body.dx*other.dx+body.dz*other.dz>.6))continue;
+      if(bodyOverlap(body,other)>0)return true;
+    }
+    return false;
+  }
+  // A stopped car at the start of a short continuation owns its space
+  // before an approaching car reaches the shared end. Metres along two
+  // different paths are not comparable at their join.
+  const ends=collisionIndex(), priority=new Set();
+  for(const car of flow){
+    const lane=lanes.get(car.lane);
+    if(lane.length-car.m<10)ends.add(car);
+  }
+  for(const car of flow){
+    if(car.m>=10)continue;
+    const lane=lanes.get(car.lane), start=pathPose(lane,0);
+    for(let i=0,n=ends.query(car,12);i<n;i++){
+      const other=ends.hits[i], approach=lanes.get(other.lane);
+      if(other.lane===car.lane || car.dx*other.dx+car.dz*other.dz<.7)continue;
+      const end=pathPose(approach,approach.length);
+      if(Math.hypot(start.x-end.x,start.z-end.z)<=5){
+        priority.add(car.lane);break;
+      }
+    }
+  }
+  // Prioritise whole paths to keep leaders ahead of their followers.
+  flow.sort((a,b)=>Number(priority.has(b.lane))-Number(priority.has(a.lane)) || b.m-a.m || (a.id<b.id?-1:1));
+  for(const car of flow){
+    const old=previous?.get(car.id), lane=lanes.get(car.lane);
+    const seed=old?.lane!==car.lane;
+    if(blocked(car,seed) || !seed && old.m>car.m){
+      const guest=history?.guests.get(car.lane)?.find(g=>g.id===car.id);
+      const entry=guest??history?.lanes.get(car.lane)?.get(Number(car.id.slice(car.id.lastIndexOf(':')+1)));
+      const original=car.m;
+      const place=m=>{
+        car.m=m;
+        Object.assign(car,guestPose(lane,m,guest));
+        car.y=elevation(car);
+      };
+      // A new queue may start inside an occupied junction. If there is
+      // no approach on this path, use its first unoccupied downstream slot.
+      const floor=seed ? Math.max(guest?.m0??0,original-40) : old.m;
+      let clear=false;
+      while(car.m>floor){
+        place(Math.max(floor,car.m-.5));
+        if(!blocked(car,seed)){clear=true;break;}
+      }
+      // A stateless seed may have advanced this car beyond its nominal slot.
+      // Keep that accepted position until the nominal trajectory catches up.
+      if(!seed && old.m>original && old.m<=lane.length)place(old.m);
+      if(!clear && seed){
+        for(let m=original+.5;m<=Math.min(original+40,lane.length);m+=.5){
+          place(m);
+          if(!blocked(car,true)){clear=true;break;}
+        }
+        // Forecast reservations can cover a short approach completely.
+        // Never prefer a predicted gap to clearance of an actual body.
+        if(!clear){
+          place(original);
+          if(blocked(car,false,true)){
+            for(let d=.5;d<=40 && !clear;d+=.5){
+              for(const m of [Math.max(floor,original-d),Math.min(lane.length,original+d)]){
+                place(m);
+                if(!blocked(car,false,true)){clear=true;break;}
+              }
+            }
+            // A late bus can displace an entire packed queue. Its tail
+            // can be more than 40 m from the displaced seed. Exhaust the
+            // available approach before accepting an occupied slot.
+            if(!clear){
+              const start=guest?.m0??0;
+              for(let m=floor;m>start;){
+                m=Math.max(start,m-.5);
+                place(m);
+                if(!blocked(car,false,true)){clear=true;break;}
+              }
+            }
+            if(!clear)place(original);
+          }
+        }
+      }
+      if(car.m!==original){
+        if(car.m<original || !seed && car.m===old.m){car.speed=0;car.braking=true;}
+        if(entry){entry.m=car.m;entry.speed=car.speed;entry.braking=car.braking;}
+      }
+    }
+    grid.add(car);
+    accepted?.set(car.id,car);
+  }
+  if(history){history.crossingTime=time;history.crossings=accepted;}
 }

@@ -15,6 +15,7 @@ import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'
 import {fileURLToPath} from 'node:url';
 import {computeTile, transferables} from '../src/geometry.js';
 import {tileInfo} from '../src/tile-build.js';
+import {geometryReady} from '../src/geometry-optimize.js';
 import {generatorHash} from './lib/generator-hash.mjs';
 
 export const BUDGET = Object.freeze({vertices: 600000, mb: 30});
@@ -46,6 +47,7 @@ if (!isMainThread) {
   const {dir} = workerData;
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'scene.json'), 'utf8'));
   const info = {...tileInfo(manifest), lean: true};
+  if (info.roofTolerance > 0) await geometryReady();
   parentPort.on('message', entry => {
     try {
       parentPort.postMessage({key: `${entry.column},${entry.row}`, ...measure(dir, info, entry)});

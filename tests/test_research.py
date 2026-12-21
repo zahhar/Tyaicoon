@@ -38,7 +38,7 @@ class Research(CityCommands):
         self.assertEqual(before, self.ledger.read_bytes())
         self.cli("research", "review", self.study, "--area", "orchard")
         report = json.loads(self.report.read_text())
-        self.assertEqual(report["counts"], {"lead": 16})
+        self.assertEqual(report["counts"], {"lead": 17})
         self.assertTrue(
             {"water", "lidar", "road_fleet", "transit_fleet", "stories"}
             <= set(report["topics_without_input_or_reference"])

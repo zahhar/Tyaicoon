@@ -4,7 +4,7 @@
 import argparse
 from collections import Counter
 import json
-from math import ceil, cos, radians
+from math import ceil
 from pathlib import Path
 
 from shapely import constrained_delaunay_triangles, get_parts
@@ -18,6 +18,7 @@ from .landmark_construction import CONCRETE, FENCE, FENCE_POST, OPENING, SLAB_ED
 from .landmark_next import _Side, _Surfaces
 
 from .visible_settings import catalog
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 DEFAULT_CONFIG = catalog("sites")
 
@@ -155,10 +156,10 @@ def _compile(scene, feature, site):
         raise ValueError(f"Expected a valid construction polygon for {feature['id']}")
     lon, lat = footprint.centroid.coords[0]
     _, south, _, north = scene["bbox"]
-    scale_x = 111320 * cos(radians((south + north) / 2))
+    scale_x = metres_per_degree_lon((south + north) / 2)
 
     def local(ring):
-        return [((x - lon) * scale_x, (lat - y) * 111132) for x, y in ring]
+        return [((x - lon) * scale_x, (lat - y) * METRES_PER_DEGREE_LAT) for x, y in ring]
 
     shell = local(footprint.exterior.coords)
     holes = [local(hole.coords) for hole in footprint.interiors]

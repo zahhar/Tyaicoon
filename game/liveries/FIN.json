@@ -1,0 +1,27 @@
+{
+  "code": "FIN",
+  "name": "Finnair",
+  "status": "Observed",
+  "date": "2026-12-20",
+  "reference": "https://www.flyfinland.fi/view/5126/",
+  "base": "#f3f4f3",
+  "belly": "#e2e5e8",
+  "tail": "#ffffff",
+  "tailShape": "solid",
+  "accent": "#17365d",
+  "engine": "#d5dbe0",
+  "winglet": "#17365d",
+  "title": {
+    "text": "FINNAIR",
+    "color": "#17365d",
+    "weight": 700,
+    "x": 0.16,
+    "y": 0.32,
+    "size": 0.24
+  },
+  "tailMark": {
+    "kind": "letters",
+    "ink": "#142b56",
+    "text": "F"
+  }
+}

@@ -142,9 +142,12 @@ def credit_reel(scene, config):
         raise ValueError("Provide at least one credit card")
     pages = []
     for row in cards:
-        if not isinstance(row, list) or len(row) != 2:
-            raise ValueError("Each credit needs a role and display names")
-        pages.append([text(row[0], "Role"), text(row[1], "Display names", 150)])
+        if not isinstance(row, list) or len(row) not in (2, 3):
+            raise ValueError("Each credit needs a role, display names and an optional profile URL")
+        page = [text(row[0], "Role"), text(row[1], "Display names", 150)]
+        if len(row) == 3:
+            page.append(link(row[2]))
+        pages.append(page)
     reel = dict(
         city=scene["title"],
         author=text(config["author"], "Author"),

@@ -31,6 +31,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+from .geo import LocalFrame
 
 MAGIC = b"VTFT"
 VERSION = 1
@@ -50,7 +51,6 @@ CLASS_ORDER = (
     "residential",
     "living_street",
 )
-METRES_LON_EQUATOR, METRES_LAT = 111320.0, 111132.0  # the game's equirectangular frame (scene_tiles.Frame)
 
 # traffic-demand.js demandScale fallbacks, used when the profile does not set ambientDemand.
 DEMAND_FALLBACK = {"serviceAccess": 0.008, "localAccess": 0.08, "localThrough": 0.45}
@@ -78,13 +78,7 @@ def _number(value):
         return None
 
 
-class Frame:
-    def __init__(self, origin):
-        self.lon0, self.lat0 = origin
-        self.metres_lon = METRES_LON_EQUATOR * math.cos(self.lat0 * math.pi / 180)
-
-    def project(self, lon, lat):
-        return (lon - self.lon0) * self.metres_lon, (self.lat0 - lat) * METRES_LAT
+Frame = LocalFrame
 
 
 def join_cut_vertices(coords, tolerance=1.0):

@@ -1,0 +1,26 @@
+{
+  "code": "DLH",
+  "name": "Lufthansa",
+  "status": "Observed",
+  "date": "2026-12-20",
+  "reference": "https://airlinegeeks.com/2018/02/07/lufthansa-officially-unveils-new-livery-at-dazzling-frankfurt-event/",
+  "base": "#f3f4f2",
+  "belly": "#dce0e2",
+  "tail": "#071d49",
+  "tailShape": "solid",
+  "accent": "#e5b900",
+  "engine": "#d7dce0",
+  "winglet": "#071d49",
+  "title": {
+    "text": "Lufthansa",
+    "color": "#071d49",
+    "weight": 700,
+    "x": 0.16,
+    "y": 0.32,
+    "size": 0.24
+  },
+  "tailMark": {
+    "kind": "wing",
+    "ink": "#ffffff"
+  }
+}

@@ -28,10 +28,10 @@ from pathlib import Path
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-from .signal_supports import Frame
-
-from .city_defaults import JUNCTION_DECKS, JUNCTION_NODES
-from .transit_sweep import BODIES
+from .city_defaults import JUNCTION_DECKS, JUNCTION_NODES, JUNCTION_TROLLEY_MARKER
+from .geo import NorthFrame
+from .geo import cumulative as _cumulative
+from .transit_sweep import BODIES as BODIES
 
 STAGE_NODES = JUNCTION_NODES
 DEFAULTS = dict(
@@ -59,13 +59,6 @@ DEFAULTS = dict(
 
 
 # ------------------------------------------------------------------------------------------------ geometry helpers
-
-
-def _cumulative(points):
-    out = [0.0]
-    for a, b in zip(points, points[1:]):
-        out.append(out[-1] + math.dist(a, b))
-    return out
 
 
 def _heading(a, b):
@@ -515,6 +508,15 @@ def stop_line(network, lane, nodes, crossings_by_lane, rules):
     return round(max(0.0, ls.length - widest - rules["stop_back_m"]), 1), "derived"
 
 
+def trolleybus_shapes(transit, marker=JUNCTION_TROLLEY_MARKER):
+    """Identify wired services by timetable mode and the host's optional legacy shape ID marker."""
+    patterns = transit.get("patterns", [])
+    result = {patterns[row[4]]["shape"] for row in transit.get("trips", []) if row[2] == "trolleybus"}
+    if marker:
+        result.update(key for key in transit["shapes"] if marker in key)
+    return result
+
+
 def stage_file(bundle, match_path, nodes=STAGE_NODES, rules=None, log=print):
     """Compute the stage-1 file for `nodes` on a built bundle. Returns (file dict, report dict)."""
     from shapely.strtree import STRtree
@@ -533,7 +535,7 @@ def stage_file(bundle, match_path, nodes=STAGE_NODES, rules=None, log=print):
         sum(c[0] for c in node_ll.values()) / len(node_ll),
         sum(c[1] for c in node_ll.values()) / len(node_ll),
     ]
-    frame = Frame(*centre)
+    frame = NorthFrame(*centre)
     network = Network(data, frame)
     network.by_segment = defaultdict(list)
     ways_at = defaultdict(set)
@@ -716,6 +718,7 @@ def stage_file(bundle, match_path, nodes=STAGE_NODES, rules=None, log=print):
         room = network.lanes[a]["lengthM"] - ends.get(a, 0.0)
         if ends.get(a) and con["setback"] > room + 1e-6:
             built[(a, b)] = build_connector(network, a, b, rules, max_setback=room, paved=model["paved"])
+    wired_shapes = trolleybus_shapes(transit)
     for a, b, shapes, sa in pairs:
         con = dict(built[(a, b)])
         con.update(
@@ -725,7 +728,7 @@ def stage_file(bundle, match_path, nodes=STAGE_NODES, rules=None, log=print):
             to=b,
             shapes=sorted(shapes),
             node=sa[2],
-            trolleybus=any("_trol_" in s for s in shapes),
+            trolleybus=not wired_shapes.isdisjoint(shapes),
         )
         connectors.append(con)
         lanes_ref[a] = network.lanes[a]["lengthM"]
@@ -895,7 +898,7 @@ def finish(stage, log=print):
         # swept from the points as written (7 decimals, the connector's own frame), as the game and its export read
         # them; the ring kept in lon/lat, tested in the junction's frame
         written = [[round(v, 7) for v in frame.back(q)] for q in con["points"]]
-        own = Frame(*written[0])
+        own = NorthFrame(*written[0])
         # radiusM: the polyline as written (7 decimals), over 3 m chords as the traffic session measures it
         con["radius"] = chord_radius([own.to(c) for c in written])
         for name, spec in GAME_BODIES.items():
@@ -980,7 +983,7 @@ def finish(stage, log=print):
     for con in connectors:
         pts, m = [], 0.0
         written = [[round(v, 7) for v in frame.back(q)] for q in con["points"]]
-        own = Frame(*written[0])
+        own = NorthFrame(*written[0])
         for i, q in enumerate(written):
             if i:
                 m += math.dist(own.to(q), own.to(written[i - 1]))
@@ -1439,7 +1442,7 @@ def apply_windows(bundle, data, windows_path, log=print):
     scene = json.loads((bundle / "scene.json").read_text())
     exported = json.loads(Path(windows_path).read_text())
     junction = data["junctions"][0]
-    frame = Frame(*junction["area"]["ring"][0])
+    frame = NorthFrame(*junction["area"]["ring"][0])
     network_data = json.loads((bundle / data["network"]).read_text())
     nodes = set(junction["nodes"])
     network = Network(network_data, frame)
@@ -1509,7 +1512,7 @@ def outside_area_report(data, model, windows_path, log=print):
     """In-game corners (window sweep) per connector: outside the window-swept rings (decides the pass: must be 0),
     outside the carriageway area, and outside the lane bands (the stricter "between lanes" figure), in metres."""
     junction = data["junctions"][0]
-    frame = model.get("frame") or Frame(*junction["area"]["ring"][0])
+    frame = model.get("frame") or NorthFrame(*junction["area"]["ring"][0])
     exported = json.loads(Path(windows_path).read_text())
     area = Polygon([frame.to(q) for q in junction["area"]["ring"]])
     bands = model["lanes_area"]

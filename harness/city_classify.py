@@ -22,6 +22,8 @@ WALL_PALETTES = {
     "hall": ["#a3aba9", "#ada69a", "#9dabae"],
     "service": ["#938d7e", "#ac9c8b", "#9b9f99"],
     "canopy": ["#aaa9a1"],
+    "shopfront": ["#d3c6ab", "#c2b4a3", "#b4beb8", "#cbb9a0", "#a8b3a1"],
+    "rendered": ["#e7e3d8", "#eadfb4", "#cfdcc6", "#c4d1da", "#ddd0b4"],
     "kindergarten": ["#eadbc7", "#ddd6be"],
     "school": ["#b9886c", "#d2bd9b"],
     "university": ["#b1b8b7", "#c5c6bc"],
@@ -64,9 +66,11 @@ def roof_finish(props, family, roof, seed):
         return "tile"
     if finish.get("roof_material"):
         return "metal"
+    if chosen := (props.get("fabric") or {}).get("roof_finish"):  # the city's default roof finish of the family
+        return chosen
     if roof == "flat":
         return "felt"
-    if family == "academic-court" or (family in {"plaster", "brick"} and (seed >> 12) % 6):
+    if family == "academic-court" or (family in {"plaster", "brick", "shopfront"} and (seed >> 12) % 6):
         return "tile"
     return "metal"
 
@@ -86,9 +90,12 @@ def roof_color(props, family, roof, identifier):
 
 
 def wall_color(props, family, identifier):
+    """(hex, status): a mapped wall colour (Observed), else the fabric rule's `wall_color` (Derived), else the palette."""
     finish = props.get("finish") or {}
     if mapped := mapped_color(finish.get("wall_color")):
         return to_hex(mapped), "Observed"
+    if chosen := mapped_color((props.get("fabric") or {}).get("wall_color")):
+        return to_hex(chosen), "Derived"
     palette = WALL_PALETTES.get(family) or WALL_PALETTES["brick"]
     return palette[seed_for(identifier) % len(palette)], "Synthetic"
 
@@ -98,21 +105,24 @@ FAR_SATURATION = 0.8
 
 
 def far_tone(value):
-    """A mapped (Observed) colour as the far city shows it: the average of a facade or roof, not its paint.
+    """A chosen colour (a mapped one, Observed, or a city variant's palette colour, Derived) as the far city shows
+    it: the average of a facade or roof, not its paint.
 
     Up close the detail renderer paints windows, glazing and weathering over a mapped colour; a far mass has one
     vertex colour, so `black` (a dark curtain wall) became a void and `red` a signal red. Keep the hue, hold the
     lightness within FAR_LIGHTNESS and cap the saturation at FAR_SATURATION. Synthetic palette colours are already
-    within these bounds and pass unchanged.
+    within these bounds and pass unchanged, and so does any colour already inside them, whatever its source.
     """
     import colorsys
 
     value = value.lstrip("#")
     r, g, b = (int(value[i : i + 2], 16) / 255 for i in (0, 2, 4))
     h, l, s = colorsys.rgb_to_hls(r, g, b)
-    l = min(max(l, FAR_LIGHTNESS[0]), FAR_LIGHTNESS[1])
-    s = min(s, FAR_SATURATION)
-    return "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb(h, l, s))
+    kept_l = min(max(l, FAR_LIGHTNESS[0]), FAR_LIGHTNESS[1])
+    kept_s = min(s, FAR_SATURATION)
+    if (kept_l, kept_s) == (l, s):
+        return "#" + value.lower()
+    return "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb(h, kept_l, kept_s))
 
 
 def rgb(value, factor=1.0):

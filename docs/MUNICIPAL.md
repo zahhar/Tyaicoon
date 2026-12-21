@@ -43,7 +43,8 @@ Run `./city municipal NAME --help` for each command's arguments. These are tools
 | Job | Commands | Inputs and output |
 | --- | --- | --- |
 | Candidate inventory | `inventory`, `discover`, `heritage-gaps` | Search ranked names, aliases and channels. Compare built areas and fact tiles for missed landmarks. [Survey](../harness/survey.py) |
-| Special places | `fuel-stations`, `education`, `fountains`, `monuments` | OSM extract, district polygons, local review files and geometry IDs. [Fountain inventory](../harness/fountain_inventory.py) |
+| Flights | `flights`, `check-flights` | [Typical week](FLIGHTS.md) from an airport record and cached history or a dated table |
+| Special places | `fuel-stations`, `education`, `fountains`, `monuments`, `airports` | OSM extract, district polygons, local review files and geometry IDs. [Fountain inventory](../harness/fountain_inventory.py), [airport inventory](AIRPORTS.md) |
 | Streets and structures | `structures`, `street-coverage`, `street-names`, `night-lighting` | Road families, decks, tunnels, street names, light inventories, boundaries and review reports. [Structures](../harness/structures.py) |
 | Compilation | `build`, `stages`, `export-tiles` | District XML or a configured multi-district street atlas, stage inspection, version 3 tiles and optional parent baking. [Atlas](../harness/street_atlas.py) |
 | Terrain and close detail | `refresh-land-cover`, `base`, `near-ground` | Existing atlas, land-cover polygons, elevation mosaic and licensed imagery. Refresh coverage and compile surface classes. [Base](../harness/base_layer.py) |
@@ -55,9 +56,68 @@ Run `./city municipal NAME --help` for each command's arguments. These are tools
 | Visual checks | `preview`, `bench`, `shots`, `camera-path`, `shots-compare` | Local viewer, Chrome and a built bundle. Compare the same camera, dimensions, device pixel ratio and date. [Browser tools](../harness/bench.py) |
 | Complete city build | `bundle` | Orchestrates the [city build plan](../harness/city_bundle.py). Needs a prepared atlas, transit inputs, review data and associated profiles. |
 
+## Add a municipal source profile
+
+Start with the file-based examples. A district profile can supply
+`paving_file`, `geographic_overlays_file` and `transport_stops_file`.
+A parcel polygon can name a different `parcelHoleCover` for its interior
+rings. Check the mapped holes, airfield lights and reviewed building uses
+against the source before exporting tiles.
+
+For an inventory with a reviewed queue, follow the [fictional survey](../tests/test_reviewed_inventory.py).
+Set `pilot_bbox`, `metric_analysis_crs` (projected metres), the district
+`name_field` in `sources.districts`, service date, peak hours and selection
+records. Run `./city municipal inventory PROFILE --offline --output DIR`
+with the source files in the cache. Omit the pilot for the simpler inventory.
+Use `./city municipal transit-junctions --help` for a junction review.
+
+A host that acquires district layers itself can expose a `district_sources()`
+factory in its local `city_defaults`. The [municipal build](../harness/municipal.py)
+then calls the following functions on the returned object.
+
+| Provider | Result |
+| --- | --- |
+| `surface(context)` | Surface input or `None` |
+| `geography(context, surface)` | Geography, terrain and metrics |
+| `buildings(context, surface)` | Buildings and metrics |
+| `build_vegetation(context, geography, buildings, land_cover)` | Vegetation, metrics and sources |
+| `cover_credit(config)` | Optional source credit |
+| `registered_use_by_feature(context, features, mapping)` | Hints by feature before architecture |
+| `prepare_facts(context, name)` | Ensure a generated facts file is ready before hashing |
+| `compile_activity(context, state)` | Enrich the scene in place |
+
+Use [ArcGIS paging](../harness/arcgis.py), [cadastre](../harness/cadastral_buildings.py),
+[geographic layers](../harness/geography_layers.py), [water](../harness/water_registry.py)
+and [trees](../harness/tree_inventory.py) with local field mappings.
+[Spinta](../harness/spinta.py), [register joins](../harness/register_records.py)
+and [use hints](../harness/registered_use.py) share the record operations.
+Keep source URLs, dates, projection choices, purpose codes, address order and
+enrichment callbacks with the host. A host may extend the municipal parser with
+`register_commands(commands)` and return an exit code from `run_command(args)`.
+Return `None` for a command handled by the engine. A Unity advertising export
+requires a host template and its configured scene name.
+
+## Choose a reusable structure
+
+For a mapped footprint, set the recipe on an architecture record and supply its
+target, evidence, sources and any measured anchors or parameters. See the
+[synthetic shed and pitch](../tests/test_municipal_components.py) for a working
+example. The following recipes are opt-in. Check their dimensions, roof forms and
+neighbours from the game camera.
+
+- Markets use `market_pyramids`, `market_glazed_hall`, `market_hall` and `market_kiosks`.
+- Stations and sport use `platform_canopy`, `coach_platform`, `community_football_pitch` and `air_dome`.
+- Halls, offices and blocks use `factory_hall`, `clock_office`, `diagonal_office`, `panel_hotel`, `perimeter_bays`, `panel_point_block` and `glazed_highrise`.
+
+Build individual landmarks with the shared [openings](../harness/model_openings.py),
+[roofs](../harness/model_roofs.py), [towers](../harness/model_towers.py),
+[platforms](../harness/model_platforms.py), [bridge frames](../harness/model_bridges.py)
+and [monument forms](../harness/monuments.py). Keep site-specific arrangements
+and measured palettes in the local catalogue.
+
 ## Where the district stages run
 
-The original pipeline used 27 named stages. The public district builder caches ten groups and runs validation, selected adapters and packaging around them. A stage name in this table identifies an operation. It does not imply that a survey with missing inputs has run.
+The [source-backed pipeline](../harness/municipal_pipeline.py) has 33 named stages. The file-based district builder caches ten groups and runs validation, selected adapters and packaging around them. A stage name in this table identifies an operation. It does not imply that a survey with missing inputs has run.
 
 | Original operations | Public implementation and check |
 | --- | --- |
@@ -66,6 +126,8 @@ The original pipeline used 27 named stages. The public district builder caches t
 | `trolley-wires`, `transit-sweep`, `signal-supports`, `wire-spans` | [Optional layers](../harness/layers.py). Supply `trolley_wires` and a transit inventory, matched paths, `traffic_controls_file` or a support survey as appropriate. |
 | `terrain-crossings`, `sports`, `hydrography`, `water-scene` | [Surface processing](../harness/area_pipeline.py). Check embankments, sports grounds, underground channels and continuous water. The separate [water stage](WATER.md) follows terrain corrections. Site-specific water corrections belong in local data. |
 | `land-cover`, `vegetation`, `assemble` | Mapped parcels, trees, clock, sources and metrics. Add other vegetation sources through a local adapter. |
+| `airfield-lights` | Runway, taxiway and approach lights and PAPI of an area with an `airfield` block, after `assemble`: [airfield_lights.py](../harness/airfield_lights.py), see [Lights and PAPI](BUILD.md#lights-and-papi). Writes the `airfield_lights` layer and `metrics.airfield_lights`; no other area runs it. |
+| `airfield-objects` | Control tower, windsocks, jet bridges, floodlight masts, fence pieces and ground vehicles of an area with an `airfield` block, after `airfield-lights`: [airfield_objects.py](../harness/airfield_objects.py), see [Airfield objects](BUILD.md#airfield-objects). Writes the `airfield_objects` layer and `metrics.airfield_objects`; no other area runs it. |
 | `fountains`, `architecture`, `fabric`, `education` | The architecture stage calls [specialised builders](BUILD.md#choose-the-builders-for-your-place) and optional [public art](../harness/monuments.py). Keep one treatment per target. |
 | `lighting`, `advertising` | [Lighting inventory](../harness/street_lighting.py), [support reconciliation](../harness/lighting_footprints.py), [advertising](../harness/outdoor_advertising.py) and [business signs](../harness/business_signs.py). Enable reviewed profiles explicitly. |
 | `activity`, `views` | Set `activity` to true to inspect [mapped premises](../harness/activity.py). Add reviewed viewpoints and, with the necessary stops, a [fleet display](../harness/vehicle_fleet.py). |

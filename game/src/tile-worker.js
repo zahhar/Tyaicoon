@@ -7,10 +7,13 @@
 // With `parent.baked` ({url, generator}, docs/MUNICIPAL.md) the same output is read from the file
 // game/scripts/bake-parents.mjs wrote at build time instead; when that fails (missing file, another generator)
 // the answer is {id, bakedFailed: reason} and the builder asks again without `baked`.
-import {computeTile, transferables} from './geometry.js';
+import {computeTile, indexOutput, transferables} from './geometry.js';
+import {geometryReady} from './geometry-optimize.js';
 import {parcelRaster, terrainParcels} from './land-cover.js';
 import {parentOutput, decodeBaked} from './hlod-bake.js';
-import {compactNormals, wrapV1} from './tile-build.js';
+import {compactNormals, packTreeStubs, wrapV1} from './tile-build.js';
+import {packTerrainMosaic} from './terrain-transfer.js';
+import {HIDE_ALL_PARTS_M, packCoarseLamps} from './lamp-transfer.js';
 
 const decoder = new TextDecoder();
 
@@ -35,14 +38,14 @@ function raster(result, parcels) {
   }
 }
 
-async function bakedParent(baked) {
+async function bakedParent(baked, signal) {
   const t0 = performance.now();
-  const response = await fetch(baked.url);
+  const response = await fetch(baked.url, {signal});
   if (!response.ok) throw new Error(`Baked parent request failed (${response.status}): ${baked.url}`);
   // Inflated while it downloads (the file is stored gzip-compressed, bake-parents.mjs).
   const bytes = await (baked.encoding === 'gzip' ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response).arrayBuffer();
   const t1 = performance.now();
-  const {value} = await decodeBaked(bytes, {generator: baked.generator});
+  const {value} = await decodeBaked(bytes, {generator: baked.generator, key: baked.key});
   return {...value, timings: {fetch: t1 - t0, decode: performance.now() - t1}};
 }
 
@@ -54,7 +57,12 @@ function compact(result) {
   }
 }
 
+let downloading = null;
 self.onmessage = async ({data}) => {
+  if (data.cancel != null) {
+    if (downloading?.id === data.cancel) downloading.controller.abort();
+    return;
+  }
   const {id, info} = data;
   try {
     const t0 = performance.now();
@@ -62,11 +70,16 @@ self.onmessage = async ({data}) => {
       const {urls, level, column, row, baked} = data.parent;
       let output = null;
       if (baked) {
+        const controller = new AbortController();
+        downloading = {id, controller};
         try {
-          output = await bakedParent(baked);
+          output = await bakedParent(baked, controller.signal);
+          if (controller.signal.aborted) return self.postMessage({id, cancelled: true});
         } catch (error) {
-          self.postMessage({id, bakedFailed: error?.message ?? String(error)});
+          self.postMessage(controller.signal.aborted ? {id, cancelled: true} : {id, bakedFailed: error?.message ?? String(error)});
           return;
+        } finally {
+          downloading = null;
         }
       } else {
         // `buffers`: the inputs the main thread prefetched (parent-prefetch.js), transferred; null entries
@@ -79,12 +92,30 @@ self.onmessage = async ({data}) => {
       }
       const t1 = performance.now();
       raster(output.result, output.parcels);
+      // Built or decoded, a parent is triangle soup here; the leaves' indexed form goes to the GPU (geometry.js
+      // indexOutput). Before compact(): the new arrays are the ones narrowed and transferred.
+      const t2 = performance.now();
+      indexOutput(output.result, info);
       if (info.lean) compact(output.result);
-      const timings = {...output.timings, raster: performance.now() - t1, baked: Boolean(baked)};
-      self.postMessage({id, result: output.result, slim: output.slim, timings}, [...transferables(output.result)]);
+      const timings = {...output.timings, raster: t2 - t1, index: performance.now() - t2, baked: Boolean(baked)};
+      const transfers = transferables(output.result);
+      if (output.result.lightField && info.dropBelow >= HIDE_ALL_PARTS_M) {
+        output.slim.street_lighting = packCoarseLamps(output.slim.street_lighting, transfers);
+      }
+      output.slim.terrainMosaic = packTerrainMosaic(output.slim.terrainMosaic);
+      transferables(output.slim.terrainMosaic, transfers);
+      output.slim.ids.vegetation = packTreeStubs(output.slim.ids.vegetation, transfers);
+      self.postMessage({id, result: output.result, slim: output.slim, timings}, [...transfers]);
       return;
     }
-    let tile = data.tile, fetchMs = 0;
+    let tile = data.tile, fetchMs = 0, source = null;
+    if (data.bytes) {
+      // Return the original text for picking. Cloning the parsed graph would
+      // deserialize thousands of objects even when the camera has moved on.
+      source = decoder.decode(data.bytes);
+      tile = JSON.parse(source);
+      fetchMs = performance.now() - t0;
+    }
     if (data.url) {
       const scene = await fetchJson(data.url);
       if (scene?.version !== 1 || !scene.buildings) {
@@ -94,13 +125,15 @@ self.onmessage = async ({data}) => {
       tile = wrapV1(scene);
       fetchMs = performance.now() - t0;
     }
+    // A scene that sets info.roofTolerance loads the roof simplifier (meshoptimizer wasm) here, once per worker.
+    if (info.roofTolerance > 0) await geometryReady();
     const t1 = performance.now();
     const result = computeTile(tile, info);
     const t2 = performance.now();
     raster(result, result.landCover ? terrainParcels(tile) : null);
     if (info.lean && !tile.v1) compact(result);
     const t3 = performance.now();
-    self.postMessage({id, result, timings: {fetch: fetchMs, compute: t2 - t1, raster: t3 - t2}}, [...transferables(result)]);
+    self.postMessage({id, result, source, timings: {fetch: fetchMs, compute: t2 - t1, raster: t3 - t2}}, [...transferables(result)]);
   } catch (error) {
     self.postMessage({id, error: error?.stack ?? String(error)});
   }

@@ -14,6 +14,7 @@ from shapely.ops import unary_union
 from .buildings_osm import _facts
 from .context import BuildContext, area, write_json
 from .survey import pbf_timestamp
+from .geo import METRES_PER_DEGREE_LAT, METRES_PER_DEGREE_LON_EQUATOR
 
 KINDS = {
     "school": "school",
@@ -95,7 +96,7 @@ def catalog(sites, buildings):
             hosts[key] = (explicit, sorted(candidates_here), "building-tag")
         elif len(candidates_here) == 1:
             # One substantial main building per parcel when no building carries a teaching-use tag.
-            area_m2 = geom.area * 111320 * 111132 * math.cos(math.radians(geom.centroid.y))
+            area_m2 = geom.area * METRES_PER_DEGREE_LON_EQUATOR * METRES_PER_DEGREE_LAT * math.cos(math.radians(geom.centroid.y))
             if area_m2 >= 150:
                 candidates.setdefault(candidates_here[0], []).append((area_m2, key))
     linked = {site for _, ids, _ in hosts.values() for site in ids}

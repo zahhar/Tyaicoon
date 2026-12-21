@@ -24,8 +24,9 @@ from shapely.geometry import LineString, Point
 from shapely.ops import substring
 from shapely.strtree import STRtree
 
-from .signal_supports import Frame
+from .geo import NorthFrame
 from .stages import Pipeline
+from .geo import METRES_PER_DEGREE_LAT, METRES_PER_DEGREE_LON_EQUATOR, cumulative as _cumulative
 
 DEFAULTS = dict(
     step_m=20.0,
@@ -531,13 +532,6 @@ def apex_cut(points, stops=(), median=None, reach=80.0, near=8.0, end_m=80.0):
             continue
         points, cuts = candidate, cuts + 1
     return points, cuts, kept
-
-
-def _cumulative(points):
-    out = [0.0]
-    for a, b in zip(points, points[1:]):
-        out.append(out[-1] + math.dist(a, b))
-    return out
 
 
 def _heading_at(line, m):
@@ -1338,7 +1332,7 @@ def match_calls_hinted(shape, positions, hints):
     import numpy as np
 
     xy = np.array([p[:2] for p in shape])
-    scale = np.array([111320 * cos(radians(xy[:, 1].mean())), 111132])
+    scale = np.array([METRES_PER_DEGREE_LON_EQUATOR * cos(radians(xy[:, 1].mean())), METRES_PER_DEGREE_LAT])
     points = (xy - xy[0]) * scale
     delta = np.diff(points, axis=0)
     lengths = np.linalg.norm(delta, axis=1)
@@ -1381,7 +1375,7 @@ def ship_shape(shape, tolerance=SHIP_TOLERANCE_M, digits=SHIP_DIGITS):
     adds no reversal or retrace to the matched one: where simplification or rounding would (a tight turning loop
     shortened into a polygon, a short step back turned round by rounding), every matched vertex within 40 m is kept
     at one more decimal. Returns the shape; `ship_shape.last` holds how many such windows it needed."""
-    frame = Frame(*shape[0][:2])
+    frame = NorthFrame(*shape[0][:2])
     local = [frame.to(c[:2]) for c in shape]
     if len(local) < 3:
         ship_shape.last = dict(windows=0, new_turns=0)
@@ -1428,7 +1422,7 @@ def trim_tails(shape, first_m, last_m, end_m=80.0):
     """A matched shape (lon, lat, metre) cut back to its first and last stop calls where the tail beyond them turns
     back on itself (a terminus turn on a dead end: an articulated body folds on it). Returns the shape, measured from
     0, and the metres cut at the start; a tail without a reversal is kept as it is."""
-    frame = Frame(*shape[0][:2])
+    frame = NorthFrame(*shape[0][:2])
     local = [frame.to(c[:2]) for c in shape]
     measures = [c[2] for c in shape]
     turns = [measures[i] for i in reversals(local)]
@@ -1635,7 +1629,7 @@ def psv_graph(context, s, args):
     path = context.fetch(sources["osm"]["key"], sources["osm"]["url"])
     w, so, e, n = context.config["bbox"]
     open_ways = (context.config.get("transit_match") or {}).get("open_ways", {})
-    graph = read_osm_graph(path, Frame((w + e) / 2, (so + n) / 2), (w, so, e, n), [int(k) for k in open_ways])
+    graph = read_osm_graph(path, NorthFrame((w + e) / 2, (so + n) / 2), (w, so, e, n), [int(k) for k in open_ways])
     with osmium.io.Reader(str(path)) as reader:
         snapshot = reader.header().get("osmosis_replication_timestamp")
     s["_graph"] = graph
@@ -1763,7 +1757,7 @@ def shape_mode(key):
 def _at_spur(r, lon, lat):
     """A fold of a matched shape at one of its spur turns (the feed's own fold, taken through)."""
     return any(
-        math.hypot((lon - x) * 111320 * math.cos(math.radians(lat)), (lat - y) * 111132) <= SPUR_NEAR_M
+        math.hypot((lon - x) * METRES_PER_DEGREE_LON_EQUATOR * math.cos(math.radians(lat)), (lat - y) * METRES_PER_DEGREE_LAT) <= SPUR_NEAR_M
         for x, y, *_ in r.get("spur_turns", ())
     )
 
@@ -1863,7 +1857,7 @@ def excused(place, shapes, exceptions, radius_m=15.0):
     for e in exceptions or ():
         lon, lat = e["at"]
         if math.hypot(
-            (place[0] - lon) * 111320 * math.cos(math.radians(lat)), (place[1] - lat) * 111132
+            (place[0] - lon) * METRES_PER_DEGREE_LON_EQUATOR * math.cos(math.radians(lat)), (place[1] - lat) * METRES_PER_DEGREE_LAT
         ) <= e.get("radius_m", radius_m) and set(shapes) <= set(e["shapes"]):
             return e
     return None

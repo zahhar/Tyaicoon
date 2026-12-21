@@ -15,6 +15,7 @@ from .bundle_io import store
 from .context import digest
 from .inventory_transit import active_services, route_mode, rows
 from .vehicle_fleet import resolve_liveries
+from .geo import METRES_PER_DEGREE_LAT, METRES_PER_DEGREE_LON_EQUATOR
 
 
 def seconds(value):
@@ -25,7 +26,7 @@ def seconds(value):
 def match_calls(shape, positions):
     """Project in call order, discarding geometrically ambiguous visits."""
     xy = np.array([p[:2] for p in shape])
-    scale = np.array([111320 * cos(radians(xy[:, 1].mean())), 111132])
+    scale = np.array([METRES_PER_DEGREE_LON_EQUATOR * cos(radians(xy[:, 1].mean())), METRES_PER_DEGREE_LAT])
     points = (xy - xy[0]) * scale
     delta = np.diff(points, axis=0)
     lengths = np.linalg.norm(delta, axis=1)
@@ -76,7 +77,7 @@ def service(path, checksum, day, url, terms):
             xy = np.array([p[1:] for p in sorted(pts)])
             if len(xy) < 2:
                 continue
-            delta = np.diff(xy, axis=0) * [111320 * cos(radians(xy[:, 1].mean())), 111132]
+            delta = np.diff(xy, axis=0) * [METRES_PER_DEGREE_LON_EQUATOR * cos(radians(xy[:, 1].mean())), METRES_PER_DEGREE_LAT]
             geometry[key] = [
                 [x, y, round(m, 1)]
                 for (x, y), m in zip(xy, accumulate(np.linalg.norm(delta, axis=1), initial=0))
@@ -131,10 +132,16 @@ def service(path, checksum, day, url, terms):
         if t.get("block_id"):
             row.append(blocks[t["block_id"]])
         timetable.append(row)
+    # GTFS route_id -> [name, mode] of the routes with trips here. Trip rows carry the route's name and mode, which a
+    # live feed's route_id does not equal (vilnius_nightbus_N1 against N1) and a name alone may not identify: the same
+    # number can be a bus and a trolleybus line (game/src/transit-live.js).
+    used = {(row[1], row[2]) for row in timetable}
+    route_table = {key: list(value) for key, value in sorted(routes.items()) if value in used}
     return dict(
         version=1,
         date=day,
         source=dict(url=url, sha256=checksum, terms=terms, crs="EPSG:4326"),
+        routes=route_table,
         shapes=geometry,
         stops=stops,
         patterns=patterns,

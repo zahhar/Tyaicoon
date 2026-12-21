@@ -35,7 +35,7 @@ export function createCameraRig(camera, domElement, options = {}) {
   const rig = new EventDispatcher();
   const settings = {
     groundHeight: () => 0,          // terrain height at (x, z)
-    surfaceHeight: null,            // highest solid surface at (x, z) (terrain or roof); defaults to groundHeight
+    surfaceHeight: null,            // highest surface at (x, z), with an optional minimum height for collisions
     bounds: null,                   // {minX, maxX, minZ, maxZ} for the target
     boundsMargin: 400,              // how far past the bounds the rubber band can stretch
     autoTilt: false,                // tilt follows zoom
@@ -65,6 +65,7 @@ export function createCameraRig(camera, domElement, options = {}) {
   const pointers = new Map();
   let gesture = null;
   let wheelKind = null, wheelTime = 0;
+  let held = null;                  // a camera on a tripod (rig.hold): {roll, fov: the lens to return to}
 
   Object.assign(rig, {
     object: camera, domElement, target, enabled: true, enableDamping: true,
@@ -73,9 +74,6 @@ export function createCameraRig(camera, domElement, options = {}) {
 
   // ------------------------------------------------------------------------------------------ pose state
 
-  function surface(x, z) {
-    return (settings.surfaceHeight ?? settings.groundHeight)(x, z);
-  }
   function readCamera() {
     const s = sphericalOf({x: camera.position.x - target.x, y: camera.position.y - target.y, z: camera.position.z - target.z});
     distance = s.distance || distance;
@@ -87,12 +85,17 @@ export function createCameraRig(camera, domElement, options = {}) {
     const o = offsetFrom(distance, azimuth, polar);
     camera.position.set(target.x + o.x, target.y + o.y, target.z + o.z);
     camera.lookAt(target);
+    if (held?.roll) camera.rotateZ(-held.roll);
     camera.updateMatrixWorld();
     lastPosition.copy(camera.position);
     lastTarget.copy(target);
     changed = true;
   }
   function clampLimits() {
+    if (held) {
+      polar = MathUtils.clamp(polar, 0.05, Math.PI - 0.05);
+      return;
+    }
     polar = MathUtils.clamp(polar, Math.max(0, rig.minPolarAngle), Math.min(Math.PI, rig.maxPolarAngle));
     polar = MathUtils.clamp(polar, 1e-6, Math.PI - 1e-6);
     distance = MathUtils.clamp(distance, rig.minDistance, rig.maxDistance);
@@ -107,7 +110,8 @@ export function createCameraRig(camera, domElement, options = {}) {
   //     whole rig is lifted above the roof, again keeping the angle.
   const ROOF = 0.5;  // metres above the terrain that make a surface a structure rather than ground
   function floorAt(x, z) {
-    const ground = settings.groundHeight(x, z), top = surface(x, z);
+    const ground = settings.groundHeight(x, z);
+    const top = settings.surfaceHeight?.(x, z, camera.position.y - settings.clearance) ?? ground;
     return {floor: Math.max(ground, top) + settings.clearance, roof: top - ground > ROOF};
   }
   function lift(by) {
@@ -121,7 +125,7 @@ export function createCameraRig(camera, domElement, options = {}) {
   // After a change of pose. Returns true when the camera is clear (possibly lifted over terrain); false when a
   // roof is in the way and `revert` was given (the pose is then restored).
   function resolve(revert = null) {
-    if (!settings.collide) return true;
+    if (!settings.collide || held) return true;
     const {floor, roof} = floorAt(camera.position.x, camera.position.z);
     if (!(camera.position.y < floor)) return true;
     if (roof && revert) {
@@ -158,7 +162,7 @@ export function createCameraRig(camera, domElement, options = {}) {
   // Move the target along the view axis onto the terrain. The view does not change (same camera position and
   // direction), only the orbit pivot and the distance, so it can run at any time.
   function reground() {
-    if (!settings.reground) return;
+    if (!settings.reground || held) return;
     const dir = {x: target.x - camera.position.x, y: target.y - camera.position.y, z: target.z - camera.position.z};
     const length = Math.hypot(dir.x, dir.y, dir.z);
     if (!length) return;
@@ -226,6 +230,81 @@ export function createCameraRig(camera, domElement, options = {}) {
     const nx = target.x + dx, nz = target.z + dz;
     const fx = nx < b.minX || nx > b.maxX ? 0.25 : 1, fz = nz < b.minZ || nz > b.maxZ ? 0.25 : 1;
     return {x: dx * fx, z: dz * fz};
+  }
+
+  // ------------------------------------------------------------------------------------------ a camera on a tripod
+
+  // Stand at a point and look in any direction through any lens, as a photographer does: `position` {x, y, z} in
+  // scene metres, `heading` (clockwise from north), `tilt` (above the horizon, negative looks down) and `roll`
+  // (the camera leans clockwise) in radians, `fov` the vertical angle of view in degrees. The limits of the map view
+  // (nearest distance, no look above the horizon, no roll, collisions, bounds) do not hold here. Dragging turns the
+  // head, the wheel and + / - change the lens, WASD walk, Page Up / Page Down rise and sink. Escape or any flight leaves.
+  const LENS = [2, 110];
+  const EYE = 0.4;                  // the lowest a held camera stands above the terrain, metres
+  const RETURN = {distance: 400, polar: MathUtils.degToRad(50)};   // the map view that release() returns to
+  function setLens(fov) {
+    camera.fov = MathUtils.clamp(fov, LENS[0], LENS[1]);
+    camera.updateProjectionMatrix();
+    changed = true;
+  }
+  // The target is the ground point in the middle of the picture, or a point ahead when the sky is there: streaming,
+  // haze and shadows read it.
+  function aim({x, y, z}) {
+    const ground = settings.groundHeight(x, z), position = {x, y: Math.max(y, ground + EYE), z};
+    const forward = offsetFrom(-1, azimuth, polar);
+    const hit = groundHit(position, forward, settings.groundHeight, {maxDistance: 3000, startHeight: ground});
+    distance = MathUtils.clamp(hit && !hit.clamped ? hit.distance : 600, 5, 3000);
+    target.set(position.x + forward.x * distance, position.y + forward.y * distance, position.z + forward.z * distance);
+    writeCamera();
+  }
+  function hold({position, heading = 0, tilt = 0, roll = 0, fov = camera.fov}) {
+    cancelMotion();
+    pressed.clear();
+    held = {roll, fov: held?.fov ?? camera.fov};
+    azimuth = -heading;
+    polar = Math.PI / 2 + tilt;
+    clampLimits();
+    setLens(fov);
+    aim({x: position.x, y: position.y, z: position.z});
+    rig.dispatchEvent({type: 'hold', held: true});
+  }
+  // Leave for the map view, centred on the ground where the photographer stood and turned the same way. A flight
+  // (`place` false) sets its own pose.
+  function release(place = true) {
+    if (!held) return;
+    const {fov} = held;
+    held = null;
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    if (place) {
+      const {x, z} = camera.position;
+      target.set(x, settings.groundHeight(x, z), z);
+      ({distance, polar} = RETURN);
+      clampLimits();
+      writeCamera();
+      resolve();
+    }
+    rig.dispatchEvent({type: 'hold', held: false});
+  }
+  function heldPose() {
+    if (!held) return null;
+    return {position: {x: camera.position.x, y: camera.position.y, z: camera.position.z}, heading: -azimuth, tilt: polar - Math.PI / 2, roll: held.roll, fov: camera.fov};
+  }
+  function heldKeys(dt) {
+    if (!pressed.size || !rig.enabled) return;
+    const has = name => KEYS[name].some(code => pressed.has(code));
+    const axis = (up, down) => (has(up) ? 1 : 0) - (has(down) ? 1 : 0);
+    const forward = axis('forward', 'back'), strafe = axis('right', 'left');
+    const rise = (pressed.has('PageUp') ? 1 : 0) - (pressed.has('PageDown') ? 1 : 0);
+    const slow = camera.fov / held.fov;   // a long lens turns in small steps
+    const lens = axis('zoomOut', 'zoomIn');
+    if (lens) setLens(camera.fov * Math.exp(lens * dt));
+    azimuth -= axis('rotateRight', 'rotateLeft') * 0.8 * slow * dt;
+    polar += axis('tiltUp', 'tiltDown') * 0.6 * slow * dt;
+    clampLimits();
+    const step = 12 * dt / Math.max(1, Math.hypot(forward, strafe)), sin = Math.sin(azimuth), cos = Math.cos(azimuth);
+    aim({x: camera.position.x + (-sin * forward + cos * strafe) * step, y: camera.position.y + rise * 6 * dt, z: camera.position.z + (-cos * forward - sin * strafe) * step});
+    input('look', 'keys');
   }
 
   function cancelMotion() {
@@ -298,6 +377,7 @@ export function createCameraRig(camera, domElement, options = {}) {
   // true when the flight lands, false when input or another move interrupted it.
   function flyTo(pose, {instant = false, duration} = {}) {
     cancelMotion();
+    release(false);
     const from = poseNow();
     const goal = {...from.target, ...(pose.target ?? {})};
     // Programmatic moves land inside the camera bounds.
@@ -343,6 +423,7 @@ export function createCameraRig(camera, domElement, options = {}) {
         if (flight) { const done = flight.resolve; flight = null; done(false); }
         zoom = null; inertia = null;
       }
+      release(false);
       readCamera();
       clampLimits();
       writeCamera();
@@ -364,9 +445,10 @@ export function createCameraRig(camera, domElement, options = {}) {
       inertia.vz *= decay * (made.z === s.z ? 1 : 0);
       if (Math.hypot(inertia.vx, inertia.vz) < distance * 0.02) { inertia = null; reground(); }
     }
-    keyboardStep(dt);
+    if (held) heldKeys(dt);
+    else keyboardStep(dt);
     // Roofs can arrive after the camera stopped (tiles stream in): check a few times a second while idle.
-    if (settings.collide && !gesture && !flight && now - lastCollideCheck > 250) {
+    if (settings.collide && !held && !gesture && !flight && now - lastCollideCheck > 250) {
       lastCollideCheck = now;
       const before = camera.position.y;
       resolve();
@@ -374,7 +456,7 @@ export function createCameraRig(camera, domElement, options = {}) {
     }
     // Spring back inside the bounds when nothing holds the camera outside.
     const b = settings.bounds;
-    if (b && !gesture && !flight) {
+    if (b && !held && !gesture && !flight) {
       const inside = clampToBounds(target, b);
       const dx = inside.x - target.x, dz = inside.z - target.z;
       if (dx || dz) {
@@ -477,11 +559,20 @@ export function createCameraRig(camera, domElement, options = {}) {
   }
   function pointerMove(event) {
     pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
-    if (gesture.kind === 'pinch' && pointers.size >= 2) return pinchMove();
+    if (gesture.kind === 'pinch' && pointers.size >= 2) return held ? pinchLens() : pinchMove();
     const dx = event.clientX - gesture.lastX, dy = event.clientY - gesture.lastY;
     gesture.lastX = event.clientX;
     gesture.lastY = event.clientY;
     gesture.moved += Math.hypot(dx, dy);
+    if (held) {
+      const turn = MathUtils.degToRad(camera.fov) / domElement.getBoundingClientRect().height;   // the picture follows the hand
+      azimuth += dx * turn;
+      polar += dy * turn;
+      clampLimits();
+      aim(camera.position.clone());
+      input('look', 'drag');
+      return;
+    }
     if (gesture.kind === 'pan') {
       if (!gesture.anchor) return;
       const shift = anchorShift(gesture.anchor, event.clientX, event.clientY);
@@ -506,6 +597,13 @@ export function createCameraRig(camera, domElement, options = {}) {
       resolve(previous);
       input(Math.abs(dx) >= Math.abs(dy) ? 'rotate' : 'tilt', 'drag');
     }
+  }
+  function pinchLens() {
+    const [a, b] = [...pointers.values()];
+    const span = Math.hypot(a.x - b.x, a.y - b.y);
+    if (gesture.span > 0 && span > 0) setLens(camera.fov * gesture.span / span);
+    gesture.span = span;
+    input('look', 'pinch');
   }
   function pinchMove() {
     const [a, b] = [...pointers.values()];
@@ -569,6 +667,11 @@ export function createCameraRig(camera, domElement, options = {}) {
     wheelKind = kind;
     wheelTime = now;
     const scale = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? 400 : 1;
+    if (held) {
+      setLens(camera.fov * zoomFactor(event.deltaY * scale, kind));
+      input('look', 'wheel');
+      return;
+    }
     if (kind === 'scroll') {
       cancelMotion();
       const hit = groundAt(event.clientX, event.clientY);
@@ -587,6 +690,12 @@ export function createCameraRig(camera, domElement, options = {}) {
   function onKeyDown(event) {
     if (!rig.enabled || event.metaKey || event.ctrlKey || event.altKey || editable(event.target)) return;
     const code = event.code;
+    if (held && (code === 'Escape' || code === 'PageUp' || code === 'PageDown')) {
+      event.preventDefault();
+      if (code === 'Escape') release();
+      else pressed.add(code);
+      return;
+    }
     if (Object.values(KEYS).some(list => list.includes(code))) {
       if (code.startsWith('Arrow') && event.target?.closest?.('nav,select,[role=listbox]')) return;
       event.preventDefault();
@@ -639,10 +748,14 @@ export function createCameraRig(camera, domElement, options = {}) {
     getPolarAngle: () => polar,
     getDistance: () => distance,
     pose: poseNow,
+    flightGoal: () => flight?.to ?? null,
     cancelMotion,
     flyTo,
     moveTo,
-    zoomBy: (factor, clientX, clientY, instant) => { zoomAt(factor, clientX, clientY, instant); input('zoom', 'button'); },
+    hold,
+    release: () => release(),
+    held: heldPose,
+    zoomBy: (factor, clientX, clientY, instant) => { if (held) setLens(camera.fov * factor); else zoomAt(factor, clientX, clientY, instant); input('zoom', 'button'); },
     groundAt,
     projectToClient,
     busy: () => Boolean(flight || zoom || inertia || gesture),

@@ -424,9 +424,16 @@ def scene_encoded(scene):
 
 def scene_digest(path):
     """SHA-256 of a scene manifest without its `facts` pointer, so writing the pointer into the scene the facts were
-    built from does not make them stale. Equal to the file's digest for a manifest without a pointer."""
+    built from does not make them stale. Exclude a post-build flight reference as well."""
     scene = json.loads(Path(path).read_bytes())
     scene.pop("facts", None)
+    # A timetable attached after the build changes no selectable city feature.
+    # Preserve the fingerprint of any network originally built with the city.
+    flights = scene.get("flight_day")
+    if isinstance(flights, dict) and flights.get("file"):
+        scene.pop("flight_day")
+        if flights.get("addedNetwork") is True:
+            scene.pop("airfield_network", None)
     return hashlib.sha256(scene_encoded(scene)).hexdigest()
 
 

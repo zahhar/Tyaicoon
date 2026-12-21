@@ -20,6 +20,7 @@ export function createFollowTransit(index, net, {aheadSeconds = 8, sampleMetres 
   let states = new Map(), sampleTime = null, carsOf = () => [], field, fieldTime;
   const stands = laneSequences && index.follow
     ? terminalWindows(index.data, index.follow.layovers, laneSequences) : null;
+  if(index.follow)index.follow.options.laneSequences=laneSequences;
   if (carsLead && index.follow) index.follow.options.carBudget = carBudget;
   if (carsLead && index.follow) index.follow.options.externalAhead = (e, t, from = e.metre, approach) => {
     if (fieldTime !== t) {

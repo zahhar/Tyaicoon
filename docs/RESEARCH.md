@@ -15,7 +15,7 @@ Use a separate study folder. Run from the repository root after [setup](../READM
   --language Portuguese --out ../porto-study
 ```
 
-`BRIEF.md` contains sixteen starting searches. Add the original request, local names, target date, first extent, reference views and open questions. `sources.json` starts with sixteen unverified leads. Reuse an existing study by editing its files and running `review`. The CLI leaves web searches and decisions to the person or coding agent running it. Use [the complete field checklist](FIELDWORK.md) for all 16 topics, including fleets, local stories and public art.
+`BRIEF.md` contains seventeen starting searches. Add the original request, local names, target date, first extent, reference views and open questions. `sources.json` starts with seventeen unverified leads. Reuse an existing study by editing its files and running `review`. The CLI leaves web searches and decisions to the person or coding agent running it. Use [the complete field checklist](FIELDWORK.md) for all 17 topics, including fleets, local stories, public art and airports.
 
 The same command starts a [local tracker](TRACKING.md). Read `PROGRESS.md` and update it through `./city track ../porto-study`. Keep the log and evidence with the study. A source review reports the fields it checked. The agent records what that review establishes.
 
@@ -27,12 +27,13 @@ Translate queries into the local language. Search the city and district first, t
 | --- | --- | --- |
 | Map | Municipal GIS, cadastral office, [OpenStreetMap](https://www.openstreetmap.org/export) | Boundary, entrances, footprints, streets, crossings and dated identifiers. Check complete polygons at the edge. |
 | Terrain | National mapping agency, elevation and LiDAR portals | Bare-earth grid, units, horizontal CRS and vertical datum. Surface models can include roofs and trees. |
-| Buildings | Planning office, heritage register, building surveys, recent aerial views | Eaves, ridges, floors, courtyard holes and distinctive silhouettes. Sample ordinary roofs as well as landmarks. |
+| Buildings | Planning office, heritage register, building surveys, recent aerial views | Eaves, ridges, floors, courtyard holes and distinctive silhouettes. Sample ordinary roofs as well as landmarks. Find the common building types, their construction years and how they sit on a block, so that [fabric rules](BUILD.md#ordinary-buildings) can tell them apart. A building register or survey that gives a construction year, a wall material or a renovated state per building can be supplied as [building facts](BUILD.md#building-facts); record its licence and date. |
 | Mobility | Street authority, transit operator, [Mobility Database](https://mobilitydatabase.org/) | Lanes, bridges, stop positions and [GTFS Schedule](https://gtfs.org/documentation/schedule/reference/) for the target service date. Separate schedules from live observations. |
 | [Water](WATER.md) | Catchment and navigation authorities, ferry operators | Look for river surfaces and axes, lakes, ponds, canals, culverts, islands, piers and dated seasonal service. |
 | Landscape | Parks department and public works | Tree inventory, ground cover and ornamental fountains. Check dry and operating views. |
 | Lighting | City lighting operator, bridge drawings, dated street views | Compare supports with bridge outlines and above-ground footprints. Separate poles, attached lights and unresolved positions. |
 | Places | Education registers, operator directories, municipal inventories | Kindergartens, schools, campuses, shops, public art and fuel networks. Retain wings and courts. Check storefronts, canopy, pumps and signs from a typical viewing distance. |
+| Airports | Airport operator, civil aviation authority, [OurAirports](https://ourairports.com/data/), OSM `aeroway=*` | ICAO and IATA codes, runway designators, thresholds, elevations, stands, navigation aids, tower, windsocks and fence. See the [airport guide](AIRPORTS.md). |
 | Imagery | National orthophotos, local archives, [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | Viewpoint, capture date, author, licence and permissible use for each image. Record which details the view actually supports. |
 
 For example, search `Porto carta de património urbanístico arquitetónico dados abertos`. The [municipality's heritage map](https://dadosabertos.cm-porto.pt/dataset/carta-de-patrimonio-i-patrimonio-urbanistico-e-arquitetonico-e-patrimonio-natural-pdm-2021) is a lead for historic fabric. Check [the heritage entry for the square](https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=74501) for context. Neither source establishes every roof height.

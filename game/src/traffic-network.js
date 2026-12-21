@@ -130,12 +130,32 @@ export function displayNetwork({bbox,coverage,rows,segments},limits){
   }
   return {lanes,...projection(bbox),limits,raw:{bbox,coverage}};
 }
+// The build is a generator, so the viewer can run it in slices on the frames of the start-up (buildNetworkSliced)
+// while the worker and every synchronous caller (tests, screenshot runs) run it to the end in one call
+// (buildNetwork). It yields between units of a few hundred microseconds and never reads anything outside its
+// arguments, so the same input gives the same network, in the same order, however it is sliced.
 export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
+  const steps=buildNetworkSteps(raw,profile,date,limits,geometryOnly);
+  for(let step=steps.next();;step=steps.next())if(step.done)return step.value;
+}
+// Runs the build in slices of about `sliceMs`, calling `pause()` between them (a frame, a timer in tests).
+export async function buildNetworkSliced(raw,profile,date,limits={},{pause=()=>new Promise(resolve=>setTimeout(resolve,0)),sliceMs=8}={}){
+  const steps=buildNetworkSteps(raw,profile,date,limits,false);
+  let slice=performance.now();
+  for(;;){
+    const step=steps.next();
+    if(step.done)return step.value;
+    if(performance.now()-slice>=sliceMs){await pause();slice=performance.now();}
+  }
+}
+function* buildNetworkSteps(raw,profile,date,limits={},geometryOnly=false){
   const {project,unproject}=projection(raw.bbox);
   const lanes=new Map(), cells=new Map(), signals=new Map(), siblings=new Map(), constraints=new Map(),
     endpoints=new Map();
   const clock=trafficClock(profile,date);
+  let work=0;
   for(const src of raw.lanes){
+    if((++work&63)===0)yield;
     const points=src.coordinates.map(project),parts=[];
     let length=0;
     for(let i=1;i<points.length;i++){
@@ -171,8 +191,12 @@ export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
     append(siblings,lane.from+'/'+lane.to,lane);
   }
   if(geometryOnly)return {lanes,project,unproject,limits,raw:{bbox:raw.bbox,coverage:raw.coverage}};
-  for(const lane of lanes.values())lane.siblings=siblings.get(lane.from+'/'+lane.to)
-    .filter(l=>l.way===lane.way && l!==lane && !l.transit && Math.abs(l.order-lane.order)===1);
+  yield;
+  for(const lane of lanes.values()){
+    if((++work&255)===0)yield;
+    lane.siblings=siblings.get(lane.from+'/'+lane.to)
+      .filter(l=>l.way===lane.way && l!==lane && !l.transit && Math.abs(l.order-lane.order)===1);
+  }
   function near(x,z,radius){
     const found=new Set();
     for(let u=Math.floor((x-radius)/cellSize);u<=Math.floor((x+radius)/cellSize);u++)
@@ -200,6 +224,7 @@ export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
         const a=project(path[i-1]),b=project(path[i]),dx=b[0]-a[0],dz=b[1]-a[1];
         const length=Math.hypot(dx,dz);if(length<1)continue;
         const yaw=Math.atan2(-dz,dx);
+        yield;
         for(let d=0;d<=length;d+=8){
           const hit=snap(unproject(a[0]+dx*d/length,a[1]+dz*d/length),yaw,13);
           if(!hit)continue;
@@ -218,7 +243,9 @@ export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
     const h=Math.floor(time/3600), day=(firstDay+Math.floor(h/24))%7;
     return lane.detector.weekly[(day+7)%7][(h%24+24)%24]??clock.level(time);
   }
+  yield;
   for(const m of raw.movements){
+    if((++work&1023)===0)yield;
     const a=lanes.get(m.from),b=lanes.get(m.to);
     if(a&&b){a.next.push({lane:b,turn:m.turn});b.incoming.push(a);}
   }
@@ -226,7 +253,9 @@ export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
     if(rule.via==null && rule.ways.length>2)append(constraints,rule.ways.at(-2),rule);
   }
   const crossings=new Map();
+  yield;
   for(const c of raw.crossings??[]){
+    if((++work&255)===0)yield;
     const paths=c.lanes.map(k=>lanes.get(k)).filter(Boolean);
     if(!paths.length)continue;
     const crossing={...c,paths,offset:fraction(c.id)*67};
@@ -234,7 +263,9 @@ export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
     crossings.set(c.id,crossing);
   }
   const heads = new Map(), controlById = new Map();
+  yield;
   for (const control of raw.controls ?? []) {
+    if ((++work & 511) === 0) yield;
     controlById.set(control.id, control);
     if (control.kind === 'signalHead') continue;
     const paths = control.lanes.map(id => lanes.get(id)).filter(Boolean);
@@ -247,7 +278,9 @@ export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
       lane.signalId = id;
     }
   }
+  yield;
   for (const [id, controlled] of signals) {
+    if ((++work & 7) === 0) yield;
     const paths = [...controlled];
     const crosswalks = [...new Set(paths.flatMap(lane => lane.crossings))];
     const controller = makeController({
@@ -258,7 +291,9 @@ export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
     signals.set(id, controller);
     for (const lane of paths) lane.signal = controller;
   }
+  yield;
   for(const lane of lanes.values()){
+    if((++work&63)===0)yield;
     // A close upstream movement may have to meter a downstream pocket
     // whose controlled stop line would leave a vehicle in the crossing.
     const shortControls=lane.next.map(move=>move.lane).filter(next=>next.length<20 && stopControl(next));
@@ -277,7 +312,9 @@ export function buildNetwork(raw,profile,date,limits={},geometryOnly=false){
     }
     lane.junctionInset=roadEdgeInset(lane,branches);
   }
+  yield;
   for (const head of controlById.values()) {
+    if ((++work & 15) === 0) yield;
     if (head.kind !== 'signalHead') continue;
     const regulator = controlById.get(head.control);
     const controller = signals.get(regulator?.controller ?? head.controller) ??

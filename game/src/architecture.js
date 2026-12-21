@@ -3,6 +3,8 @@ import {fasciaLetters} from './station-lettering.js';
 import {activityIndex, activityMap, darkness, footprintSeed, nightLook, toneAtNight, windowSpec, workplaceLight} from './building-light.js';
 import {surface, streetTexture} from './terrain-palette.js';
 import {entryIndexAt, entryTriangles} from './feature-ranges.js';
+import {LANDMARK_BASE_SHARE, LANDMARK_TIER_SIZES, tierOfSize, tieredEntryIndexAt, tieredEntryRange} from './landmark-tiers.js';
+import {meshElements, orientedSecondExtent, partElementSize} from './landmark-elements.js';
 
 // Selection tint. Must stay equal to the emissive colour the viewer used before materials were shared.
 export const LANDMARK_HIGHLIGHT_EMISSIVE = 0x1a2924;
@@ -105,16 +107,34 @@ function geometryForPart(part) {
   return geometry;
 }
 
+// The element size in metres (landmark-elements.js) behind each triangle of one part's piece: a number when the whole part
+// is one element, else a Float64Array with one size per triangle (a mesh part is judged per connected component).
+function partSizes(part, piece, triangles) {
+  if (part.kind === 'mesh') {
+    const {triangleElement, sizes} = meshElements(part.vertices, part.faces.flat());
+    const out = new Float64Array(triangles).fill(Infinity);
+    for (let t = 0; t < triangles; t++) if (triangleElement[t] >= 0) out[t] = sizes[triangleElement[t]];
+    return out;
+  }
+  const points = piece.getAttribute('position');
+  return (part.kind === 'fascia-letters' ? orientedSecondExtent(points.array, points.count) : partElementSize(part)) ?? Infinity;
+}
+
 // Compute part (worker-safe): the geometry and the finish of each material group, in order (null is the
 // shared landmark material). Make part: assembleLandmark, or tile-build.js with landmarkMaterials.
 // `dropBelow` (metres, HLOD parents): parts whose largest dimension is below it are left out.
-export function landmarkGeometry(spec, project, baseAt, uvOrigin = [0, 0], {dropBelow = 0} = {}) {
+// `tiers` (leaf landmarks, scene setting geometry.landmark_tiers): also returns `tiers: {counts}`, the triangles of each
+// detail tier (landmark-tiers.js, base first), and writes the index base-first, tier by tier. The vertices, normals and
+// everything else are unchanged. A model with finishes (textured) is all base; `tiers` is null when nothing is below the base.
+export function landmarkGeometry(spec, project, baseAt, uvOrigin = [0, 0], {dropBelow = 0, tiers = false} = {}) {
   const [originX, originZ] = project(spec.origin);
   const positions = [], colors = [], byFinish = new Map();
   const textured = spec.parts.some(p => p.street_finish);
   const uvs = [];
   const illumination = spec.parts.some(p => p.illumination) ? [] : null;
   const roles = {'window':1,'cool wash':2,'warm wash':3,'warm aperture':4};
+  const tierSizes = tiers && !textured ? (Array.isArray(tiers) ? tiers : LANDMARK_TIER_SIZES) : null;
+  const tierBy = tierSizes ? new Map() : null;
   for (const part of spec.parts) {
     const piece = geometryForPart(part);
     if (!piece) continue;
@@ -146,6 +166,12 @@ export function landmarkGeometry(spec, project, baseAt, uvOrigin = [0, 0], {drop
     for (let i = 0; i < (index?.count ?? points.count); i++) {
       indices.push(offset + (index ? index.getX(i) : i));
     }
+    if (tierBy) {
+      if (!tierBy.has(finish)) tierBy.set(finish, []);
+      const list = tierBy.get(finish), triangles = (index?.count ?? points.count) / 3;
+      const size = partSizes(part, piece, triangles);
+      for (let t = 0; t < triangles; t++) list.push(typeof size === 'number' ? size : size[t]);
+    }
     piece.dispose();
   }
   const geometry = new THREE.BufferGeometry();
@@ -160,9 +186,30 @@ export function landmarkGeometry(spec, project, baseAt, uvOrigin = [0, 0], {drop
     offset += indices.length;
     finishes.push(name ?? null);
   }
-  geometry.setIndex([...byFinish.values()].flat());
+  const order = [...byFinish.values()].flat();
+  geometry.setIndex(order);
   geometry.computeVertexNormals();
-  return {geometry, finishes: textured ? finishes : null};
+  if (!tierSizes) return {geometry, finishes: textured ? finishes : null};
+  // The normals are summed in the original triangle order above, so they do not depend on the tiers; only the index changes.
+  // A model keeps its own largest elements whatever their absolute size: everything at least LANDMARK_BASE_SHARE of the
+  // model's largest element is base, so a small memorial made only of small pieces never loses its body far away.
+  const sizeOf = [...tierBy.values()].flat();
+  let largest = 0;
+  for (const size of sizeOf) if (Number.isFinite(size) && size > largest) largest = size;
+  const tierOf = sizeOf.map(size => (size >= largest * LANDMARK_BASE_SHARE ? 0 : tierOfSize(size, tierSizes)));
+  const counts = new Array(tierSizes.length + 1).fill(0);
+  for (const tier of tierOf) counts[tier]++;
+  if (counts[0] === tierOf.length || tierOf.length * 3 !== order.length) return {geometry, finishes: null, tiers: null};
+  const starts = [], sorted = new Array(order.length);
+  let run = 0;
+  for (const count of counts) { starts.push(run); run += count * 3; }
+  for (let t = 0; t < tierOf.length; t++) {
+    const at = starts[tierOf[t]];
+    starts[tierOf[t]] += 3;
+    sorted[at] = order[3 * t]; sorted[at + 1] = order[3 * t + 1]; sorted[at + 2] = order[3 * t + 2];
+  }
+  geometry.setIndex(sorted);
+  return {geometry, finishes: null, tiers: {counts, sizes: tierSizes}};
 }
 
 // Materials for landmarkGeometry's finishes, created in group order as assembleLandmark always did.
@@ -194,7 +241,9 @@ function architecturalLightMaterial(base) {
       shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float role = vNightSurface.x;
 vec3 glow = vec3(0.);
-if (role > 7.5) {
+if (role > 9.5) {
+  glow = vNightSurface.yzw;
+} else if (role > 7.5) {
   // Curtain walls have no separate panes. The wall tangent, storey and
   // orientation are constant in model space, independent of the camera.
   vec2 grid = vNightSurface.yz;
@@ -240,7 +289,7 @@ if (role > 7.5) {
 totalEmissiveRadiance += windowNight*glow;`);
     toneAtNight(shader, !base.map);
   };
-  mat.customProgramCacheKey = () => 'authored-building-light-5';
+  mat.customProgramCacheKey = () => 'authored-building-light-6';
   nightMaterials.set(base,mat);
   return mat;
 }
@@ -256,7 +305,8 @@ const WASH_ROLES = {cool:5, warm:6, neutral:7}, WASH_FALLOFFS = {even:0, up:1, c
 function runtimeLighting(geometry, feature, start, end) {
   const wash = feature && nightLook.profiles ? nightLook.facades.get(feature.id) ?? feature.properties?.buildingLight?.facadeWash : null;
   const workplace = feature && nightLook.profiles?.workplaces?.[feature.id];
-  if (!wash && !workplace) return false;
+  const bands = feature && nightLook.profiles?.steadyLights?.[feature.id];
+  if (!wash && !workplace && !bands) return false;
   if (!geometry.hasAttribute('nightSurface'))
     geometry.setAttribute('nightSurface', new THREE.Float32BufferAttribute(new Float32Array(geometry.getAttribute('position').count * 4), 4));
   const surface = geometry.getAttribute('nightSurface'), position = geometry.getAttribute('position'), normal = geometry.getAttribute('normal');
@@ -274,10 +324,19 @@ function runtimeLighting(geometry, feature, start, end) {
     for (const hex of workplace.glass ?? []) glass.set(new THREE.Color(hex).getHex(),8);
     for (const hex of workplace.bands ?? []) glass.set(new THREE.Color(hex).getHex(),9);
   }
-  const sample = glass && new THREE.Color();
+  // A fixed light on a reviewed landmark finish, independent of office hours.
+  const steady = bands && color && new Map(Object.entries(bands).map(([hex,rule]) =>
+    [new THREE.Color(hex).getHex(), {min:rule.min_m, max:rule.max_m, glow:new THREE.Color(rule.tint)}]));
+  const sample = (glass || steady) && new THREE.Color();
   for (let i = start; i < end; i++) {
     if (surface.getX(i) > 0 || (normal && normal.getY(i) > 0.6)) continue;
-    const role = glass && Math.abs(normal.getY(i)) < .4 && glass.get(sample.fromBufferAttribute(color,i).getHex());
+    const finish = sample && sample.fromBufferAttribute(color,i).getHex();
+    const light = steady?.get(finish);
+    if (light && position.getY(i)-base >= light.min && position.getY(i)-base <= light.max) {
+      surface.setXYZW(i,10,light.glow.r,light.glow.g,light.glow.b);
+      continue;
+    }
+    const role = glass && Math.abs(normal.getY(i)) < .4 && glass.get(finish);
     if (role) {
       const nx = normal.getX(i), nz = normal.getZ(i);
       const along = position.getX(i)*nz - position.getZ(i)*nx;
@@ -308,9 +367,16 @@ export function installArchitecturalLight(mesh, feature) {
 // group; options.entry the landmark's entry object (shared by its pieces), the remaining options are the
 // batch key. finish() returns one record per batch: geometry (indexed, bounding sphere computed), the key
 // fields, entries[] and ends[] (cumulative triangles per entry, feature-ranges.js) and vertexEnds[].
+//
+// Detail tiers (landmark-tiers.js): add(..., {tiers: {counts, sizes}}) with the `tiers` of landmarkGeometry({tiers: true}) says
+// the geometry's index is written base-first by tier. A batch with such a piece writes its index in global tier order: the
+// base triangles of every piece (entry order), then tier 1 of every piece, and so on; pieces without tiers are all base. The
+// vertex layout, vertexEnds and entries are the same as without tiers, `ends` stays the cumulative triangle COUNT per entry
+// (no longer a range), and the record has tierSizes, tierEnds (cumulative triangles per tier) and tierEntryEnds (cumulative
+// triangles per tier and entry, landmark-tiers.js), from which picking and the selection highlight find an entry's triangles.
 export function createLandmarkBatches() {
   const batches = new Map();
-  function add(geometry, material, {entry, castShadow = false, receiveShadow = false, list = '', assumed, lightingReceiver, bankSamples} = {}) {
+  function add(geometry, material, {entry, castShadow = false, receiveShadow = false, list = '', assumed, lightingReceiver, bankSamples, tiers = null} = {}) {
     const index = geometry.index?.array ?? null;
     const count = index ? index.length : geometry.getAttribute('position').count;
     const pieces = Array.isArray(material) && geometry.groups.length
@@ -322,7 +388,7 @@ export function createLandmarkBatches() {
       const id = [list, key, names.join(','), castShadow, receiveShadow, assumed, lightingReceiver ?? '', Boolean(bankSamples)].join('|');
       if (!batches.has(id)) {
         batches.set(id, {material: key, names, castShadow, receiveShadow, list, assumed, lightingReceiver, bankSamples: Boolean(bankSamples),
-          pieces: [], vertices: 0, triangles: 0, entries: [], ends: [], vertexEnds: []});
+          pieces: [], vertices: 0, triangles: 0, entries: [], ends: [], vertexEnds: [], tierSizes: null});
       }
       const batch = batches.get(id);
       // The vertices this piece uses, in their original order, and its index rewritten to them.
@@ -350,14 +416,22 @@ export function createLandmarkBatches() {
         used.forEach((v, k) => { for (let c = 0; c < size; c++) out[k * size + c] = array[v * size + c]; });
         return out;
       });
-      batch.pieces.push({attributes, index: local, offset: batch.vertices, vertexCount});
-      batch.vertices += vertexCount;
-      batch.triangles += (end - start) / 3;
+      // Cumulative triangles at the end of each tier of this piece (only for a whole, indexed geometry written by tier).
+      let tierEnds = null;
+      if (tiers && local && pieces.length === 1 && tiers.counts.reduce((sum, n) => sum + n, 0) * 3 === end - start) {
+        let run = 0;
+        tierEnds = tiers.counts.map(n => run += n);
+        if (batch.tierSizes && batch.tierSizes.length !== tiers.sizes.length) throw new Error('Landmark batch with different detail tiers');
+        batch.tierSizes ??= Array.from(tiers.sizes);
+      }
       if (batch.entries.at(-1) !== entry) {
         batch.entries.push(entry);
         batch.ends.push(0);
         batch.vertexEnds.push(0);
       }
+      batch.pieces.push({attributes, index: local, offset: batch.vertices, vertexCount, tierEnds, entry: batch.entries.length - 1});
+      batch.vertices += vertexCount;
+      batch.triangles += (end - start) / 3;
       batch.ends[batch.ends.length - 1] = batch.triangles;
       batch.vertexEnds[batch.vertexEnds.length - 1] = batch.vertices;
     }
@@ -375,14 +449,35 @@ export function createLandmarkBatches() {
       });
       const index = new (batch.vertices > 65535 ? Uint32Array : Uint16Array)(batch.triangles * 3);
       let at = 0;
-      for (const piece of batch.pieces) {
-        if (piece.index) for (let i = 0; i < piece.index.length; i++) index[at++] = piece.index[i] + piece.offset;
-        else for (let i = 0; i < piece.vertexCount; i++) index[at++] = piece.offset + i;
+      const tiered = batch.tierSizes ? {tierSizes: batch.tierSizes, tierEnds: null, tierEntryEnds: null} : null;
+      if (!tiered) {
+        for (const piece of batch.pieces) {
+          if (piece.index) for (let i = 0; i < piece.index.length; i++) index[at++] = piece.index[i] + piece.offset;
+          else for (let i = 0; i < piece.vertexCount; i++) index[at++] = piece.offset + i;
+        }
+      } else {
+        // Tier by tier, each tier piece by piece in entry order; a piece without tiers is all base.
+        const tierCount = batch.tierSizes.length + 1, entryCount = batch.entries.length;
+        tiered.tierEnds = new Uint32Array(tierCount);
+        tiered.tierEntryEnds = new Uint32Array(tierCount * entryCount);
+        for (let tier = 0; tier < tierCount; tier++) {
+          const counts = new Float64Array(entryCount);
+          for (const piece of batch.pieces) {
+            const triangles = piece.index ? piece.index.length / 3 : piece.vertexCount / 3;
+            const first = piece.tierEnds ? (tier ? piece.tierEnds[tier - 1] : 0) : tier ? triangles : 0;  // (empty beyond the base)
+            const last = piece.tierEnds ? piece.tierEnds[tier] : triangles;
+            for (let i = first * 3; i < last * 3; i++) index[at++] = (piece.index ? piece.index[i] : i) + piece.offset;
+            counts[piece.entry] += last - first;
+          }
+          let run = tier ? tiered.tierEnds[tier - 1] : 0;
+          for (let e = 0; e < entryCount; e++) tiered.tierEntryEnds[tier * entryCount + e] = run += counts[e];
+          tiered.tierEnds[tier] = run;
+        }
       }
       geometry.setIndex(new THREE.BufferAttribute(index, 1));
       geometry.computeBoundingSphere();
       const {material, castShadow, receiveShadow, list, assumed, lightingReceiver, bankSamples, entries, ends, vertexEnds} = batch;
-      records.push({geometry, material, castShadow, receiveShadow, list, assumed, lightingReceiver, bankSamples, entries, ends, vertexEnds});
+      records.push({geometry, material, castShadow, receiveShadow, list, assumed, lightingReceiver, bankSamples, entries, ends, vertexEnds, ...tiered});
     }
     batches.clear();
     return records;
@@ -392,8 +487,10 @@ export function createLandmarkBatches() {
 
 // Make part: the batch mesh. `entries` are {feature, architecture, modeledRoof} objects; picking resolves a
 // hit with entryAt/featureAt like the building batches. Luminous landmarks get the night variant of the
-// material and their own light profile per vertex range.
-export function landmarkBatchMesh({geometry, material, castShadow, receiveShadow, list, assumed, lightingReceiver, bankSamples, entries, ends, vertexEnds}) {
+// material and their own light profile per vertex range. A tiered batch (tierSizes, tierEnds, tierEntryEnds; see
+// createLandmarkBatches) keeps them as userData.landmarkTiers; its `ends` are counts, so entryAt reads the tier tables.
+export function landmarkBatchMesh({geometry, material, castShadow, receiveShadow, list, assumed, lightingReceiver, bankSamples, entries, ends, vertexEnds,
+  tierSizes, tierEnds, tierEntryEnds}) {
   if (nightLook.profiles) entries.forEach((entry, i) => runtimeLighting(geometry, entry.feature, i ? vertexEnds[i - 1] : 0, vertexEnds[i]));
   if (geometry.hasAttribute('nightSurface') && entries.every(entry => entry.feature)) {
     const keys = new Float32Array(geometry.getAttribute('position').count * 2);
@@ -404,8 +501,11 @@ export function landmarkBatchMesh({geometry, material, castShadow, receiveShadow
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = Boolean(castShadow);
   mesh.receiveShadow = Boolean(receiveShadow);
-  const entryAt = hit => entries[entryIndexAt(ends, hit.faceIndex)];
+  const tiers = tierEnds ? {sizes: tierSizes, ends: tierEnds, entryEnds: tierEntryEnds, entryCount: entries.length} : null;
+  const entryAt = tiers ? hit => entries[tieredEntryIndexAt(tierEnds, tierEntryEnds, entries.length, hit.faceIndex)]
+    : hit => entries[entryIndexAt(ends, hit.faceIndex)];
   Object.assign(mesh.userData, {landmarkBatch: true, entries, ends, vertexEnds, entryAt, featureAt: hit => entryAt(hit)?.feature});
+  if (tiers) mesh.userData.landmarkTiers = tiers;
   if (list === 'buildings') mesh.userData.assumed = assumed;
   if (list === 'detailed') mesh.userData.bankSamples = bankSamples;
   if (lightingReceiver) mesh.userData.lightingReceiver = lightingReceiver;
@@ -420,7 +520,7 @@ export function landmarkBatchMesh({geometry, material, castShadow, receiveShadow
 export function highlightLandmarks(meshes, match) {
   const made = [];
   for (const mesh of meshes) {
-    const {landmarkBatch, entries, ends, vertexEnds} = mesh.userData;
+    const {landmarkBatch, entries, ends, vertexEnds, landmarkTiers} = mesh.userData;
     if (!landmarkBatch) {
       if (match(mesh.userData)) {
         setLandmarkHighlight(mesh, true);
@@ -431,7 +531,7 @@ export function highlightLandmarks(meshes, match) {
     const chosen = [];
     entries.forEach((entry, i) => { if (match(entry)) chosen.push(i); });
     if (!chosen.length) continue;
-    const highlight = new THREE.Mesh(entryGeometry(mesh.geometry, chosen, ends, vertexEnds), highlightFor(mesh.material));
+    const highlight = new THREE.Mesh(entryGeometry(mesh.geometry, chosen, ends, vertexEnds, landmarkTiers), highlightFor(mesh.material));
     highlight.receiveShadow = mesh.receiveShadow;
     highlight.renderOrder = 1;
     highlight.userData.landmarkHighlight = true;
@@ -457,8 +557,10 @@ export function clearLandmarkHighlight(made) {
   }
 }
 
-// Vertices and triangles of the chosen entries of a landmark batch, copied into a compact geometry.
-export function entryGeometry(source, chosen, ends, vertexEnds) {
+// Vertices and triangles of the chosen entries of a landmark batch, copied into a compact geometry. It holds every triangle
+// of the entries, whatever the batch draws: a tiered batch's `tiers` ({ends, entryEnds, entryCount}) say where each entry's
+// triangles are (tier by tier, in the entry order of the batch), and the copy keeps that order.
+export function entryGeometry(source, chosen, ends, vertexEnds, tiers = null) {
   const index = source.index.array;
   let vertices = 0, triangles = 0;
   for (const i of chosen) {
@@ -477,12 +579,29 @@ export function entryGeometry(source, chosen, ends, vertexEnds) {
     geometry.setAttribute(name, new THREE.BufferAttribute(array, size, attribute.normalized));
   }
   const out = new (vertices > 65535 ? Uint32Array : Uint16Array)(triangles * 3);
-  let at = 0, offset = 0;
-  for (const i of chosen) {
-    const first = i ? vertexEnds[i - 1] : 0;
-    const [t0, t1] = entryTriangles(ends, i);
-    for (let k = t0 * 3; k < t1 * 3; k++) out[at++] = index[k] - first + offset;
-    offset += vertexEnds[i] - first;
+  let at = 0;
+  if (tiers) {
+    // Tier by tier, the chosen entries in batch order inside each tier; vertex ranges are those of the entries.
+    const starts = new Map();
+    let offset = 0;
+    for (const i of chosen) { starts.set(i, offset); offset += vertexEnds[i] - (i ? vertexEnds[i - 1] : 0); }
+    const wanted = new Set(chosen);
+    for (let tier = 0; tier < tiers.ends.length; tier++) {
+      for (let i = 0; i < tiers.entryCount; i++) {
+        if (!wanted.has(i)) continue;
+        const first = i ? vertexEnds[i - 1] : 0, shift = starts.get(i) - first;
+        const [t0, t1] = tieredEntryRange(tiers.ends, tiers.entryEnds, tiers.entryCount, i, tier);
+        for (let k = t0 * 3; k < t1 * 3; k++) out[at++] = index[k] + shift;
+      }
+    }
+  } else {
+    let offset = 0;
+    for (const i of chosen) {
+      const first = i ? vertexEnds[i - 1] : 0;
+      const [t0, t1] = entryTriangles(ends, i);
+      for (let k = t0 * 3; k < t1 * 3; k++) out[at++] = index[k] - first + offset;
+      offset += vertexEnds[i] - first;
+    }
   }
   geometry.setIndex(new THREE.BufferAttribute(out, 1));
   geometry.boundingSphere = source.boundingSphere?.clone() ?? null;

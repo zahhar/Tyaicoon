@@ -3,8 +3,8 @@
 
 import json
 import math
-from collections import Counter
 
+from .scene_output import scene_of as scene_of
 from .stages import ALL, Pipeline
 
 AREA = Pipeline("area")
@@ -48,24 +48,25 @@ def terrain(context, slots, args):
     slots["terrain"] = grid
 
 
-@stage("geography", version=1, writes=("geography", "_geo_metrics"))
+@stage("geography", version=2, writes=("geography", "_geo_metrics"))
 def geography(context, slots, args):
+    from .geography_layers import apply_overlays, apply_services
     from .geography_osm import build_vectors
-
-    slots["geography"], slots["_geo_metrics"] = build_vectors(context)
     from .layers import signal_supports, trolley_wires
 
-    if context.config.get("traffic_controls_file"):
-        from .area_controls import add_area_controls
+    slots["geography"], slots["_geo_metrics"] = build_vectors(context)
+    if context.config.get("paving_file") or context.config.get("geographic_overlays_file"):
+        from .buildings import projection
 
-        add_area_controls(context, slots["geography"]["features"], slots["_geo_metrics"])
+        apply_overlays(context, slots["geography"], slots["_geo_metrics"], projection(context.bbox)[0])
+    apply_services(context, slots["geography"], slots["_geo_metrics"])
     trolley_wires(context, slots, args)
     signal_supports(context, slots, args)
 
 
 @stage(
     "buildings",
-    version=1,
+    version=2,
     writes=("buildings", "_building_metrics"),
     attributes={"height_m": ("Per building", "height_status, height_method and height_source")},
 )
@@ -124,11 +125,13 @@ def water_stage(context, slots, args):
 
 @stage("land-cover", version=1, reads=("geography", "buildings"), writes=("land_cover", "_cover_metrics"))
 def land_cover(context, slots, args):
+    from .geography_layers import add_parcels
     from .land_cover import build_land_cover
 
     slots["land_cover"], slots["_cover_metrics"] = build_land_cover(
         context, slots["buildings"], slots["geography"]
     )
+    add_parcels(context, slots["land_cover"])
 
 
 @stage("vegetation", version=2, reads=("geography", "buildings", "land_cover"),
@@ -145,7 +148,7 @@ def vegetation(context, slots, args):
 
 @stage(
     "assemble",
-    version=1,
+    version=2,
     reads=("_geo_metrics", "_building_metrics", "_cover_metrics", "vegetation", "_tree_review"),
     writes=("version", "title", "bbox", "metrics", "sources", "landmarks", "clock"),
 )
@@ -156,7 +159,8 @@ def assemble(context, slots, args):
     slots["bbox"] = list(context.bbox)
     slots["landmarks"] = cfg.get("landmarks", [])
     metrics = dict(slots["_building_metrics"])
-    slots["sources"] = [cfg["source"], *metrics.pop("sources")[1:], *cfg.get("sources", [])]
+    slots["sources"] = [cfg["source"], *metrics.pop("sources")[1:],
+                        *slots["_geo_metrics"].get("sources", []), *cfg.get("sources", [])]
     slots["metrics"] = dict(
         buildings=metrics,
         geography=slots["_geo_metrics"],
@@ -173,83 +177,43 @@ def assemble(context, slots, args):
         slots["clock"] = dict(latitude=(s + n) / 2, longitude=(w + e) / 2) | clock
 
 
-@stage("architecture", version=1, reads=(ALL,), writes=(ALL,))
+@stage("airfield-lights", version=3, reads=("metrics", "buildings", "geography"), writes=("metrics", "airfield_lights"))
+def airfield_lights(context, slots, args):
+    from .layers import airfield_lights as attach
+    attach(context, slots, args)
+
+
+@stage("airfield-objects", version=1, reads=("metrics", "buildings", "geography"), writes=("metrics", "airfield_objects"))
+def airfield_objects(context, slots, args):
+    from .layers import airfield_objects as attach
+    attach(context, slots, args)
+
+
+@stage("airfield-network", version=1, reads=("metrics",), writes=("metrics", "airfield_network"))
+def airfield_network(context, slots, args):
+    from .layers import airfield_network as attach
+    attach(context, slots, args)
+
+
+@stage("architecture", version=2, reads=(ALL,), writes=(ALL,))
 def architecture(context, slots, args):
-    from .architecture import compile_architecture
-    from .building_fabric import assign_fabric
     from .education import compile_education
     from .fountains import compile_fountains
-    from .streetscape import compile_streetscapes
+    from .layers import architecture as compile_models
+    from .layers import fabric, fabric_reference_check
 
     scene = slots.scene()
-    models = compile_architecture(context, scene["buildings"], scene["geography"])
-    if "monuments" in context.config:
-        from .monuments import compile_monuments
-
-        public_art, scene["monument_views"], scene["metrics"]["monuments"] = compile_monuments(
-            context.config, scene["geography"], scene["buildings"]
-        )
-        models.extend(public_art)
-    from .layers import signs
-
-    signs(context, scene, models)
-    models.extend(compile_streetscapes(context, scene["buildings"]))
-    if profile := context.config.get("fuel_stations_file"):
-        from .fuel_stations import compile_stations, load_catalog
-
-        compile_stations(scene, *load_catalog(context.reference(profile)), models)
-    if len({model["target"] for model in models}) != len(models):
-        raise ValueError("A feature can have only one architectural treatment")
-    if models:
-        scene["architecture"] = models
-    scene["metrics"]["buildings"]["fabric_families"] = assign_fabric(context, scene["buildings"], models)
+    models = compile_models(context, scene, args, signs_first=True)
+    fabric(context, scene, args)
     compile_education(context, scene, models)
     compile_fountains(context, scene)
+    fabric_reference_check(context, scene, args)
     slots.absorb(scene)
 
 
-@stage("traffic", version=1, reads=("geography",), writes=("_lanes",))
+@stage("traffic", version=2, reads=("geography",), writes=("_lanes",))
 def traffic(context, slots, args):
     if context.config.get("traffic", False):
         from .traffic_network import area_network
 
         slots["_lanes"] = area_network(context, slots["geography"]["features"])
-
-
-def mark_synthetic(value, profile):
-    """Separate the XML interchange format from the origin of invented data."""
-    if isinstance(value, list):
-        return [mark_synthetic(x, profile) for x in value]
-    if isinstance(value, dict):
-        return {key: mark_synthetic(item, profile) for key, item in value.items()}
-    if isinstance(value, str):
-        if value.startswith("https://www.openstreetmap.org/"):
-            return profile["url"]
-        if value in ("Observed", "observed", "Estimated", "estimated"):
-            return "Synthetic"
-        if value == "© OpenStreetMap contributors":
-            return profile["name"]
-        if value == "ODbL 1.0":
-            return profile["license"]
-    return value
-
-
-def scene_of(state, config):
-    scene = {key: value for key, value in state.items() if not key.startswith("_")}
-    lanes = state.get("_lanes")
-    if config["source"]["status"] == "Synthetic":
-        scene = mark_synthetic(scene, config["source"])
-        cover = scene["metrics"]["land_cover"]["areaBySourceM2"]
-        if "OSM" in cover:
-            cover["Synthetic"] = cover.pop("OSM")
-        scene["metrics"]["buildings"]["height_status_counts"] = {
-            "Synthetic": len(scene["buildings"]["features"])
-        }
-        if lanes:
-            lanes = mark_synthetic(lanes, config["source"])
-            lanes["provenance"]["input"] = config["source"]["name"]
-            lanes["provenance"].pop("osm", None)
-    scene["metrics"]["geography"]["vectorCounts"] = dict(
-        Counter(f["properties"]["kind"] for f in scene["geography"]["features"])
-    )
-    return scene, lanes

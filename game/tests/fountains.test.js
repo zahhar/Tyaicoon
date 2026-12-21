@@ -120,3 +120,52 @@ test('streamed terrain reshapes a sloping basin and replaces its pick targets', 
   assert.equal(first.parent.parent, null);
   assert.ok(result.pickable[0].geometry.attributes.position.getY(0) > height);
 });
+
+test('a fountain measures its ground again only after the terrain changed', () => {
+  let slope = 0, queries = 0;
+  const terrain = {...model, elevation: (x, z) => { queries++; return 2 + slope * x; }};
+  const result = installFountains(layer, terrain, new THREE.Scene(), {summer: true});
+  result.tick(2000);
+  const measured = queries;
+  slope = .5;
+  result.tick(3500);
+  result.tick(5000);
+  assert.equal(queries, measured, 'no elevation queries while nothing arrived');
+  const first = result.pickable[0], height = first.geometry.attributes.position.getY(0);
+  result.terrainChanged();
+  result.tick(6500);
+  assert.ok(queries > measured);
+  assert.ok(result.pickable[0].geometry.attributes.position.getY(0) > height, 'the basin follows the new ground');
+});
+
+test('a still camera can ask for animated fountain frames less often', () => {
+  const result = installFountains(layer, model, new THREE.Scene(), {summer: true});
+  const camera = {position: new THREE.Vector3(2, 1, 2)};
+  result.tick(1000, camera);
+  assert.equal(result.tick(1060, camera, 100), false, 'within the interval');
+  assert.equal(result.tick(1110, camera, 100), true);
+});
+
+test('a base whose heights arrive after a fountain tick still re-grounds the basin (Survey fountain presets)', async () => {
+  // The order of a Survey fountain preset outside the detailed tiles: the base's elevation callback is installed, a
+  // fountain tick measures the ground before the heights arrive, then the heights arrive.
+  const {remeasureOnBase} = await import('../src/fountains.js');
+  let slope = 0, arrive;
+  const terrain = {...model, elevation: (x, z) => 2 + slope * x};
+  const result = installFountains(layer, terrain, new THREE.Scene(), {summer: true});
+  result.tick(1000);
+  const ready = new Promise(resolve => { arrive = resolve; });
+  remeasureOnBase(() => result, ready);
+  result.tick(2500);                     // measured with the old ground
+  const before = result.pickable[0].geometry.attributes.position.getY(0);
+  slope = .5; arrive();                  // the heights arrive
+  await ready; await Promise.resolve();
+  result.tick(4000);
+  assert.ok(result.pickable[0].geometry.attributes.position.getY(0) > before, 'the basin follows the arrived heights');
+  // Without the call on arrival the basin would keep the old ground.
+  const stale = installFountains(layer, terrain, new THREE.Scene(), {summer: true});
+  slope = 0; stale.tick(1000); stale.terrainChanged(); stale.tick(2500);
+  const kept = stale.pickable[0].geometry.attributes.position.getY(0);
+  slope = .5; stale.tick(4000);
+  assert.equal(stale.pickable[0].geometry.attributes.position.getY(0), kept);
+});

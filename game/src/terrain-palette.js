@@ -10,7 +10,7 @@ export const surface = {
   gravel: '#aca499', earth: '#8a7869', sand: '#c5b9a2', rubber: '#996c62',
   lawn: '#789369', meadow: '#8c996c', woodland: '#566d54', scrub: '#6b805c',
   turf: '#628771', rail: '#807d78', railHead: '#575e61', bridge: '#b7bab8',
-  markingYellow: '#d9b443',
+  markingYellow: '#d9b443', markingDark: '#2a2c2f',
 };
 
 // A 1.5 m tile. The counts distinguish small granite setts from walking slabs.

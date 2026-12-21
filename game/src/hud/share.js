@@ -23,14 +23,41 @@ export function decodeCamera(text) {
   return {lon, lat, distance, azimuth: -wrap360(heading) * rad, polar: tilt * rad};
 }
 
+// `photo` is a camera on a tripod instead: `lon,lat,height_m,heading_deg,tilt_deg,fov_deg,roll_deg`. The point is where
+// the photographer stood, the height is above the ground there, the tilt above the horizon (negative looks down) and
+// `fov` the vertical angle of view; the roll may be left out.
+export function encodePhoto({lon, lat, height, heading, tilt, fov, roll = 0}) {
+  const degrees = (value, digits = 2) => String(+(value / rad).toFixed(digits));
+  return [lon.toFixed(6), lat.toFixed(6), String(+height.toFixed(1)), String(+wrap360(heading / rad).toFixed(2)), degrees(tilt), String(+fov.toFixed(2)), degrees(roll)].join(',');
+}
+export function decodePhoto(text) {
+  if (typeof text !== 'string') return null;
+  const parts = text.split(',');
+  if (parts.length < 6 || parts.length > 7 || parts.some(part => part.trim() === '')) return null;
+  const [lon, lat, height, heading, tilt, fov, roll = 0] = parts.map(Number);
+  if (![lon, lat, height, heading, tilt, fov, roll].every(Number.isFinite)) return null;
+  if (Math.abs(lon) > 180 || Math.abs(lat) > 90 || height < 0 || height > 5000 || Math.abs(tilt) > 87 || fov < 2 || fov > 110 || Math.abs(roll) > 45) return null;
+  return {lon, lat, height, heading: wrap360(heading) * rad, tilt: tilt * rad, fov, roll: roll * rad};
+}
+
+// The `photo` values of a held camera (camera-rig.js held); null in the ordinary map view.
+export function photoOf(held, model) {
+  if (!held) return null;
+  const {position: {x, y, z}, ...look} = held, [lon, lat] = model.unproject(x, z);
+  return {lon, lat, height: Math.max(0, y - model.elevation(x, z)), ...look};
+}
+
 export const validTime = text => typeof text === 'string' && TIME.test(text);
 
 // The URL for the present view: only `cam` and `time` change; every other parameter stays. `time: null` (the city is
 // live) removes the hour, so the link opens live.
 // `names: true` adds `names=1` (the names on the map are on); false removes it.
-export function shareUrl(href, {camera, time, names}) {
+// `photo` carries a camera on a tripod in place of `cam`.
+export function shareUrl(href, {camera, photo = null, time, names}) {
   const url = new URL(href);
   if (camera) url.searchParams.set('cam', encodeCamera(camera));
+  if (photo) { url.searchParams.set('photo', encodePhoto(photo)); url.searchParams.delete('cam'); }
+  else url.searchParams.delete('photo');
   if (time && validTime(time)) url.searchParams.set('time', time);
   else if (time === null) url.searchParams.delete('time');   // live: the link carries no hour
   if (names === true) url.searchParams.set('names', '1');

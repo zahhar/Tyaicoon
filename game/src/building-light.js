@@ -171,8 +171,9 @@ function writeEntry(i) {
 // nor a height (follow-up 3: two towers on the avenue fell back to one storey, and their crown lit the whole wall).
 function wallLevels(feature, storeys = 0) {
   if (storeys >= 1) return Math.round(storeys);
-  const {floors, height_m: height} = feature.properties ?? {};
-  return Math.max(1, floors || Math.round((height ?? 3.25) / 3.25));
+  const {floors, height_m: height, fabric} = feature.properties ?? {};
+  const storey = fabric?.storey_m ?? 3.25;
+  return Math.max(1, floors || Math.round((height ?? storey) / storey));
 }
 // `feature` (optional): with ?night=2 its height and its facade wash join the profile. `storeys` (optional): the
 // wall's storeys measured on its geometry.
@@ -238,18 +239,21 @@ export function footprintSeed(id) {
   return (hash >>> 0) % 65521;
 }
 
-// Each contiguous triangle range belongs to one footprint, even when many roofs share one draw call.
-export function addWindowAttributes(geometry, entries, ends) {
+// Each contiguous triangle range belongs to one footprint, even when many roofs share one draw call. An indexed batch
+// (geometry-optimize.js) passes `vertexEnds`: each footprint then owns a contiguous vertex range instead of three
+// vertices per triangle.
+export function addWindowAttributes(geometry, entries, ends, vertexEnds = null) {
   const values = new Float32Array(2*geometry.getAttribute('position').count);
   const uv = nightLook.profiles ? geometry.getAttribute('uv') : null;
   let vertex = 0;
   entries.forEach(({feature},i) => {
+    const last = vertexEnds ? vertexEnds[i] : ends[i]*3;
     // The wall's storeys: its window grid runs one unit of v per storey (fabric-materials.js).
     let storeys = 0;
-    if (uv) for (let v = vertex; v < ends[i]*3; v++) storeys = Math.max(storeys, uv.getY(v));
+    if (uv) for (let v = vertex; v < last; v++) storeys = Math.max(storeys, uv.getY(v));
     const profile = activityIndex(feature.properties.buildingLight, feature, storeys);
     const seed = footprintSeed(feature.id);
-    for (; vertex < ends[i]*3; vertex++) {
+    for (; vertex < last; vertex++) {
       values[2*vertex] = profile; values[2*vertex+1] = seed;
     }
   });

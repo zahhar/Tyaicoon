@@ -30,8 +30,13 @@ def component(value):
     return value
 
 
-def process(scene, key, profile, passes):
+def process(scene, key, profile, passes, facts=None, fabric=None):
+    """`fabric` holds the options of the fabric pass: `derive_context` and `notable` (see visible_fabric.apply)."""
     logs = {}
+    # Fabric first: the reviewed passes below read and overlay the family it decides.
+    if "fabric" in passes:
+        from .visible_fabric import apply
+        logs["fabric"] = apply(scene, profile["fabric"], window=key, facts=facts, **(fabric or {}))
     if "sites" in passes:
         from .visible_sites import apply
         logs["sites"] = apply(scene, profile["sites"])
@@ -51,6 +56,155 @@ def process(scene, key, profile, passes):
         from .visible_power import apply
         logs["power"] = apply(scene, profile["power"], window=key)
     return logs
+
+
+def use_property(settings):
+    """The place a supplied use is kept in scenes built before `fabric.use` existed (see building_fabric.UseProperty):
+    `fabric_use_property`, a dotted path into the building's properties, and optionally `fabric_use_map`, an object
+    from the values found there to the uses the rules read. None when the settings name no property."""
+    from .building_fabric import UseProperty
+    from .osm_activity import USES
+
+    path, values = settings.get("fabric_use_property"), settings.get("fabric_use_map")
+    if path is None:
+        if values is not None:
+            raise ValueError("fabric_use_map needs fabric_use_property")
+        return None
+    if not isinstance(path, str) or not path or "" in path.split("."):
+        raise ValueError("fabric_use_property must be the dotted name of a building property, such as 'register.use'")
+    if values is not None:
+        if not isinstance(values, dict) or not values or not all(
+            isinstance(k, str) and v in USES for k, v in values.items()
+        ):
+            raise ValueError(f"fabric_use_map must map values to uses ({', '.join(USES)})")
+    return UseProperty(path, values)
+
+
+def fabric_options(settings, config, base, city):
+    """The fabric pass keeps the contexts a joined atlas already carries and the notable buildings, unless the settings
+    say `"fabric_context": "derive"` or `"fabric_notable": "derive"`. The notable buildings come from the city facts
+    bundle: `notable_facts` (relative to the settings file), else `BASE/<city>-facts` when it exists."""
+    modes = {}
+    for name in ("fabric_context", "fabric_notable"):
+        modes[name] = settings.get(name, "keep")
+        if modes[name] not in ("keep", "derive"):
+            raise ValueError(f"{name} must be 'keep' or 'derive'")
+    options = dict(derive_context=modes["fabric_context"] == "derive", notable=set())
+    if (where := use_property(settings)) is not None:
+        options["use_property"] = where
+    if modes["fabric_notable"] == "keep":
+        folder = facts_folder(settings, config, base, city)
+        if settings.get("notable_facts") and not folder.is_dir():
+            raise ValueError(f"notable_facts: no facts bundle at {folder}")
+        if folder.is_dir():
+            from .visible_fabric import load_notable
+            options["notable"] = load_notable(folder)
+            print("Notable buildings kept:", len(options["notable"]), "from", folder, flush=True)
+        else:
+            print("No facts bundle at", folder, "- notable buildings are not protected", flush=True)
+    return options
+
+
+def facts_folder(settings, config, base, city):
+    """The city facts bundle of the run: `notable_facts` (relative to the settings file), else `BASE/<city>-facts`."""
+    return config.parent / settings["notable_facts"] if settings.get("notable_facts") else base / (city + "-facts")
+
+
+def guard_options(settings, config, base, city, options):
+    """The guards of the fabric pass, read and checked before any district is: the change table (`trace`), the allowed
+    transitions, the sample sheet settings and the reference places (`fabric_reference`, a file relative to the
+    settings file). Adds `trace` and `reference` to the options of the pass and returns the rest."""
+    from .fabric_changes import Changes, load_samples, load_transitions
+    from .fabric_reference import Check, bundle_streets, load_file, street_names
+
+    allowed = load_transitions(settings.get("fabric_transitions"))
+    samples = load_samples(settings.get("fabric_samples"))
+    reference = None
+    if settings.get("fabric_reference"):
+        path = config.parent / settings["fabric_reference"]
+        if not path.is_file():
+            raise ValueError(f"fabric_reference: no file at {path}")
+        loaded = load_file(path)
+        streets = {}
+        folder = facts_folder(settings, config, base, city)
+        if loaded["streets"] and folder.is_dir():
+            streets = bundle_streets(folder, street_names(loaded))
+        reference = Check(loaded, streets)
+    options.update(trace=Changes(), reference=reference)
+    return dict(allowed=allowed, samples=samples, reference=reference)
+
+
+def write_files(folder, files):
+    """Write the guard artefacts ({name: text or document}) into a folder."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, content in files.items():
+        if isinstance(content, str):
+            (folder/name).write_text(content, encoding="utf-8")
+        else:
+            write_json(folder/name, content)
+
+
+def gate(options, guards, strict, report=None):
+    """The change table and the reference check, printed before anything else of the pass. Returns the files to write
+    beside evidence.json, as {name: text or document}; with a `report` folder they are written there at once, so a run
+    that changes nothing or fails the gate still leaves them. In strict mode a transition the settings do not allow, or a
+    reference mismatch or unmatched entry, stops the run with the offending rows."""
+    from . import fabric_reference
+    from .fabric_changes import document, judge, render, samples, samples_markdown
+
+    changes = options["trace"]
+    rows, failures = judge(changes.all_rows(), guards["allowed"], changes.reviewed)
+    print(render(changes, rows, failures, guards["allowed"]), flush=True)
+    files = {"fabric-changes.json": document(changes, rows, failures, guards["allowed"])}
+    sheet = samples(changes, guards["samples"])
+    if sheet["transitions"]:
+        files["fabric-samples.json"] = sheet
+        files["fabric-samples.md"] = samples_markdown(sheet)
+        print(f"Sample sheet: {len(sheet['transitions'])} transitions of at least {sheet['min']} buildings "
+              f"(fabric-samples.md)", flush=True)
+    else:
+        print(f"No transition reached {sheet['min']} buildings: no sample sheet.", flush=True)
+    problems = []
+    if failures:
+        problems.append(f"{sum(f['count'] for f in failures)} buildings change in a way fabric_transitions does not allow")
+    if guards["reference"] is not None:
+        mismatches, unmatched = guards["reference"].result()
+        not_decided = guards["reference"].not_rule_decided()
+        print(fabric_reference.render(mismatches, unmatched, strict, not_decided), flush=True)
+        if fabric_reference.failed(mismatches, unmatched, True):
+            problems.append(f"{len(mismatches)} reference mismatches and {len(unmatched)} unmatched reference entries")
+        files["fabric-reference.json"] = dict(mismatches=mismatches, unmatched=unmatched, not_rule_decided=not_decided)
+    if report is not None:
+        write_files(report, files)
+        print(f"Guard files written to {report}", flush=True)
+    if strict and problems:
+        raise ValueError("Strict fabric check failed: " + "; ".join(problems) + ". Nothing was written.")
+    return files
+
+
+def geometry_option(settings, config):
+    """The optional `geometry` key of the settings: the viewer geometry settings the refined manifest carries.
+
+    The key is either an object (the block itself) or a filename relative to the settings file naming a city
+    configuration whose `geometry` block is read, as the tile export reads it. Both go through the export's
+    validation (`scene_tiles.geometry_settings`), so the manifest gets exactly the block a build would write: sorted,
+    and absent when the block is empty. Without the key the manifest keeps whatever block it has. Returns None, or
+    `dict(source=<what the settings name>, block=<validated block or None>)`."""
+    if "geometry" not in settings:
+        return None
+    from .scene_tiles import geometry_settings
+    value = settings["geometry"]
+    if isinstance(value, str):
+        path = config.parent / value
+        if not path.is_file():
+            raise ValueError(f"geometry: no city configuration at {path}")
+        document = read(path)
+        if not isinstance(document, dict) or "geometry" not in document:
+            raise ValueError(f"geometry: {path} has no geometry block")
+        return dict(source=value, block=geometry_settings(document["geometry"]))
+    if not isinstance(value, dict):
+        raise ValueError("geometry must be an object or the name of a city configuration")
+    return dict(source="settings", block=geometry_settings(value))
 
 
 def validate_targets(profile, passes, owners, models):
@@ -80,30 +234,46 @@ def validate_targets(profile, passes, owners, models):
             raise ValueError(f"Unresolved {name} targets: {sorted(missing)}")
 
 
-def assemble(config, base, out, passes=None):
+def assemble(config, base, out, passes=None, strict=False, report=None):
+    """`strict` stops a fabric pass whose change table has a transition `fabric_transitions` does not allow, or whose
+    reference places do not match (see fabric_changes.py and fabric_reference.py). `report` is a folder that receives
+    the guard files (the change table, the reference result, the sample sheet) in every run, also one that changes
+    nothing or fails the gate and so writes no output."""
     if out.exists() or base.resolve() in out.resolve().parents:
         raise ValueError("Choose a fresh output directory outside the baseline")
     out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out.parent) as temp:
         stage = Path(temp) / "build"
-        _assemble(config, base, stage, passes)
+        _assemble(config, base, stage, passes, strict, report)
         stage.rename(out)
     return out
 
 
-def _assemble(config, base, out, passes):
+def _assemble(config, base, out, passes, strict=False, report=None):
     settings = read(config)
     city = component(settings["city"])
     profile = {k:config.parent / v for k,v in settings["profiles"].items()}
+    geometry = geometry_option(settings, config)
     passes = passes or list(profile)
-    if not passes or set(passes) - profile.keys() or set(passes) - PASSES:
+    # No pass at all is a run that only carries the geometry settings (`"profiles": {}` and a `geometry` key).
+    if (not passes and geometry is None) or set(passes) - profile.keys() or set(passes) - PASSES:
         raise ValueError("Unknown building pass")
+    facts = None
+    if "fabric" in passes and settings.get("building_facts"):
+        from .visible_fabric import load_facts
+        facts = load_facts(config.parent / settings["building_facts"])
+    options = fabric_options(settings, config, base, city) if "fabric" in passes else None
+    guards = guard_options(settings, config, base, city, options) if options is not None else None
     old, src = base/city, base/(city+"-tiles")
     atlas, dest = out/old.name, out/src.name
     joined, manifest = read(old/"scene.json"), read(src/"scene.json")
     if joined.get("kind") != "street-atlas" or joined["version"] != 2 or manifest["version"] != 3:
         raise ValueError("Expected a joined atlas and its v3 tiles")
     frame = Frame(manifest["origin"])
+    block = None
+    if geometry is not None:
+        block = dict(source=geometry["source"], before=manifest.get("geometry"), after=geometry["block"])
+        block["changed"] = block["before"] != block["after"]
     details = {d["id"]:d for d in manifest["details"]}
     if len(details) != len(manifest["details"]) or len(details) != len(joined["details"]):
         raise ValueError("Mismatched or duplicate district IDs")
@@ -113,6 +283,8 @@ def _assemble(config, base, out, passes):
     dest.mkdir()
     changed, models, owners, added, views, logs = {}, {}, {}, {}, {}, {}
     sources = []
+    if facts:
+        sources.extend(facts.credits(set(facts.sources)))
     cleared = set()
     if "power" in passes:
         data = read(profile["power"])
@@ -127,7 +299,7 @@ def _assemble(config, base, out, passes):
                 if isinstance(source, dict) and source.get("url"):
                     sources.append(dict(name=record["name"],url=source["url"],license="Form and dimensions reference."))
     before_counts = manifest["totals"].copy()
-    for d in joined["details"]:
+    for d in (joined["details"] if passes else ()):
         key = component(d["id"])
         scene = read_detail(old,d)
         if not d["scene"].endswith(".gz") and sha256((old/d["scene"]).read_bytes()).hexdigest() != d["sha256"]:
@@ -140,7 +312,7 @@ def _assemble(config, base, out, passes):
         old_views = {v["id"]:encode(v) for v in scene.get("monument_views",[])}
         trees = scene.get("vegetation", {}).get("features", [])
         prior_trees = {f["id"] for f in trees}
-        result = process(scene,key,profile,passes)
+        result = process(scene,key,profile,passes,facts,options)
         cleared.update(prior_trees.difference(f["id"] for f in trees))
         dirty = set()
         for f in bs:
@@ -190,24 +362,73 @@ def _assemble(config, base, out, passes):
         d.update(scene=filename,sha256=digest)
         details[key]["sha256"] = digest
         read_detail(atlas,d)
+    guarded = gate(options, guards, strict, report) if guards else {}
     print("Details patched",len(logs),"targets",len(owners),flush=True)
-    for folder,target in ((old,atlas),(src,dest)):
-        for path in folder.iterdir():
-            if path.name == "scene.json" or not path.is_file():
-                continue
-            if not (target/path.name).exists():
-                shutil.copyfile(path,target/path.name)
+    if not owners:
+        if not (block and block["changed"]):
+            raise ValueError("Nothing changed: the baseline already holds the result of these passes"
+                             + (" and these geometry settings" if block else ""))
+        logs["_geometry"] = block
+        return geometry_only(out, old, src, atlas, dest, manifest, block, logs)
+    copy_unchanged(old, atlas, src, dest)
     validate_targets(profile, passes, owners, models)
     for doc in (joined,manifest):
         group = doc.setdefault("monument_views",[])
         group[:] = [views.get(v["id"],v) for v in group]
         have = {v["id"] for v in group}
         group.extend(v for k,v in views.items() if k not in have)
-        doc.setdefault("sources",[]).extend(sources)
+        credited = doc.setdefault("sources",[])
+        credited.extend(s for s in sources if s not in credited)
     write_json(atlas/"scene.json",joined)
     write_json(out/"changes.json",owners)
+    if block:
+        logs["_geometry"] = block
+        set_geometry(manifest, block["after"])
     write_json(out/"evidence.json",logs)
+    write_files(out, guarded)
     update_tiles(out,src,dest,manifest,frame,changed,models,added,owners,before_counts,cleared)
+    return out
+
+
+def set_geometry(manifest, settings):
+    """The manifest's `geometry` block as the export writes it: the settings, or no block when there are none."""
+    if settings:
+        manifest["geometry"] = settings
+    else:
+        manifest.pop("geometry", None)
+
+
+def copy_unchanged(old, atlas, src, dest):
+    """Every file of the baseline the run did not write, except the two manifests."""
+    for folder,target in ((old,atlas),(src,dest)):
+        for path in folder.iterdir():
+            if path.name == "scene.json" or not path.is_file():
+                continue
+            if not (target/path.name).exists():
+                shutil.copyfile(path,target/path.name)
+
+
+def geometry_only(out, old, src, atlas, dest, manifest, block, logs):
+    """A run whose only effect is the manifest's `geometry` block: no leaf, detail or atlas file changes.
+
+    The settings change the leaf geometry the viewer builds, so what measured it goes: `metrics.tile_geometry`, and
+    the facts pointer, because the facts record the digest of the manifest they were built from. Baked HLOD parents
+    stay: their key leaves out the leaf-only settings (`hlod.parentInfo`), so `hlod` and the baked files are valid
+    as they are."""
+    set_geometry(manifest, block["after"])
+    manifest.get("metrics", {}).pop("tile_geometry", None)
+    manifest.pop("facts", None)
+    manifest["layers"] = layer_index(manifest)
+    copy_unchanged(old, atlas, src, dest)
+    shutil.copyfile(old/"scene.json", atlas/"scene.json")
+    if (src/"near-ground").exists():
+        shutil.copytree(src/"near-ground", dest/"near-ground")
+    write_json(dest/"scene.json", manifest)
+    write_json(out/"changes.json", {})
+    write_json(out/"evidence.json", logs)
+    write_json(out/"audit.json", dict(changed=[], removed_trees=[], models=[], buildings=[], new_features=[],
+            previous=manifest["totals"], totals=manifest["totals"]))
+    print("Geometry settings only:", block["after"], flush=True)
     return out
 
 
@@ -302,7 +523,7 @@ def update_tiles(out, src, dest, manifest, frame, changes, models, additions, ow
     print("Changed leaves",len(touched),manifest["totals"],flush=True)
 
 
-PASSES = {"sites", "heritage", "ruins", "paint", "monuments", "power"}
+PASSES = {"sites", "heritage", "ruins", "fabric", "paint", "monuments", "power"}
 
 
 def register(parser):
@@ -310,10 +531,15 @@ def register(parser):
     parser.add_argument("base", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--passes", nargs="+", choices=sorted(PASSES))
+    parser.add_argument("--strict", action="store_true",
+                        help="Fail the fabric pass on a transition the settings do not allow or a reference mismatch.")
+    parser.add_argument("--report", type=Path, metavar="DIR",
+                        help="Write the change table, reference result and sample sheet of the fabric pass here, "
+                             "also when the run changes nothing or fails and writes no output.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     register(parser)
     args = parser.parse_args()
-    assemble(args.profile, args.base, args.output, args.passes)
+    assemble(args.profile, args.base, args.output, args.passes, args.strict, args.report)

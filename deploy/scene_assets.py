@@ -163,6 +163,46 @@ def pack_folder(folder, archive):
     return archive
 
 
+def flight_day_reference(scene):
+    """Return a validated offline schedule reference, or None for an embedded schedule."""
+    block = scene.get("flight_day")
+    if block is None:
+        return None
+    if not isinstance(block, dict):
+        raise ValueError("Invalid flight-day block")
+    if "file" not in block:
+        if isinstance(block.get("schedule"), dict) and not any(k in block for k in ("sha256", "bytes")):
+            return None
+        raise ValueError("Missing flight-day file")
+    digest, size = block.get("sha256"), block.get("bytes")
+    if (type(block.get("version")) is not int or block["version"] != 1
+            or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
+            or type(size) is not int or size < 0
+            or block["file"] != f"flight-day-{digest[:16]}.json"):
+        raise ValueError("Invalid flight-day reference")
+    return block
+
+
+def read_flight_day(folder, scene):
+    """Verify the referenced file before a scene is staged or served."""
+    ref = flight_day_reference(scene)
+    if ref is None:
+        return None
+    path = Path(folder) / ref["file"]
+    if path.is_symlink():
+        raise ValueError("Refusing linked flight-day file")
+    raw = path.read_bytes()
+    if len(raw) != ref["bytes"] or hashlib.sha256(raw).hexdigest() != ref["sha256"]:
+        raise ValueError("Flight-day size or hash mismatch")
+    try:
+        payload = json.loads(raw)
+    except (ValueError, UnicodeDecodeError) as error:
+        raise ValueError("Invalid flight-day JSON") from error
+    if not isinstance(payload, dict) or not isinstance(payload.get("schedule"), dict) or payload["schedule"].get("version") != 1:
+        raise ValueError("Invalid flight-day schedule")
+    return raw
+
+
 def startup_assets(folder):
     """Derive a web manifest after archive validation. Leave the source archive and raw table intact."""
     folder = Path(folder)
@@ -172,6 +212,7 @@ def startup_assets(folder):
     scene = json.loads(path.read_bytes())
     if scene.get("version") != 3 or scene.get("kind") != "city-tiles":
         raise ValueError("Expected a tiled city")
+    read_flight_day(folder, scene)
 
     # Mirror legendCounts and credit-sources.collect. Keep URL order for duplicate attributions.
     metrics = scene.get("metrics")

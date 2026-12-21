@@ -18,6 +18,7 @@ from .landmark_next import _Side, _Surfaces
 from .landmark_heritage import _rings, _walls
 
 from .visible_settings import catalog
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 DEFAULT_CONFIG = catalog("ruins")
 STATES = {"abandoned", "ruined"}
@@ -35,10 +36,10 @@ def _local_polygon(feature, bbox):
     if footprint.geom_type != "Polygon" or not footprint.is_valid or footprint.is_empty:
         return None, None
     lon, lat = footprint.centroid.coords[0]
-    scale = 111320 * cos(radians((bbox[1] + bbox[3]) / 2))
+    scale = metres_per_degree_lon((bbox[1] + bbox[3]) / 2)
 
     def local(ring):
-        return [((x - lon) * scale, (lat - y) * 111132) for x, y in ring.coords]
+        return [((x - lon) * scale, (lat - y) * METRES_PER_DEGREE_LAT) for x, y in ring.coords]
 
     return [round(lon, 10), round(lat, 10)], Polygon(
         local(footprint.exterior), [local(ring) for ring in footprint.interiors])

@@ -14,6 +14,7 @@ import numpy as np
 from pyproj import CRS, Transformer
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
+from .geo import METRES_PER_DEGREE_LAT, METRES_PER_DEGREE_LON_EQUATOR
 
 GRID_METRES = 2.0
 PADDING_METRES = 16.0
@@ -230,8 +231,8 @@ def detail_normal(data, area_bbox, patch, metadata, project, source, *, max_gap=
         raise ValueError("Detail patch samples exceed max_gap_m")
     # Grid rows run north to south, matching world +Z. This derives gradients in the
     # city frame rather than treating latitude and longitude degrees as equal distances.
-    dx = (east - west) * 111320 * math.cos(math.radians((north + south) / 2)) / (width - 1)
-    dz = (north - south) * 111132 / (height - 1)
+    dx = (east - west) * METRES_PER_DEGREE_LON_EQUATOR * math.cos(math.radians((north + south) / 2)) / (width - 1)
+    dz = (north - south) * METRES_PER_DEGREE_LAT / (height - 1)
     slope_z, slope_x = np.gradient(ground, dz, dx)
     scale = np.sqrt(1 + slope_x * slope_x + slope_z * slope_z)
     rg = np.stack((-slope_x / scale, -slope_z / scale), axis=-1)

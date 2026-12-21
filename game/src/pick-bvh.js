@@ -32,6 +32,11 @@ function current(geometry, bvh) {
 
 const triangles = geometry => (geometry.index ? geometry.index.count : geometry.attributes.position?.count ?? 0) / 3;
 
+// three-mesh-bvh builds over the geometry's draw range. A tiered landmark batch (landmark-tiers.js) far from the camera draws
+// a prefix of its index, but the tree is built once and used at every distance, so it always covers the whole index.
+const wholeIndex = geometry => geometry.index && (geometry.drawRange.start !== 0 || geometry.drawRange.count < geometry.index.count)
+  ? {range: {start: 0, count: geometry.index.count}} : {};
+
 // Queue BVH builds for the meshes under `roots` that lack one. Cheap: one traversal, no geometry work.
 export function ensurePickBVH(roots, releaseIdle = false) {
   if (globalThis.__bisect?.has('noBvh')) return;
@@ -66,7 +71,7 @@ async function pump(releaseIdle) {
     const position = geometry.attributes.position, source = {position: position.array, version: position.version,
       index: geometry.index?.array ?? null};
     try {
-      const bvh = await generator.generate(geometry, {indirect: true, maxLeafSize: 10});
+      const bvh = await generator.generate(geometry, {indirect: true, maxLeafSize: 10, ...wholeIndex(geometry)});
       if (disposed()) continue;
       bvh.source = source;
       if (current(geometry, bvh)) geometry.boundsTree = bvh;
@@ -96,7 +101,7 @@ export function releasePickBVH() {
 // Synchronous build, for tests.
 export function buildPickBVH(geometry) {
   const position = geometry.attributes.position;
-  const bvh = new MeshBVH(geometry, {indirect: true, maxLeafSize: 10});
+  const bvh = new MeshBVH(geometry, {indirect: true, maxLeafSize: 10, ...wholeIndex(geometry)});
   bvh.source = {position: position.array, version: position.version, index: geometry.index?.array ?? null};
   geometry.boundsTree = bvh;
   return bvh;

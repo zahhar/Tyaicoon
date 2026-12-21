@@ -40,6 +40,9 @@ function inside(x, z, ring) {
 export function fieldLattice(width, depth, scale = Math.min(1.25, 2048 / Math.max(width, depth))) {
   return {width, depth, nx: Math.max(1, Math.ceil(width * scale)), nz: Math.max(1, Math.ceil(depth * scale))};
 }
+// The edge of a flood pool: full to FLOOD_CORE of the radius, then a smooth fall to nothing at the radius.
+const FLOOD_CORE = 0.3;
+const FLOOD_SMOOTH = r => { const t = Math.min(1, Math.max(0, (r - FLOOD_CORE) / (1 - FLOOD_CORE))); return t * t * (3 - 2 * t); };
 export function lightField(width, depth, lattice = fieldLattice(width, depth), window = null) {
   const {nx, nz} = lattice;
   const [i0, j0, i1, j1] = window ?? [0, 0, nx, nz];
@@ -49,7 +52,8 @@ export function lightField(width, depth, lattice = fieldLattice(width, depth), w
   const texture = new THREE.DataTexture(bytes, wx, wz);
   texture.minFilter = texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
-  function paint(x, z, angle, long, short, rgb, strength) {
+  // `flood` (an airfield mast, airfield-objects.js): a flat core and a soft edge, so neighbouring pools overlap into an even light.
+  function paint(x, z, angle, long, short, rgb, strength, flood = false) {
     const radius = Math.max(long, short),
       ax = Math.sin(angle),
       az = -Math.cos(angle);
@@ -61,7 +65,7 @@ export function lightField(width, depth, lattice = fieldLattice(width, depth), w
         const dx = ((i + 0.5) / nx - 0.5) * width - x;
         const r2 = ((dx * ax + dz * az) / long) ** 2 + ((dx * az - dz * ax) / short) ** 2;
         if (r2 >= 1) continue;
-        const weight = (strength * (1 - r2) ** 2) / (1 + 1.5 * r2);
+        const weight = flood ? strength * (1 - FLOOD_SMOOTH(Math.sqrt(r2))) : (strength * (1 - r2) ** 2) / (1 + 1.5 * r2);
         const k = ((j - j0) * wx + (i - i0)) * 4;
         for (let c = 0; c < 3; c++)
           bytes[k + c] = Math.min(255, bytes[k + c] + Math.round(rgb[c] * weight * 255));
@@ -103,6 +107,7 @@ const vertical = new THREE.Vector3(0, 1, 0),
   a = new THREE.Vector3(),
   b = new THREE.Vector3();
 export function lampParts(f, {project, elevation, decks}, put, paint) {
+  if (f.properties.poolOnly) put = null;       // a light with no pole of its own (an airfield mast, airfield-objects.js): the pool only
   const p = f.properties,
     h = p.height,
     [x, z] = project(f.geometry.coordinates);
@@ -192,6 +197,11 @@ export function lampParts(f, {project, elevation, decks}, put, paint) {
       ? project(head.target)
       : [hx + dx * h * (street ? 0.55 : 0.15), hz + dz * h * (street ? 0.55 : 0.15)];
     const opticalHeight = hy - y;
+    if (p.poolOnly) {
+      // An airfield mast aimed at the apron: the pool centres `poolAhead` m ahead of the mast along the aim, radius `poolRadius`.
+      paint(key, x + dx * p.poolAhead, z + dz * p.poolAhead, 0, p.poolRadius, p.poolRadius, rgb, p.poolStrength, true);
+      continue;
+    }
     paint(
       key,
       cx,

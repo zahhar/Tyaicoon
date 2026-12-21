@@ -1,0 +1,27 @@
+{
+  "code": "SAS",
+  "name": "Scandinavian Airlines",
+  "status": "Observed",
+  "date": "2026-12-20",
+  "reference": "https://www.airbus.com/sites/g/files/jlcbta136/files/3f38d9b13177d26ceb1d18d49e9bf8bb_EN-1st-SAS-A321LR-delivery-with-SAF.pdf",
+  "base": "#e4e6e8",
+  "belly": "#d7dce1",
+  "tail": "#123d91",
+  "tailShape": "solid",
+  "accent": "#142c54",
+  "engine": "#c5cbd2",
+  "winglet": "#142c54",
+  "title": {
+    "text": "SAS",
+    "color": "#142c54",
+    "weight": 700,
+    "x": 0.16,
+    "y": 0.32,
+    "size": 0.24
+  },
+  "tailMark": {
+    "kind": "letters",
+    "ink": "#ffffff",
+    "text": "SAS"
+  }
+}

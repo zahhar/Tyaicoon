@@ -3,7 +3,8 @@
 // boundary from swapping batches as their relative positions shift.
 // The same choice over parallel arrays, without an object per car (road-traffic.js, every frame): indices of the
 // visible cars, nearest first with the hysteresis bonus for those drawn before, at most `limit`.
-export function selectTrafficIndices(ids, distanceSquared, visible, count, previousIds, limit = 64, hysteresisMetres = 25) {
+export const TRAFFIC_HYSTERESIS_METRES = 25;
+export function selectTrafficIndices(ids, distanceSquared, visible, count, previousIds, limit = 64, hysteresisMetres = TRAFFIC_HYSTERESIS_METRES) {
   const order = [];
   for (let i = 0; i < count; i++) if (visible[i]) order.push(i);
   const key = new Float64Array(count);
@@ -12,7 +13,7 @@ export function selectTrafficIndices(ids, distanceSquared, visible, count, previ
   if (order.length > limit) order.length = limit;
   return order;
 }
-export function selectTrafficForRender(candidates, previousIds, limit = 64, hysteresisMetres = 25) {
+export function selectTrafficForRender(candidates, previousIds, limit = 64, hysteresisMetres = TRAFFIC_HYSTERESIS_METRES) {
   const eligible = candidates.filter(car => car.visible);
   eligible.sort((a, b) => {
     // Both producers measure squared planar distance. Convert to metres before

@@ -5,6 +5,7 @@ import {
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {registerWarmup} from './warmup.js';
 import {coachworkProfile} from './fleet-body.js';
+import {uploadInstances} from './traffic-motion.js';
 
 const panels = Object.freeze({paint: 0, glass: 1, tyre: 2, head: 3, tail: 4, left: 5, right: 6, roof: 7, trim: 8});
 const cabins = {
@@ -346,10 +347,10 @@ export function createTrafficLod({scene, capacity = 64, inspect}) {
       ids.length = count;
       mesh.count = count;
       mesh.visible = count > 0;
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.instanceColor.needsUpdate = true;
-      lights.needsUpdate = true;
-      trim.needsUpdate = true;
+      uploadInstances(mesh.instanceMatrix, count);
+      uploadInstances(mesh.instanceColor, count);
+      uploadInstances(lights, count);
+      uploadInstances(trim, count);
       // InstancedMesh raycasts against an aggregate sphere. Leave it fresh
       // when the group moved since the previous pick.
       mesh.boundingSphere = null;

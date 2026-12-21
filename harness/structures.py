@@ -23,6 +23,7 @@ from shapely.ops import linemerge, unary_union
 
 from .context import ROOT, BuildContext, area, write_json
 from .survey import pbf_timestamp
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 ROADS = {
     "motorway",
@@ -51,7 +52,7 @@ DEFAULT_OUT = ROOT / "docs" / "evidence" / "bridges-tunnels" / "structures.json"
 
 
 def metres(lat):
-    return 111320 * math.cos(math.radians(lat)), 111132
+    return metres_per_degree_lon(lat), METRES_PER_DEGREE_LAT
 
 
 def mode(tags):

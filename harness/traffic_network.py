@@ -213,6 +213,33 @@ def _legal_turn(a, b, via, rules, turn):
     return all(only.values())
 
 
+def _access_road(lane):
+    return lane.get("trafficRole") in {"local-access", "restricted-access"}
+
+
+def access_only_exits(lanes, movements):
+    """Street lanes whose every movement leads into an access road while their own way goes on past that node in the
+    same direction (not a one-way street turning back towards them): all of
+    their cars turn into the driveway (#45). Explicit turn restrictions can leave such a lane on purpose; anything else
+    is worth a look by the city author. Returns {lane, way, node, to} records, sorted."""
+    lanes = list(lanes)
+    by_id = {lane["id"]: lane for lane in lanes}
+    starts = {(lane["way"], lane["direction"], lane["from"]) for lane in lanes}
+    leaving = defaultdict(list)
+    for m in movements:
+        leaving[m["from"]].append(by_id[m["to"]])
+    found = []
+    for lane_id, targets in leaving.items():
+        lane = by_id[lane_id]
+        # A street whose own continuation is an access road (its dead-end part) leads there by design.
+        if _access_road(lane) or not all(map(_access_road, targets)) or any(t["way"] == lane["way"] for t in targets):
+            continue
+        if (lane["way"], lane["direction"], lane["to"]) not in starts:
+            continue
+        found.append(dict(lane=lane_id, way=lane["way"], node=lane["to"], to=sorted({t["way"] for t in targets})))
+    return sorted(found, key=lambda r: r["lane"])
+
+
 def _point_record(feature):
     properties = feature["properties"]
     return dict(
@@ -490,6 +517,12 @@ def compile_network(
         for a in incoming:
             options = [(b, _movement_turn(a, b, index)) for b in departing.get(via, ())]
             forward_ways = {b["way"] for b, turn in options if turn != "reverse"}
+            # The street ways ahead, without driveways and other access roads: a lane's turn markings describe the
+            # junction with the next street, so a driveway on the way there does not take the lane's continuation.
+            street_ways = {b["way"] for b, turn in options if turn != "reverse" and not _access_road(b)}
+            # Only where that is evident: the same lane of the same way goes on past the access point. A different
+            # road ahead may have fewer lanes, and then the marking is a genuine turn-only lane (#74).
+            same_lane = lambda b: b["way"] == a["way"] and b["direction"] == a["direction"] and b["order"] == a["order"]
             markings = {
                 t.removeprefix("slight_").removeprefix("sharp_")
                 for t in a.get("turns", ())
@@ -502,7 +535,11 @@ def compile_network(
                     continue
                 # A crosswalk or mapped way boundary can split a signed approach
                 # before its junction. The restriction applies at the decision.
-                continuation = turn == "through" and len(forward_ways) == 1
+                # So does a driveway: where the only street ahead is this lane's own continuation, a marked lane
+                # keeps it, and the driveway stays an extra option for the lanes marked towards it.
+                continuation = turn == "through" and (
+                    len(forward_ways) == 1 or same_lane(b) and not _access_road(b) and street_ways == {b["way"]}
+                )
                 if markings and not continuation and turn not in markings:
                     continue
                 if not _legal_turn(a, b, via, by_node, turn):

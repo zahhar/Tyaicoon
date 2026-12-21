@@ -97,14 +97,18 @@ export function warmObjects(root) {
       variants.add(key);
       // Shadow-only objects (vegetation cascade copies on CASCADE_LAYERS) are never drawn by the view camera:
       // only their depth program is needed.
-      if (object.layers.test(camera.layers)) fresh.push(material === object.material ? object : proxy(object, material));
+      if (object.layers.test(camera.layers) || object.userData?.warmWhenHidden) {
+        fresh.push(material === object.material ? object : proxy(object, material));
+      }
       if (object.castShadow && object.isMesh) casters.push(proxy(object, depthMaterial(object, material)));
     }
   });
   if (!fresh.length && !casters.length) return Promise.resolve();
   // compile() walks `scene.traverse` of its first argument (and `traverseVisible` for extra lights): hand
   // it just the fresh objects.
-  const main = renderer.compileAsync({traverse: callback => fresh.forEach(callback), traverseVisible() {}}, camera, scene);
+  const main = fresh.length
+    ? renderer.compileAsync({traverse: callback => fresh.forEach(callback), traverseVisible() {}}, camera, scene)
+    : Promise.resolve();
   if (!casters.length) return main;
   // Shadow pass: drawn into a render target (no tone mapping, linear output) with an empty scene (no fog),
   // and the lights of the real scene.

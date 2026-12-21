@@ -60,6 +60,10 @@ TOPICS = {
         "Vehicle register, fleets and traffic surveys",
         "common cars vans taxi liveries fleet registrations hourly traffic",
     ),
+    "airports": (
+        "Airport operator, civil aviation authority and OurAirports",
+        "airport ICAO IATA runway designators thresholds stands navigation aids PAPI tower heliport",
+    ),
     "stories": (
         "Libraries, archives, museums and street naming commission",
         "street history neighbourhood stories archive images origins of stop names",

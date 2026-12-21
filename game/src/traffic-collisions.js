@@ -112,12 +112,21 @@ function connector(old,lane){
   // curve symmetrically. A late inside turn sweeps into the other lane.
   const bend=turning && alignment>.25 && old.way!=null && old.way===lane.way &&
     from>=1 && Math.abs(from-to)<.1 && old.length>=15 && lane.length>=15;
-  const entry=bend ? 5 : taper ? Math.min(old.length*.65,maxEntry,4*mismatch+2)
+  // With a parallel approach, an early taper would drive through a
+  // second queue before either driver has been admitted to the merge.
+  const sharedTaper=taper && old.siblings?.length;
+  let entry=sharedTaper ? Math.min(old.length*.35, 3) : bend ? 5 : taper ? Math.min(old.length*.65,maxEntry,4*mismatch+2)
     : turning ? Math.min(old.length*.35,clamp(mismatch*.75,1,2.7)) : 0;
   // A shared OSM node is the unshifted centreline. The marked approach
   // lane may be several metres to one side. Join the legal exit after its
   // curve has cleared the turn instead of cutting back to the shared node.
-  const exit=Math.min(lane.length,bend ? 5 : taper ? 1 : turning ? clamp(5+mismatch,5,10) : 5);
+  let exit=Math.min(lane.length,sharedTaper ? 6 : bend ? 5 : taper ? 1 : turning ? clamp(5+mismatch,5,10) : 5);
+  // On a segmented roundabout, adjacent connectors must leave room for
+  // each other. Otherwise the pose jumps when the next short link starts.
+  if(old.junction==='roundabout' || lane.junction==='roundabout'){
+    entry=Math.min(entry,old.length*.45);
+    exit=Math.min(exit,lane.length*.45);
+  }
   const a=sampleLane(old,old.length-entry,from),b=sampleLane(lane,exit,to);
   const span=Math.max(1,Math.hypot(b.x-a.x,b.z-a.z));
   const ux=span*a.dx,uz=span*a.dz,vx=span*b.dx,vz=span*b.dz;
@@ -319,7 +328,7 @@ export function approachConflict(car,time,advance,horizon,intents,heads,escape=t
   return Infinity;
 }
 
-export function crossingClaimBlocked(path,claims) {
+export function crossingClaimBlocked(path,claims,occupiedBodies=false) {
   const hits=claims.hits;
   for(const {body} of path){
     for(let i=0,n=claims.query(body);i<n;i++){
@@ -328,7 +337,7 @@ export function crossingClaimBlocked(path,claims) {
       // longitudinal checks. Reserve only crossings and converging exits.
       if(body.lane===other.lane && body.dx*other.dx+body.dz*other.dz>.86)continue;
       const depth=bodyOverlap(body,other,.02);
-      const initial=other.occupied?bodyOverlap(path[0].body,other,.02):0;
+      const initial=occupiedBodies || other.occupied?bodyOverlap(path[0].body,other,.02):0;
       if(depth>initial+.001)return true;
     }
   }
@@ -425,6 +434,36 @@ export function sweptBusIndex(before,after,forecast=[]) {
   return grid;
 }
 
+// Keep the physical test separate from the braking forecast. A future
+// envelope spanning several lanes can prevent both drivers from leaving.
+const privateEnd=scratchBody(), privateMiddle=scratchBody(), privateTrial=scratchBody();
+export function privateAdvance(car,d,time,bodies){
+  const remaining=car.lane.length-car.m;
+  // The next turn is only known after admission. Stay on the first
+  // half of a short link until its outgoing connector can be evaluated.
+  if(car.next && car.next.lane.length<10)d=Math.min(d,remaining+car.next.lane.length/2);
+  const end=privateBody(car,car.m+d,time,privateEnd);
+  // A nose crossing the node can sweep another bumper and clear it
+  // again before the end of the half-second step.
+  const half=d>1 && remaining<d+car.length/2 ? privateBody(car,car.m+d/2,time,privateMiddle) : null;
+  for(let i=0,n=bodies.query(end,half?d/2:0);i<n;i++){
+    const other=bodies.hits[i];
+    if(other.lane===car.lane.id)continue;
+    const midHit=half && bodyOverlap(half,other,0);
+    if(!midHit && !bodyOverlap(end,other,0))continue;
+    let lo=0,hi=midHit?d/2:d;
+    for(let j=0;j<7;j++){
+      const mid=(lo+hi)/2;
+      if(bodyOverlap(privateBody(car,car.m+mid,time,privateTrial),other,0))hi=mid;
+      else lo=mid;
+    }
+    d=lo;
+    privateBody(car,car.m+d,time,end);
+    if(half)privateBody(car,car.m+d/2,time,half);
+  }
+  return d;
+}
+
 const advanceStart=scratchBody(), advanceTrial=scratchBody();
 // `slide` (knotSlide): in crawl mode a car exactly touching a body (no real overlap now) may move along it while
 // its real overlap stays zero; the 1 mm creep padding may then fill up to today's tolerance.
@@ -433,10 +472,8 @@ const advanceStart=scratchBody(), advanceTrial=scratchBody();
 export function clearAdvance(car,distance,time,buses,otherCars,slide=false,partner=null,fails=null) {
   const start=privateBody(car,car.m,time-.5,advanceStart);
   const candidates=buses.nearby(start,distance+7);
-  // Private-only junction priority is already reserved by movement. Applying
-  // a generic rectangle stop to every neighbouring private car can lock
-  // otherwise legal connector streams in dense traffic. Swept private bodies
-  // participate here only when changing into an occupied adjacent lane.
+  // Check adjacent lanes during a lane change. The shorter actual
+  // advance against other private cars is tested by privateAdvance.
   if(car.changing){
     for(const other of otherCars.nearby(start,distance+7))
       if(other.lane===car.lane.id || other.lane===car.changing.from.id)candidates.push(other);

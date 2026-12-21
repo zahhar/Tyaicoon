@@ -33,7 +33,11 @@ Use a stable ID from the table. Give counts a clear unit and explain the area or
 
 A new task added with `--label` goes to the backlog. Promote it with `--status active`. Record a reason with `--note` for `blocked` or `skipped`. Use `todo` to return work to the queue. Closing with `done` needs `--evidence` and complete unit counts when supplied. Reopen a task if a new source invalidates the result. Enter only real checks and evidence. These commands illustrate the format.
 
-The planned count includes todo, active, blocked and done. It excludes skipped tasks and the backlog. A city with 8 of 16 stages done can still have only one district built. Use separate counts for kilometres, buildings, stops and reviewed views. The tool records the operator's claims. It cannot certify the linked evidence.
+The planned count includes todo, active, blocked and done. It excludes skipped tasks and the backlog. A city with 8 of 17 stages done can still have only one district built. Use separate counts for kilometres, buildings, stops and reviewed views. The tool records the operator's claims. It cannot certify the linked evidence.
+
+## Registration after launch
+
+Run `./city track STUDY registry --status active --next "Verify the hosted card and listing"` when preparing a public travel release, including a changed pin. After the [registry check](CITY-CARD.md), record evidence of the matching published entry in `index-v2.json` and, for airports, its projection in `index.json`. Leave pending approval blocked with a reason. Skip with a reason for private builds, declined participation or no usable gateways. Existing logs show the reminder after release and gain the stage on the first explicit update.
 
 ## Older studies
 

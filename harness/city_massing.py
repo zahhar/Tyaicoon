@@ -113,6 +113,7 @@ def footprints(context, s, args):
 
     from .city_footprints import CLASS_OF_METHOD, detail_buildings, merge, osm_height, register_storeys
     from .landmark_generic import massing_proxy
+    from .ordinary_defaults import load as load_defaults
 
     frame = city_frame_of(context.config)
     osm = s["_osm"]
@@ -126,9 +127,10 @@ def footprints(context, s, args):
     if atlas.is_dir() and (atlas / "scene.json").is_file():
         details, bboxes, targets, scene_files, duplicates = detail_buildings(atlas, frame)
     kept = merge(osm, details, bboxes, frame)
+    ordinary = load_defaults(context)
     out = []
     for record in kept:
-        height, status, method, cls = osm_height(record, register_of[id(record)])
+        height, status, method, cls = osm_height(record, register_of[id(record)], ordinary)
         out.append(
             dict(
                 id=record["id"],
@@ -224,47 +226,78 @@ def generic_specs(context, areas):
 
 @stage(
     "classify",
-    version=2,
+    version=3,
     reads=("_buildings",),
     writes=("_classes",),
     attributes={
         "family": ("Derived", "building_fabric.fabric_decision; detailed scenes keep their own"),
         "context": ("Synthetic", "city-wide context rules (massing file) outside the detailed scenes"),
         "roof_color": ("per building", "Observed when mapped, else the detail palette rule (Synthetic)"),
-        "wall_color": ("per building", "Observed when mapped, else the detail palette rule (Synthetic)"),
+        "wall_color": (
+            "per building",
+            "Observed when mapped, Derived from a city variant palette, else the detail palette rule (Synthetic)",
+        ),
     },
 )
 def classify(context, s, args):
-    from .building_fabric import fabric_decision
+    from .building_activity import mapped_use
+    from .building_fabric import fabric_decision, load_fabric_profile
+    from .building_form import classify_footprints
     from .buildings_osm import ROOF_SHAPES, mapped_finish
     from .city_classify import city_context, far_tone, rgb, roof_color, wall_color
     from .city_roofs import ROOF_CLASS
+    from .osm_attributes import mapped_year
 
     config = rules(context)
     roof_tone, facade = config["roof_tone"], config["facade_tone"]["factor"]
+    # The city's fabric rules (building_fabric_file in the city configuration) run here as in a district scene; their
+    # zones do not, because the massing rules above give each building its context. Without a file: the built-in rules.
+    named = {rule["context"] for rule in config["context"]["rules"]} | {config["context"]["default"]}
+    profile = load_fabric_profile(context, named)
+    forms = {}
+    if profile.needs_forms:
+        forms = classify_footprints(
+            [(r["id"], r["polygon"], r["height"]) for r in s["_buildings"]], profile.thresholds
+        )
     out = []
     for record in s["_buildings"]:
+        form = forms.get(record["id"])
         if record["detail"]:
             props = record["props"]
             fabric = props.get("fabric") or fabric_decision(
-                "mixed", dict(props, footprint_area_m2=props.get("footprint_area_m2", record["polygon"].area))
+                "mixed",
+                dict(props, footprint_area_m2=props.get("footprint_area_m2", record["polygon"].area)),
+                form,
+                profile,
+                record["id"],
             )
         else:
             tags = record["tags"]
             props = dict(
                 building_type=record["kind"],
                 height_m=record["height"],
+                height_status=record.get("status"),
                 footprint_area_m2=record["polygon"].area,
                 finish=mapped_finish(tags),
                 roof_shape=ROOF_SHAPES.get(tags.get("roof:shape")),
+                year_built=mapped_year(tags),
+                use=mapped_use(tags.get("building:use") or record["kind"]),
             )
-            fabric = fabric_decision(city_context(record["kind"], record["height"], config["context"]), props)
+            fabric = fabric_decision(
+                city_context(record["kind"], record["height"], config["context"]),
+                props,
+                form,
+                profile,
+                record["id"],
+            )
         family, roof = fabric["family"], fabric["roof"]
-        roof_hex, finish, roof_status = roof_color(props, family, roof, record["id"])
-        wall_hex, wall_status = wall_color(props, family, record["id"])
-        # An observed colour is paint; the far mass shows the facade's average (city_classify.far_tone).
+        roof_hex, finish, roof_status = roof_color(dict(props, fabric=fabric), family, roof, record["id"])
+        # The fabric record is read for a variant's `wall_color` (Derived); a mapped colour (Observed) still wins.
+        wall_hex, wall_status = wall_color(dict(props, fabric=fabric), family, record["id"])
+        # A chosen colour is paint; the far mass shows the facade's average (city_classify.far_tone). A mapped or
+        # variant colour inside the far bounds passes unchanged; only the family palette (Synthetic) skips the call.
         roof_hex = far_tone(roof_hex) if roof_status == "Observed" else roof_hex
-        wall_hex = far_tone(wall_hex) if wall_status == "Observed" else wall_hex
+        wall_hex = far_tone(wall_hex) if wall_status != "Synthetic" else wall_hex
         out.append(
             dict(
                 family=family,

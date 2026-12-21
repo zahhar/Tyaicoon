@@ -6,6 +6,7 @@ CACHE = None
 METRIC_CRS = None
 JUNCTION_NODES = ()
 JUNCTION_DECKS = ()
+JUNCTION_TROLLEY_MARKER = None
 HUB_PREFIX = ""
 BUS_OSM = None
 STOREY_REGISTER = None
@@ -35,3 +36,6 @@ PREVIEW_HOME = "harbor-tiles"
 
 MATCH_SOURCE = "Matched height, storey, roof and exterior finish tags."
 AMBIGUOUS_FOOTPRINT = "ambiguous_footprints"
+
+# Optional host implementing the detailed district acquisition contract.
+district_sources = None

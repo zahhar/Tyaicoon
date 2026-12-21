@@ -33,6 +33,7 @@ dialog.film[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; 
 .film-star::after { transform: scaleX(-1); }
 .film-page { height: min(24dvh,195px); position: relative; width: 100%; display: grid; place-items: center; }
 .film-page strong { display: block; white-space: pre-line; margin-top: .4em; font: 500 min(6.6vw,4.6dvh,45px)/1.15 var(--ui-font); }
+.film-page strong a { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: .15em; }
 .film-page > div { animation: credit-rise .7s ease-out both, credit-out .42s ease-in 4.58s forwards; }
 .film-page.paused > div { animation-play-state: running, paused; }
 @keyframes credit-out { to { opacity: 0; transform: translateY(-8px); } }

@@ -9,10 +9,17 @@ import {NIGHT, skyLook, skyState, sunDirection, twilightHold} from './sun.js';
 
 const rad = Math.PI / 180;
 const HHMM = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+export const TIME_PARAMETER = /^((?:[01]\d|2[0-3]):[0-5]\d)(?::([0-5]\d))?$/;
+
+export function validDate(day) {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day.startsWith('0000')) return false;
+  const value = Date.parse(day);
+  return Number.isFinite(value) && new Date(value).toISOString().slice(0, 10) === day;
+}
 
 export function civilParts(instant, formatter) {
   const parts = Object.fromEntries(formatter.formatToParts(instant).map((p) => [p.type, p.value]));
-  return {date: parts.year + '-' + parts.month + '-' + parts.day, time: parts.hour + ':' + parts.minute};
+  return {date: parts.year.padStart(4, '0') + '-' + parts.month + '-' + parts.day, time: parts.hour + ':' + parts.minute};
 }
 
 export function civilInstant(date, time, formatter) {
@@ -42,7 +49,7 @@ export const clockStorageKey = (timeZone, date) => 'city-clock-v2:' + timeZone +
 // - search: the page's query string; saved: the parsed session storage entry or null;
 // - openAt: the scene's opening hour (experience.default_hour, game view only); transit: the scene has a timetable;
 // - now: Date.now().
-// Order: ?time= (and the fixed instants of ?shots=1, ?bench=1, ?season=summer), then the saved session, then the
+// Order: ?time= (and the fixed instants of ?shots=1, ?bench=1, ?season=summer), ?date=, the saved session, then the
 // present. The opening hour on the clock's date is only the fallback for a clock without a time zone, where "now"
 // cannot be told in the city's time.
 export function startInstant({spec, search = '', saved = null, openAt = null, transit = false, now = Date.now()}) {
@@ -52,14 +59,18 @@ export function startInstant({spec, search = '', saved = null, openAt = null, tr
   const fixedRun = params.get('shots') === '1' || params.get('bench') === '1';
   const scenario = params.get('season') === 'summer';
   // time=HH:MM or HH:MM:SS (checks that need a given second, such as a pedestrian phase).
-  const timeMatch = /^((?:[01]\d|2[0-3]):[0-5]\d)(?::([0-5]\d))?$/.exec(params.get('time') ?? '');
+  const timeMatch = TIME_PARAMETER.exec(params.get('time') ?? '');
+  const date = validDate(params.get('date')) ? params.get('date') : null;
   const forced = timeMatch ? timeMatch[1] : fixedRun || scenario ? (transit ? '08:00' : '12:00') : null;
+  // A date alone opens at the present city hour and runs from there.
+  if (date && !forced) {
+    const {time} = civilParts(now, formatter);
+    return {instant: civilInstant(date, time, formatter), speed: 1, forced: time, fixedRun, scenario,
+      opening: false, live: false, source: 'date parameter', formatter};
+  }
   const hasSaved = Number.isFinite(saved?.instant);
   const opening = !forced && !hasSaved && !spec.timeZone && Boolean(openAt && spec.date && HHMM.test(openAt));
-  // Review aid: ?date=YYYY-MM-DD with ?time= moves the forced instant to another day (a summer evening against the
-  // scene's winter date); without ?time= it does nothing.
-  const forcedDate = timeMatch && /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : spec.date;
-  let instant = forced ? civilInstant(forcedDate, forced, formatter) + Number(timeMatch?.[2] ?? 0) * 1000
+  let instant = forced ? civilInstant(date ?? spec.date, forced, formatter) + Number(timeMatch?.[2] ?? 0) * 1000
     : hasSaved ? saved.instant
       : opening ? civilInstant(spec.date, openAt, formatter)
         : now;

@@ -2,12 +2,14 @@
 """Map individual trees and record the evidence for their dimensions."""
 
 import math
+from collections import Counter
 from hashlib import sha256
 
 from shapely import STRtree, transform
 from shapely.geometry import Point, shape
 
 from .geography_osm import OSM_SOURCE
+from .osm_values import length_m
 
 FORMS = {
     "tilia": "lime",
@@ -19,12 +21,9 @@ FORMS = {
 
 
 def _metres(value):
-    """Accept bare metric OSM lengths and the explicit metre suffix; ignore unsupported units."""
-    try:
-        metres = float(str(value).strip().removesuffix("m").strip())
-        return metres if math.isfinite(metres) and metres > 0 else None
-    except (TypeError, ValueError):
-        return None
+    """A positive OSM length in metres (osm_values.length_m), else None."""
+    metres = length_m(value)
+    return metres if metres else None
 
 
 def _variation(identifier):
@@ -205,3 +204,107 @@ def clear_obstacles(trees, buildings, geography):
     clear = [tree for tree in trees if not len(obstacles.query(Point(tree["geometry"]["coordinates"]),
                                                               predicate="within"))]
     return clear
+
+
+def latest_points(items, bbox, stats, *, date_field, id_field):
+    """Prefer the most recent survey at identical coordinates, with deterministic OID ties."""
+    locations = {}
+    w, s, e, n = bbox
+    for item in items:
+        a, geometry = item["attributes"], item.get("geometry") or {}
+        x, y = geometry.get("x"), geometry.get("y")
+        if x is None or y is None or not (w <= x <= e and s <= y <= n):
+            stats["outsideOrMissingLocation"] += 1
+            continue
+        coords = x, y
+        previous = locations.get(coords)
+        if previous:
+            stats["coLocatedRecords"] += 1
+        if not previous or (a[date_field] or 0, -a[id_field]) > (previous[date_field] or 0, -previous[id_field]):
+            locations[coords] = a
+    return sorted(locations.items(), key=lambda entry: entry[1][id_field])
+
+
+def surveyed_tree(identifier, coords, properties, osm, *, genus, species, height, diameter, estimated_height=None, form=None):
+    """Combine inventory measurements in metres with mapped observations without reviving dead crowns."""
+    observed_species = species
+    mapped, osm_sizes = _osm_observation(osm) if osm else ({}, (None, None, None))
+    properties = {**mapped, **properties}
+    if not genus and properties.get("genus"):
+        genus = properties["genus"]
+    if not species and osm and properties.get("genus") == genus:
+        species = properties.get("species")
+    if not form:
+        form = FORMS.get(genus.lower(), "broadleaf") if genus else properties.get("form", "broadleaf")
+    properties.update(genus=genus, species=species, form=form)
+    # Do not let an unverified legacy crown measurement replace the current stump or dry tree.
+    feature = _finish(osm["id"] if osm else identifier, coords, properties,
+                      "Observed", "Observed" if species else "Unknown", height or osm_sizes[0],
+                      diameter if diameter else osm_sizes[1], osm_sizes[2], estimated_height)
+    if not diameter and osm_sizes[1]:
+        feature["properties"]["evidence"]["trunk"] = "Derived"
+    if osm:
+        properties["speciesSource"] = "municipal" if observed_species else "osm" if species else None
+        properties["dimensionSources"] = {
+            "height": "municipal" if height and form != "stump" else "osm" if osm_sizes[0] and form != "stump" else "model",
+            "trunk": "municipal" if diameter else "osm" if osm_sizes[1] else "model",
+            "crown": "osm" if osm_sizes[2] and form not in {"dead", "stump"} else "model",
+        }
+    return feature
+
+
+def compile_inventory(config, geography, buildings, land_cover, *, project, unproject, crs, municipal,
+                      inventory_rows, counters, id_field, removed, decode):
+    """Resolve surveyed and mapped trees, removing rejected observations before filling woodland."""
+    mapped = sorted((f for f in geography["features"] if f["properties"]["kind"] == "tree"), key=lambda f: f["id"])
+    matches, unresolved = match_inventory(mapped, municipal, project, id_field)
+    occupied_osm = set(matches.values()) | set(unresolved)
+    trees = []
+    for j, record in enumerate(municipal):
+        if removed(record[1]):
+            counters["removedTrees"] += 1
+            continue
+        osm = mapped[matches[j]] if j in matches else None
+        trees.append(decode(record, osm))
+    for i, feature in enumerate(mapped):
+        if i not in occupied_osm:
+            props, sizes = _osm_observation(feature)
+            tree = _finish(feature["id"], feature["geometry"]["coordinates"], props, "Observed",
+                           "Observed" if props["species"] else "Unknown", *sizes)
+            if sizes[1]:
+                props["evidence"]["trunk"] = "Derived"
+            trees.append(tree)
+    clear = clear_obstacles(trees, buildings, geography)
+    sparse_woodlands = config.get("sparse_woodlands", ())
+    stride = config.get("woodland_stride", 1)
+    synthetic = list(woodland_fill(land_cover, trees, project, unproject, sparse_woodlands, stride))
+    rendered = sorted(clear + synthetic, key=lambda f: f["id"])
+    review = config.get("tree_clearance")
+    if review:
+        rendered, street_conflicts = street_clearance(rendered, geography, review, project)
+    for tree in rendered:
+        if "flaggedInventoryHeightM" in tree["properties"]:
+            counters["flaggedInventoryHeights"] += 1
+    stats = {
+        **counters, "inventoryRows": inventory_rows, "mappedTrees": len(mapped), "matched": len(matches),
+        "ambiguous": len(unresolved),
+        "ambiguousCandidates": [{"osmId": mapped[i]["properties"]["osmId"], "inventoryIds": ids}
+                                for i, ids in sorted(unresolved.items())],
+        "footprintOrWaterConflicts": len(trees) - len(clear), "synthetic": len(synthetic), "total": len(rendered),
+        "knownSpecies": sum(bool(f["properties"]["species"]) for f in rendered),
+        "observedHeight": sum(f["properties"]["evidence"]["height"] == "Observed" for f in rendered),
+        "forms": dict(Counter(f["properties"]["form"] for f in rendered)),
+        "method": f"{crs} reciprocal nearest neighbours within 4 m with a 1 m margin. "
+                  "Ambiguous OSM points yield to inventory positions. "
+                  "Woodland components without observations use a deterministic 9 m grid. "
+                  "Unmeasured dimensions and crown silhouettes are illustrative.",
+    }
+    if stride > 1:
+        stats["woodlandStride"] = stride
+        stats["method"] += f" Synthetic woodland samples retain every {stride} cells on each axis."
+    if sparse_woodlands:
+        stats["sparseWoodlandFill"] = dict(coverIds=sparse_woodlands, observationClearanceM=9,
+                                            boundaryClearanceM=2.5)
+    if review:
+        stats["streetConflicts"] = street_conflicts
+    return {"type": "FeatureCollection", "features": rendered}, stats

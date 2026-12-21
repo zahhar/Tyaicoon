@@ -17,6 +17,7 @@ from .context import BuildContext
 from .geography_osm import PATHS, ROADS
 from .lighting_cache import crop, spatial_catalog
 from .lighting_sources import acquire, read_layer
+from .osm_values import length_m
 from .street_space import StreetIndex, _tangent, street_properties
 from .traffic_controls import point_feature
 
@@ -212,8 +213,9 @@ def compile_city(spec, raw, frame, streets, osm_lamps, crossings, decks=()):
             style = "wall" if mount.startswith("wall") else "suspended"
         height = designation_height(attributes.get(fields["designation"]))
         height_status = "Derived" if height else "Estimated"
-        if re.fullmatch(r"\d+(?:\.\d+)?", tags.get("height", "")) and 0.5 <= float(tags["height"]) <= 25:
-            height, height_status = float(tags["height"]), "Observed"
+        mapped = length_m(tags.get("height"))
+        if mapped is not None and 0.5 <= mapped <= 25:
+            height, height_status = mapped, "Observed"
         if height is None:
             height = 7.5 if style == "twin-lantern" else 8 if family == "roadway" else 4.5
         kelvin = 3000 if family == "roadway" else 2700
@@ -442,6 +444,13 @@ def lighting_data(context):
     context.records.update(receipts)
     clock = dict(clock, **sun_site(context, json.loads(path.read_text())["id"]))
     features, gaps = crop(db, context.bbox)
+    airfield = context.config.get("airfield")
+    if airfield:
+        from .airfield_features import mast_positions
+        from .airfield_objects import objects_enabled, without_mast_lamps
+
+        if objects_enabled(airfield):
+            features = without_mast_lamps(features, mast_positions(context))
     return features, gaps, refs, clock
 
 

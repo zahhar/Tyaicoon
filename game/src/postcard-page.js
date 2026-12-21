@@ -1,9 +1,10 @@
+import {readTicket} from './journey-ticket.js';
 import {greetingFor} from './opening-greeting.js';
 import {buildingTime,clockFormatter} from './start-time.js';
 
 // First paint only. No imports from the 3D viewer in this inline module.
-export function selectPostcard(settings, params, {survey, reduced, last, index, now}) {
-  if (!settings || survey || reduced || params.has('cam') || params.has('bench') ||
+export function selectPostcard(settings, params, {survey, reduced, last, index, now, travel}) {
+  if (!settings || survey || reduced || (travel && readTicket(params)) || params.has('cam') || params.has('bench') || params.get('perf') === 'report' ||
       params.has('shots') || params.has('walk') || params.has('view') ||
       (params.has('scene') && params.get('scene') !== settings.scene) ||
       (params.has('intro') && params.get('intro') !== '3')) return -1;
@@ -55,13 +56,13 @@ function line(text,font,fill,y,width,height,front) {
   return plane;
 }
 
-export function paintPostcard(settings, page, profiles) {
+export function paintPostcard(settings, page, profiles, travel=false) {
   if (!settings) return;
   const params = new URLSearchParams(location.search);
   const key = 'opening.'+settings.scene;
   let previous;
   try { previous = JSON.parse(localStorage.getItem(key)); } catch {}
-  const index = selectPostcard(settings,params,{survey:!page.game, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+  const index = selectPostcard(settings,params,{travel,survey:!page.game, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
     last:previous?.last,index:previous?.index,now:Date.now()});
   if (index < 0) return;
   // Fetch the same manifest the viewer will consume while its modules load.

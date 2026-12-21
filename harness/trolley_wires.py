@@ -26,7 +26,7 @@ from shapely.strtree import STRtree
 
 from .context import digest
 from .inventory_transit import route_mode, rows
-from .signal_supports import Frame
+from .geo import NorthFrame
 
 DEFAULTS = dict(
     match_m=6.0,
@@ -942,7 +942,7 @@ def place_spans(features, lamps, buildings, frame, rules):
 def build_wires(features, shapes, bbox, rules=None, source=None):
     """Derives wired ways and checks continuity (before terrain crossings read the wire clearance)."""
     rules = DEFAULTS | (rules or {})
-    frame = Frame((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
+    frame = NorthFrame((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
     pad = 0.001  # about 70-110 m: shapes that run along the area's edge still match its ways
     shapes = {
         key: value
@@ -973,7 +973,7 @@ def build_wires(features, shapes, bbox, rules=None, source=None):
 def build_spans(features, lamps, buildings, bbox, rules=None):
     """Spans and their anchors along the wired ways (after lighting has placed and reviewed the lamp columns)."""
     rules = DEFAULTS | (rules or {})
-    frame = Frame((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
+    frame = NorthFrame((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
     return dict(sorted(place_spans(features, lamps, buildings, frame, rules).items()))
 
 

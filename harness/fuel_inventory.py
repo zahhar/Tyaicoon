@@ -13,11 +13,12 @@ from shapely.ops import unary_union
 
 from .context import BuildContext, area, write_json
 from .survey import pbf_timestamp
+from .geo import METRES_PER_DEGREE_LAT, metres_per_degree_lon
 
 
 def envelope(polygon):
     lon, lat = polygon.centroid.coords[0]
-    sx, sy = 111320 * math.cos(math.radians(lat)), 111132
+    sx, sy = metres_per_degree_lon(lat), METRES_PER_DEGREE_LAT
     metric = affinity.scale(polygon, xfact=sx, yfact=sy, origin=(lon, lat))
     rect = metric.minimum_rotated_rectangle
     corners = list(rect.exterior.coords)
@@ -106,7 +107,7 @@ def discover(path, boundary, profile):
             entry.update(mapped_brand=tags["brand"], network_source=review["source"])
         candidates = []
         scale = math.cos(math.radians(point.y))
-        for index in roof_index.query(geom.buffer(20 / (111132 * scale))):
+        for index in roof_index.query(geom.buffer(20 / (METRES_PER_DEGREE_LAT * scale))):
             roof_id, roof = roofs[index]
             if roof_id in used:
                 continue
@@ -114,7 +115,7 @@ def discover(path, boundary, profile):
                 affinity.scale(roof, xfact=scale, origin=point).distance(
                     affinity.scale(geom, xfact=scale, origin=point)
                 )
-                * 111132
+                * METRES_PER_DEGREE_LAT
             )
             if distance <= (18 if geom.geom_type == "Point" else 12):
                 candidates.append((distance, point.distance(roof.centroid), roof_id, roof))

@@ -154,8 +154,10 @@ export function buildChunk(chunk, {soften = false, footFlag = false, catalog = n
     if (shape) {
       const first = out;
       const foot = Number.isFinite(datum) && Number.isFinite(shape.elevation) ? Math.round((shape.elevation-datum)*10) : base;
-      for (const [x,y,z,r,g,b] of shape.vertices) {
-        put(shape.x+x,foot+y,shape.z+z,r,g,b,code | PROFILE_BIT | (footFlag && y <= 0 ? FOOT_FLAG : 0));
+      // Only profiled vertices reserve the low blue bit for night emission.
+      // Alpha still carries all six owner bits, the profile flag and the foot.
+      for (const [x,y,z,r,g,b,glow] of shape.vertices) {
+        put(shape.x+x,foot+y,shape.z+z,r,g,(b & 254) | Number(glow),code | PROFILE_BIT | (footFlag && y <= 0 ? FOOT_FLAG : 0));
       }
       for (const v of shape.faces) index[n++] = first + v;
       v0 += vc; t0 += tc; r0 += rc;

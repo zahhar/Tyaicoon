@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "airport": "ZZZZ",
+  "position": [
+    0,
+    50
+  ],
+  "date": "2026-06-15",
+  "timeZone": "UTC",
+  "status": "Synthetic",
+  "season": "Summer",
+  "source": {
+    "date": "2026-06-15",
+    "attribution": "Fictional practice airport",
+    "license": "GPL-3.0-or-later",
+    "url": "https://example.org/fictional"
+  },
+  "flights": [
+    {
+      "minute": 680,
+      "direction": "arrival",
+      "flight_number": "QA100",
+      "airline": "BTI",
+      "type": "BCS3",
+      "other_airport": "ZZQA",
+      "other_position": [
+        4,
+        52
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 685,
+      "direction": "arrival",
+      "flight_number": "QB102",
+      "airline": "FIN",
+      "type": "AT76",
+      "other_airport": "ZZQB",
+      "other_position": [
+        2,
+        53
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 690,
+      "direction": "arrival",
+      "flight_number": "QC104",
+      "airline": "RYR",
+      "type": "B738",
+      "other_airport": "ZZQC",
+      "other_position": [
+        -1,
+        54
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 695,
+      "direction": "arrival",
+      "flight_number": "QD106",
+      "airline": "LOT",
+      "type": "E195",
+      "other_airport": "ZZQD",
+      "other_position": [
+        9,
+        47
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 700,
+      "direction": "arrival",
+      "flight_number": "QE108",
+      "airline": "DLH",
+      "type": "A320S",
+      "other_airport": "ZZQE",
+      "other_position": [
+        -2,
+        49
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 705,
+      "direction": "arrival",
+      "flight_number": "QF110",
+      "airline": "WZZ",
+      "type": "A321S",
+      "other_airport": "ZZQF",
+      "other_position": [
+        1,
+        48
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 710,
+      "direction": "arrival",
+      "flight_number": "QG112",
+      "airline": "SAS",
+      "type": "A320",
+      "other_airport": "ZZQG",
+      "other_position": [
+        -3,
+        54
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 715,
+      "direction": "arrival",
+      "flight_number": "QH114",
+      "airline": "THY",
+      "type": "B738",
+      "other_airport": "ZZQH",
+      "other_position": [
+        5,
+        50
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 720,
+      "direction": "arrival",
+      "flight_number": "QJ116",
+      "airline": "NAX",
+      "type": "B38M",
+      "other_airport": "ZZQJ",
+      "other_position": [
+        3,
+        51
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 735,
+      "direction": "departure",
+      "flight_number": "QA101",
+      "airline": "BTI",
+      "type": "BCS3",
+      "other_airport": "ZZQA",
+      "other_position": [
+        4,
+        52
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 740,
+      "direction": "departure",
+      "flight_number": "QB103",
+      "airline": "FIN",
+      "type": "AT76",
+      "other_airport": "ZZQB",
+      "other_position": [
+        2,
+        53
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 745,
+      "direction": "departure",
+      "flight_number": "QC105",
+      "airline": "RYR",
+      "type": "B738",
+      "other_airport": "ZZQC",
+      "other_position": [
+        -1,
+        54
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 750,
+      "direction": "departure",
+      "flight_number": "QD107",
+      "airline": "LOT",
+      "type": "E195",
+      "other_airport": "ZZQD",
+      "other_position": [
+        9,
+        47
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 755,
+      "direction": "departure",
+      "flight_number": "QE109",
+      "airline": "DLH",
+      "type": "A320S",
+      "other_airport": "ZZQE",
+      "other_position": [
+        -2,
+        49
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 760,
+      "direction": "departure",
+      "flight_number": "QF111",
+      "airline": "WZZ",
+      "type": "A321S",
+      "other_airport": "ZZQF",
+      "other_position": [
+        1,
+        48
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 765,
+      "direction": "departure",
+      "flight_number": "QG113",
+      "airline": "SAS",
+      "type": "A320",
+      "other_airport": "ZZQG",
+      "other_position": [
+        -3,
+        54
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 770,
+      "direction": "departure",
+      "flight_number": "QH115",
+      "airline": "THY",
+      "type": "B738",
+      "other_airport": "ZZQH",
+      "other_position": [
+        5,
+        50
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    },
+    {
+      "minute": 775,
+      "direction": "departure",
+      "flight_number": "QJ117",
+      "airline": "NAX",
+      "type": "B38M",
+      "other_airport": "ZZQJ",
+      "other_position": [
+        3,
+        51
+      ],
+      "status": {
+        "type": "Synthetic",
+        "airline": "Synthetic"
+      }
+    }
+  ]
+}
